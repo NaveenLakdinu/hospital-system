@@ -95,28 +95,65 @@
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-100">
-                        @foreach ($nurses as $nurse)
+                        @forelse ($nurses as $nurse)
                             <tr class="hover:bg-slate-50/60 transition-colors">
                                 <td class="px-6 py-4">
-                                    <span class="font-bold text-slate-900 block text-sm">{{ $nurse->name }}</span>
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white font-bold flex items-center justify-center text-xs shrink-0 shadow-sm">
+                                            {{ strtoupper(substr($nurse->name, 0, 1)) }}
+                                        </div>
+                                        <div>
+                                            <span class="font-bold text-slate-900 block text-sm">{{ $nurse->name }}</span>
+                                            <span class="text-[11px] text-slate-400">ID: #NR-{{ str_pad($nurse->id, 4, '0', STR_PAD_LEFT) }}</span>
+                                        </div>
+                                    </div>
                                 </td>
                                 <td class="px-6 py-4 font-mono text-slate-600">
                                     {{ $nurse->email }}
                                 </td>
                                 <td class="px-6 py-4">
-                                    <span class="text-slate-700">{{ ucfirst($nurse->role) }}</span>
+                                    <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Nurse • Login Ready
+                                    </span>
                                 </td>
                                 <td class="px-6 py-4 text-slate-500">
                                     {{ $nurse->created_at->format('M d, Y') }}
                                 </td>
                                 <td class="px-6 py-4 text-right">
-                                    <span class="text-slate-400">Actions</span>
+                                    <div class="inline-flex items-center gap-2">
+                                        <a href="{{ route('admin.nurses.edit', $nurse->id) }}" class="text-xs font-semibold text-emerald-600 hover:text-emerald-800 bg-emerald-50 hover:bg-emerald-100 px-3 py-1.5 rounded-lg transition-colors">
+                                            Edit
+                                        </a>
+                                        <form method="POST" action="{{ route('admin.nurses.destroy', $nurse->id) }}" onsubmit="return confirm('Are you sure you want to remove {{ $nurse->name }}? This will revoke their access to the nurse portal.');" class="inline">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="text-xs font-semibold text-red-500 hover:text-red-700 bg-red-50 hover:bg-red-100 px-3 py-1.5 rounded-lg transition-colors">
+                                                Remove
+                                            </button>
+                                        </form>
+                                    </div>
                                 </td>
                             </tr>
-                        @endforeach
+                        @empty
+                            <tr>
+                                <td colspan="5" class="px-6 py-12 text-center text-slate-400 text-xs">
+                                    @if(!empty($search))
+                                        No nurses found matching "{{ $search }}". <a href="{{ route('admin.nurses.index') }}" class="text-emerald-600 font-semibold underline">Clear filter</a>.
+                                    @else
+                                        No nurses onboarded yet. Click <a href="{{ route('admin.nurses.create') }}" class="text-emerald-600 font-semibold underline">here</a> to register your first nursing staff member.
+                                    @endif
+                                </td>
+                            </tr>
+                        @endforelse
                     </tbody>
                 </table>
             </div>
+
+            @if ($nurses->hasPages())
+                <div class="p-4 border-t border-slate-100">
+                    {{ $nurses->links() }}
+                </div>
+            @endif
         </div>
     </main>
 
