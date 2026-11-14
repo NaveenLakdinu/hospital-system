@@ -13,10 +13,19 @@ class NurseController extends Controller
      */
     public function index(Request $request)
     {
-        $nurses = User::where('role', 'nurse')
-            ->latest()
-            ->paginate(10);
+        $search = $request->query('search');
 
-        return view('admin.nurses.index', compact('nurses'));
+        $nurses = User::where('role', 'nurse')
+            ->when($search, function ($query, $search) {
+                $query->where(function ($q) use ($search) {
+                    $q->where('name', 'like', "%{$search}%")
+                      ->orWhere('email', 'like', "%{$search}%");
+                });
+            })
+            ->latest()
+            ->paginate(10)
+            ->withQueryString();
+
+        return view('admin.nurses.index', compact('nurses', 'search'));
     }
 }
