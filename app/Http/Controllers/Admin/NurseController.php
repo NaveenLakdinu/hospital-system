@@ -65,4 +65,51 @@ class NurseController extends Controller
             ->route('admin.nurses.index')
             ->with('success', "Nurse onboarded successfully! Login Email: {$validated['email']}");
     }
+
+    /**
+     * Show the form for editing the specified nurse.
+     */
+    public function edit(User $nurse)
+    {
+        if ($nurse->role !== 'nurse') {
+            abort(404);
+        }
+
+        return view('admin.nurses.edit', compact('nurse'));
+    }
+
+    /**
+     * Update the specified nurse account and optionally reset password.
+     */
+    public function update(Request $request, User $nurse)
+    {
+        if ($nurse->role !== 'nurse') {
+            abort(404);
+        }
+
+        $request->merge([
+            'email' => strtolower(trim((string) $request->email)),
+        ]);
+
+        $validated = $request->validate([
+            'name'     => ['required', 'string', 'max:255'],
+            'email'    => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:users,email,' . $nurse->id],
+            'password' => ['nullable', 'string', 'min:8'],
+        ]);
+
+        $updateData = [
+            'name'  => $validated['name'],
+            'email' => $validated['email'],
+        ];
+
+        if (!empty($validated['password'])) {
+            $updateData['password'] = Hash::make($validated['password']);
+        }
+
+        $nurse->update($updateData);
+
+        return redirect()
+            ->route('admin.nurses.index')
+            ->with('success', "Nurse [{$nurse->name}] details updated successfully.");
+    }
 }
