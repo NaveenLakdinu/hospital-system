@@ -33,6 +33,16 @@ class DoctorController extends Controller
     }
 
     /**
+     * Show the form for editing the specified doctor.
+     */
+    public function edit(Doctor $doctor)
+    {
+        $doctor->load('user');
+
+        return view('admin.doctors.edit', compact('doctor'));
+    }
+
+    /**
      * Store a newly onboarded doctor and create their user login account.
      */
     public function store(Request $request)
