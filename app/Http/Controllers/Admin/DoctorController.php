@@ -61,7 +61,7 @@ class DoctorController extends Controller
                 'role' => 'doctor',
                 'email_verified_at' => now(),
             ]);
-            
+
             // 2. Create Doctor Profile linked to this user
             Doctor::create([
                 'user_id' => $user->id,
@@ -73,6 +73,7 @@ class DoctorController extends Controller
                 'bio' => $validated['bio'] ?? null,
             ]);
         });
+        
 
         return redirect()
             ->route('admin.doctors.index')
