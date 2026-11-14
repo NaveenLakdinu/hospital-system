@@ -53,14 +53,15 @@ class DoctorController extends Controller
         ]);
 
         DB::transaction(function () use ($validated) {
-            // 1. Create Login User Account with role 'doctor'
+            // 1. Create Login User Account with role 'doctor' & verified timestamp
             $user = User::create([
                 'name' => $validated['name'],
                 'email' => $validated['email'],
-                'password' => bcrypt($validated['password']),
+                'password' => Hash::make($validated['password']),
                 'role' => 'doctor',
+                'email_verified_at' => now(),
             ]);
-
+            
             // 2. Create Doctor Profile linked to this user
             Doctor::create([
                 'user_id' => $user->id,
