@@ -70,9 +70,11 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
 
 
     // Pharmacists
-    Route::get('/pharmacists',              [AdminPharmacistController::class, 'index'])->name('pharmacists.index');
-    Route::get('/pharmacists/create',       [AdminPharmacistController::class, 'create'])->name('pharmacists.create');
-    Route::post('/pharmacists',             [AdminPharmacistController::class, 'store'])->name('pharmacists.store');
+    Route::get('/pharmacists',                 [AdminPharmacistController::class, 'index'])->name('pharmacists.index');
+    Route::get('/pharmacists/create',          [AdminPharmacistController::class, 'create'])->name('pharmacists.create');
+    Route::post('/pharmacists',                [AdminPharmacistController::class, 'store'])->name('pharmacists.store');
+    Route::get('/pharmacists/{pharmacist}/edit', [AdminPharmacistController::class, 'edit'])->name('pharmacists.edit');
+    Route::put('/pharmacists/{pharmacist}',     [AdminPharmacistController::class, 'update'])->name('pharmacists.update');
     Route::delete('/pharmacists/{pharmacist}', [AdminPharmacistController::class, 'destroy'])->name('pharmacists.destroy');
 
 
