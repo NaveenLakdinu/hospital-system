@@ -94,13 +94,18 @@
                                     {{ $pharmacist->created_at->format('M d, Y') }}
                                 </td>
                                 <td class="px-6 py-4 text-right">
-                                    <form method="POST" action="{{ route('admin.pharmacists.destroy', $pharmacist->id) }}" onsubmit="return confirm('Are you sure you want to remove {{ $pharmacist->name }}? This will revoke their access to the pharmacy portal.');" class="inline">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="text-xs font-semibold text-red-500 hover:text-red-700 bg-red-50 hover:bg-red-100 px-3 py-1.5 rounded-lg transition-colors">
-                                            Remove
-                                        </button>
-                                    </form>
+                                    <div class="inline-flex items-center gap-2">
+                                        <a href="{{ route('admin.pharmacists.edit', $pharmacist->id) }}" class="text-xs font-semibold text-teal-600 hover:text-teal-800 bg-teal-50 hover:bg-teal-100 px-3 py-1.5 rounded-lg transition-colors">
+                                            Edit
+                                        </a>
+                                        <form method="POST" action="{{ route('admin.pharmacists.destroy', $pharmacist->id) }}" onsubmit="return confirm('Are you sure you want to remove {{ $pharmacist->name }}? This will revoke their access to the pharmacy portal.');" class="inline">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="text-xs font-semibold text-red-500 hover:text-red-700 bg-red-50 hover:bg-red-100 px-3 py-1.5 rounded-lg transition-colors">
+                                                Remove
+                                            </button>
+                                        </form>
+                                    </div>
                                 </td>
                             </tr>
                         @empty
