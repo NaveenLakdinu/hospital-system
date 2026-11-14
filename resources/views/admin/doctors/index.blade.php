@@ -80,10 +80,16 @@
                                         </div>
                                         <div>
                                             <span class="font-bold text-slate-900 block text-sm">{{ $doctor->user?->name }}</span>
-                                            <span class="text-[11px] text-slate-400">{{ $doctor->user?->email }}</span>
-                                            <span class="inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md mt-1">
-    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Login Ready ({{ $doctor->user?->role }})
-</span>
+                                            <span class="text-[11px] text-slate-400 block font-mono">{{ $doctor->user?->email }}</span>
+                                            @if($doctor->user)
+                                                <span class="inline-flex items-center gap-1.5 text-[10px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full mt-1">
+                                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Login Active ({{ $doctor->user->role }})
+                                                </span>
+                                            @else
+                                                <span class="inline-flex items-center gap-1.5 text-[10px] font-semibold text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full mt-1">
+                                                    <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> No Login Linked
+                                                </span>
+                                            @endif
                                         </div>
                                     </div>
                                 </td>
@@ -114,13 +120,18 @@
                                     </div>
                                 </td>
                                 <td class="px-6 py-4 text-right">
-                                    <form method="POST" action="{{ route('admin.doctors.destroy', $doctor->id) }}" onsubmit="return confirm('Are you sure you want to remove {{ $doctor->user?->name }}? This will permanently delete their account.');" class="inline">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="text-xs font-semibold text-red-500 hover:text-red-700 bg-red-50 hover:bg-red-100 px-3 py-1.5 rounded-lg transition-colors">
-                                            Remove
-                                        </button>
-                                    </form>
+                                    <div class="inline-flex items-center gap-2">
+                                        <a href="{{ route('admin.doctors.edit', $doctor->id) }}" class="text-xs font-semibold text-emerald-600 hover:text-emerald-800 bg-emerald-50 hover:bg-emerald-100 px-3 py-1.5 rounded-lg transition-colors">
+                                            Edit
+                                        </a>
+                                        <form method="POST" action="{{ route('admin.doctors.destroy', $doctor->id) }}" onsubmit="return confirm('Are you sure you want to remove {{ $doctor->user?->name }}? This will permanently delete their account.');" class="inline">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="text-xs font-semibold text-red-500 hover:text-red-700 bg-red-50 hover:bg-red-100 px-3 py-1.5 rounded-lg transition-colors">
+                                                Remove
+                                            </button>
+                                        </form>
+                                    </div>
                                 </td>
                             </tr>
                         @empty
