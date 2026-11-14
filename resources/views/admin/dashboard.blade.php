@@ -206,6 +206,7 @@
     /* ── Linked Routes with Safe Fallbacks ── */
     $dashboardUrl    = Route::has('admin.dashboard')          ? route('admin.dashboard')          : url('/admin/dashboard');
     $doctorsIndexUrl = Route::has('admin.doctors.index')      ? route('admin.doctors.index')      : url('/admin/doctors');
+    $nursesIndexUrl      = Route::has('admin.nurses.index')      ? route('admin.nurses.index')      : url('/admin/nurses');
     $pharmacistsIndexUrl = Route::has('admin.pharmacists.index') ? route('admin.pharmacists.index') : url('/admin/pharmacists');
     $pharmacistCreateUrl = Route::has('admin.pharmacists.create') ? route('admin.pharmacists.create') : url('/admin/pharmacists/create');
     $doctorCreateUrl = Route::has('admin.doctors.create')     ? route('admin.doctors.create')     : url('/admin/doctors/create');
@@ -303,6 +304,17 @@
                 </svg>
             </span>
             <span :class="wide ? 'opacity-100' : 'opacity-0 pointer-events-none'" class="transition-opacity duration-150 text-sm whitespace-nowrap overflow-hidden">Manage Doctors</span>
+        </a>
+
+        {{-- Nursing Staff --}}
+        <a href="{{ $nursesIndexUrl }}" title="Nursing Staff"
+           class="group flex items-center gap-3 px-[9px] py-2.5 rounded-xl text-slate-500 font-medium hover:bg-slate-100/70 hover:text-slate-700 transition-all duration-150">
+            <span class="flex-shrink-0 w-9 h-9 rounded-lg bg-slate-100 flex items-center justify-center group-hover:bg-slate-200 group-hover:scale-105 transition-all text-emerald-600">
+                <svg width="17" height="17" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+                </svg>
+            </span>
+            <span :class="wide ? 'opacity-100' : 'opacity-0 pointer-events-none'" class="transition-opacity duration-150 text-sm whitespace-nowrap overflow-hidden">Nursing Staff</span>
         </a>
 
         {{-- Pharmacy Staff --}}
