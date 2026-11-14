@@ -496,7 +496,8 @@
 <body>
 
 @php
-    $user = Auth::user();
+    $nurse = $nurse ?? Auth::user();
+    $user = $nurse;
 @endphp
 
 <div class="page">
@@ -595,16 +596,14 @@
             <div class="card hero-card">
                 <div class="badge">
                     <span class="badge-dot"></span>
-                    Active Nurse
+                    Active Nurse Officer
                 </div>
 
-                <h1 class="name">{{ $user->name }}</h1>
-                <div class="role">Nurse • Patient Preparation & Vital Signs</div>
+                <h1 class="name">{{ $nurse->name }}</h1>
+                <div class="role">Staff Nurse • Patient Preparation &amp; Clinical Support</div>
 
                 <div class="intro">
-                    Responsible for patient intake, vital sign recording, and preparing
-                    patients before doctor consultation. This profile summarizes the nurse’s
-                    account and current portal access information.
+                    Authorized clinical healthcare provider responsible for vital sign assessments, patient triage, pre-consultation documentation, and smooth clinic care workflows.
                 </div>
             </div>
 
