@@ -112,4 +112,20 @@ class NurseController extends Controller
             ->route('admin.nurses.index')
             ->with('success', "Nurse [{$nurse->name}] details updated successfully.");
     }
+
+    /**
+     * Remove the specified nurse account.
+     */
+    public function destroy(User $nurse)
+    {
+        if ($nurse->role !== 'nurse') {
+            abort(403);
+        }
+
+        $nurse->delete();
+
+        return redirect()
+            ->route('admin.nurses.index')
+            ->with('success', 'Nurse account removed successfully.');
+    }
 }
