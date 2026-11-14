@@ -54,7 +54,7 @@ class PharmacistController extends Controller
 
         return redirect()
             ->route('admin.pharmacists.index')
-            ->with('success', 'Pharmacist onboarded and login account created successfully!');
+            ->with('success', "Pharmacist onboarded successfully! Login Email: {$validated['email']}");
     }
 
     /**
