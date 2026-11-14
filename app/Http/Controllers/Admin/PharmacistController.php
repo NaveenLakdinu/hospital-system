@@ -40,10 +40,11 @@ class PharmacistController extends Controller
         ]);
 
         User::create([
-            'name' => $validated['name'],
-            'email' => $validated['email'],
-            'password' => bcrypt($validated['password']),
-            'role' => 'pharmacist',
+            'name'              => $validated['name'],
+            'email'             => $validated['email'],
+            'password'          => bcrypt($validated['password']),
+            'role'              => 'pharmacist',
+            'email_verified_at' => now(),
         ]);
 
         return redirect()
