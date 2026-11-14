@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
 
 class PharmacistController extends Controller
 {
@@ -33,6 +34,10 @@ class PharmacistController extends Controller
      */
     public function store(Request $request)
     {
+        $request->merge([
+            'email' => strtolower(trim($request->email)),
+        ]);
+
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:users,email'],
@@ -42,7 +47,7 @@ class PharmacistController extends Controller
         User::create([
             'name'              => $validated['name'],
             'email'             => $validated['email'],
-            'password'          => bcrypt($validated['password']),
+            'password'          => Hash::make($validated['password']),
             'role'              => 'pharmacist',
             'email_verified_at' => now(),
         ]);
