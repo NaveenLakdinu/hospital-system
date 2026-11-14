@@ -32,10 +32,12 @@ class AuthenticatedSessionController extends Controller
         $user = $request->user();
 
         return match ($user->role) {
-            'admin'      => redirect()->route('admin.dashboard'),
-            'doctor'     => redirect()->route('doctor.dashboard'),
-            'nurse'      => redirect()->route('nurse.dashboard'),
-            'pharmacist' => redirect()->route('pharmacist.dashboard'),
+            'admin'      => Route::has('admin.dashboard') ? redirect()->route('admin.dashboard') : redirect()->route('home'),
+            'doctor'     => Route::has('doctor.dashboard') ? redirect()->route('doctor.dashboard') : redirect()->route('home'),
+            'nurse'      => Route::has('nurse.dashboard') ? redirect()->route('nurse.dashboard') : redirect()->route('home'),
+            'pharmacist' => Route::has('pharmacist.dashboard')
+                ? redirect()->route('pharmacist.dashboard')
+                : (Route::has('pharmacy.dashboard') ? redirect()->route('pharmacy.dashboard') : redirect()->route('home')),
             default      => redirect()->route('home'),
         };
     }
