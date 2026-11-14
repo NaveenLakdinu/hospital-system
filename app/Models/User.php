@@ -63,6 +63,9 @@ class User extends Authenticatable
         return $this->role === 'doctor';
     }
 
+    /**
+     * Check if the authenticated user has the nurse role.
+     */
     public function isNurse(): bool
     {
         return $this->role === 'nurse';
