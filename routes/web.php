@@ -20,6 +20,7 @@ use App\Http\Controllers\Doctor\PrescriptionController;
 // Admin Portal
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\DoctorController as AdminDoctorController;
+use App\Http\Controllers\Admin\NurseController as AdminNurseController;
 use App\Http\Controllers\Admin\AppointmentController as AdminAppointmentController;
 use App\Http\Controllers\Admin\PharmacistController as AdminPharmacistController;
 use App\Http\Controllers\Admin\PatientController as AdminPatientController;
@@ -79,6 +80,14 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::get('/pharmacists/{pharmacist}/edit', [AdminPharmacistController::class, 'edit'])->name('pharmacists.edit');
     Route::put('/pharmacists/{pharmacist}',     [AdminPharmacistController::class, 'update'])->name('pharmacists.update');
     Route::delete('/pharmacists/{pharmacist}', [AdminPharmacistController::class, 'destroy'])->name('pharmacists.destroy');
+
+    // Nurses
+    Route::get('/nurses',              [AdminNurseController::class, 'index'])->name('nurses.index');
+    Route::get('/nurses/create',       [AdminNurseController::class, 'create'])->name('nurses.create');
+    Route::post('/nurses',             [AdminNurseController::class, 'store'])->name('nurses.store');
+    Route::get('/nurses/{nurse}/edit', [AdminNurseController::class, 'edit'])->name('nurses.edit');
+    Route::put('/nurses/{nurse}',      [AdminNurseController::class, 'update'])->name('nurses.update');
+    Route::delete('/nurses/{nurse}',   [AdminNurseController::class, 'destroy'])->name('nurses.destroy');
 
     // Patients
     Route::get('/patients',                     [AdminPatientController::class, 'index'])->name('patients.index');
