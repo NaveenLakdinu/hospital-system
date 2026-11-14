@@ -28,6 +28,7 @@ use App\Http\Controllers\Admin\ReportController as AdminReportController;
 
 // Nurse Portal
 use App\Http\Controllers\Nurse\DashboardController as NurseDashboardController;
+use App\Http\Controllers\Nurse\ProfileController as NurseProfileController;
 use App\Http\Controllers\Nurse\VitalSignController;
 use App\Http\Controllers\Nurse\WalkInController;
 
@@ -137,8 +138,8 @@ Route::middleware(['auth', 'role:doctor'])->group(function () {
 
 Route::middleware(['auth', 'role:nurse'])->group(function () {
 
+    Route::get('/nurse/profile',   [NurseProfileController::class, 'index'])->name('nurse.profile');
     Route::get('/nurse/dashboard', [NurseDashboardController::class, 'index'])->name('nurse.dashboard');
-    Route::get('/nurse/profile',   [NurseDashboardController::class, 'profile'])->name('nurse.profile');
 
     Route::get('/nurse/appointments/{appointment}/vitals',         [VitalSignController::class, 'create'])->name('nurse.vitals.create');
     Route::post('/nurse/appointments/{appointment}/vitals',        [VitalSignController::class, 'store'])->name('nurse.vitals.store');
