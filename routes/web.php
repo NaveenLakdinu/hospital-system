@@ -58,10 +58,12 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
 
     // Doctors
-    Route::get('/doctors',          [AdminDoctorController::class, 'index'])->name('doctors.index');
-    Route::get('/doctors/create',   [AdminDoctorController::class, 'create'])->name('doctors.create');
-    Route::post('/doctors',         [AdminDoctorController::class, 'store'])->name('doctors.store');
-    Route::delete('/doctors/{doctor}', [AdminDoctorController::class, 'destroy'])->name('doctors.destroy');
+    Route::get('/doctors',              [AdminDoctorController::class, 'index'])->name('doctors.index');
+    Route::get('/doctors/create',       [AdminDoctorController::class, 'create'])->name('doctors.create');
+    Route::post('/doctors',             [AdminDoctorController::class, 'store'])->name('doctors.store');
+    Route::get('/doctors/{doctor}/edit', [AdminDoctorController::class, 'edit'])->name('doctors.edit');
+    Route::put('/doctors/{doctor}',      [AdminDoctorController::class, 'update'])->name('doctors.update');
+    Route::delete('/doctors/{doctor}',   [AdminDoctorController::class, 'destroy'])->name('doctors.destroy');
 
 /*
 | Doctor Search - Public / Patient
