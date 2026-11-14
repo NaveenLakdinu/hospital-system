@@ -36,9 +36,13 @@ class DoctorController extends Controller
      */
     public function store(Request $request)
     {
+        $request->merge([
+            'email' => strtolower(trim($request->email)),
+        ]);
+
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:users,email'],
+            'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
             'password' => ['required', 'string', 'min:8'],
             'specialization' => ['required', 'string', 'max:255'],
             'license_number' => ['required', 'string', 'max:100', 'unique:doctors,license_number'],
