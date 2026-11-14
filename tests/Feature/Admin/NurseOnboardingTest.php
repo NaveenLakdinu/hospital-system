@@ -69,4 +69,47 @@ class NurseOnboardingTest extends TestCase
         $response->assertSee('Sunila Perera');
         $response->assertDontSee('Kamala Fonseka');
     }
+
+    public function test_admin_can_update_nurse_and_reset_password(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+
+        $nurse = User::factory()->create([
+            'name'     => 'Old Nurse Name',
+            'email'    => 'old.nurse@familycare.lk',
+            'password' => Hash::make('OldSecret123!'),
+            'role'     => 'nurse',
+        ]);
+
+        $response = $this->actingAs($admin)->put(route('admin.nurses.update', $nurse->id), [
+            'name'     => 'New Nurse Name',
+            'email'    => 'new.nurse@familycare.lk',
+            'password' => 'NewNurseSecret456!',
+        ]);
+
+        $response->assertRedirect(route('admin.nurses.index'));
+
+        $nurse->refresh();
+        $this->assertEquals('New Nurse Name', $nurse->name);
+        $this->assertEquals('new.nurse@familycare.lk', $nurse->email);
+        $this->assertTrue(Hash::check('NewNurseSecret456!', $nurse->password));
+    }
+
+    public function test_admin_can_delete_nurse(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+
+        $nurse = User::factory()->create([
+            'name'     => 'To Delete Nurse',
+            'email'    => 'delete.nurse@familycare.lk',
+            'role'     => 'nurse',
+        ]);
+
+        $response = $this->actingAs($admin)->delete(route('admin.nurses.destroy', $nurse->id));
+
+        $response->assertRedirect(route('admin.nurses.index'));
+        $this->assertDatabaseMissing('users', [
+            'id' => $nurse->id,
+        ]);
+    }
 }
