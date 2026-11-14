@@ -140,10 +140,45 @@ Route::middleware(['auth', 'role:nurse'])->group(function () {
 Route::middleware(['auth', 'role:pharmacist'])->prefix('pharmacist')->name('pharmacist.')->group(function () {
 
     Route::get('/dashboard',    [PharmacyController::class, 'dashboard'])->name('dashboard');
-    Route::get('/medicines',    [PharmacyController::class, 'inventory'])->name('medicines.index');
-    Route::post('/medicines',   [PharmacyController::class, 'storeMedicine'])->name('medicines.store');
-    Route::get('/prescriptions', [PharmacyController::class, 'receivedNotes'])->name('prescriptions.index');
-    Route::patch('/prescriptions/{id}/dispense', [PharmacyController::class, 'issueMedicineNote'])->name('prescriptions.dispense');
+
+    // Profile
+    Route::get('/profile/edit', [PharmacyController::class, 'editProfile'])->name('profile.edit');
+    Route::post('/profile',     [PharmacyController::class, 'updateProfile'])->name('profile.update');
+
+    // Medicine Inventory
+    Route::get('/medicines',              [PharmacyController::class, 'inventory'])->name('medicines.index');
+    Route::post('/medicines',             [PharmacyController::class, 'storeMedicine'])->name('medicines.store');
+    Route::put('/medicines/{id}',         [PharmacyController::class, 'updateMedicine'])->name('medicines.update');
+    Route::delete('/medicines/{id}',      [PharmacyController::class, 'destroyMedicine'])->name('medicines.destroy');
+
+    // Prescriptions / Notes
+    Route::get('/prescriptions',                       [PharmacyController::class, 'receivedNotes'])->name('prescriptions.index');
+    Route::patch('/prescriptions/{id}/dispense',       [PharmacyController::class, 'issueMedicineNote'])->name('prescriptions.dispense');
+});
+
+/*
+|--------------------------------------------------------------------------
+| Pharmacy Route Aliases  (views still use legacy  pharmacy.*  names)
+|--------------------------------------------------------------------------
+*/
+
+Route::middleware(['auth', 'role:pharmacist'])->prefix('pharmacist')->name('pharmacy.')->group(function () {
+
+    Route::get('/dashboard',              [PharmacyController::class, 'dashboard'])->name('dashboard');
+
+    // Profile
+    Route::get('/profile/edit',           [PharmacyController::class, 'editProfile'])->name('profile.edit');
+    Route::post('/profile',               [PharmacyController::class, 'updateProfile'])->name('profile.update');
+
+    // Inventory
+    Route::get('/medicines',              [PharmacyController::class, 'inventory'])->name('inventory.index');
+    Route::post('/medicines',             [PharmacyController::class, 'storeMedicine'])->name('inventory.store');
+    Route::put('/medicines/{id}',         [PharmacyController::class, 'updateMedicine'])->name('inventory.update');
+    Route::delete('/medicines/{id}',      [PharmacyController::class, 'destroyMedicine'])->name('inventory.destroy');
+
+    // Notes / Prescriptions
+    Route::get('/prescriptions',                 [PharmacyController::class, 'receivedNotes'])->name('notes.index');
+    Route::patch('/prescriptions/{id}/dispense', [PharmacyController::class, 'issueMedicineNote'])->name('notes.issue');
 });
 
 /*
