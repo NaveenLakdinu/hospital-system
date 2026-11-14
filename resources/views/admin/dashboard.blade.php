@@ -209,6 +209,7 @@
     $nursesIndexUrl      = Route::has('admin.nurses.index')      ? route('admin.nurses.index')      : url('/admin/nurses');
     $pharmacistsIndexUrl = Route::has('admin.pharmacists.index') ? route('admin.pharmacists.index') : url('/admin/pharmacists');
     $pharmacistCreateUrl = Route::has('admin.pharmacists.create') ? route('admin.pharmacists.create') : url('/admin/pharmacists/create');
+    $nurseCreateUrl      = Route::has('admin.nurses.create')      ? route('admin.nurses.create')      : url('/admin/nurses/create');
     $doctorCreateUrl = Route::has('admin.doctors.create')     ? route('admin.doctors.create')     : url('/admin/doctors/create');
     $patientsUrl     = Route::has('admin.patients.index')     ? route('admin.patients.index')     : url('/admin/patients');
     $appointmentsUrl = Route::has('admin.appointments.index') ? route('admin.appointments.index') : url('/admin/appointments');
@@ -859,6 +860,19 @@
                         <div class="flex-1 min-w-0">
                             <p class="text-[13px] font-semibold text-slate-700">Add Pharmacist</p>
                             <p class="text-[11px] text-slate-400">Onboard pharmacy staff</p>
+                        </div>
+                        <svg class="tile-arrow w-4 h-4 text-slate-400 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                    </a>
+
+                    {{-- Add New Nurse --}}
+                    <a href="{{ $nurseCreateUrl }}"
+                       class="action-tile group flex items-center gap-3.5 p-3.5 rounded-xl bg-slate-50/80 border border-slate-200/60 hover:border-emerald-400/60 hover:bg-emerald-50/50 hover:shadow-md hover:shadow-emerald-500/10 transition-all">
+                        <span class="w-10 h-10 rounded-xl bg-emerald-600 flex items-center justify-center flex-shrink-0 shadow-md shadow-emerald-600/28 group-hover:scale-105 transition-transform">
+                            <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16m8-8H4"/></svg>
+                        </span>
+                        <div class="flex-1 min-w-0">
+                            <p class="text-[13px] font-semibold text-slate-700">+ Add Nurse</p>
+                            <p class="text-[11px] text-slate-400">Onboard clinical nursing staff</p>
                         </div>
                         <svg class="tile-arrow w-4 h-4 text-slate-400 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
                     </a>
