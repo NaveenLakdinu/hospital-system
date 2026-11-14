@@ -81,6 +81,9 @@
                                         <div>
                                             <span class="font-bold text-slate-900 block text-sm">{{ $doctor->user?->name }}</span>
                                             <span class="text-[11px] text-slate-400">{{ $doctor->user?->email }}</span>
+                                            <span class="inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md mt-1">
+    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Login Ready ({{ $doctor->user?->role }})
+</span>
                                         </div>
                                     </div>
                                 </td>
