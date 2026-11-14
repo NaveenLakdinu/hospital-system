@@ -73,12 +73,13 @@ class DoctorController extends Controller
                 'bio' => $validated['bio'] ?? null,
             ]);
         });
-        
+
 
         return redirect()
             ->route('admin.doctors.index')
-            ->with('success', 'Doctor onboarded and account created successfully!');
+            ->with('success', "Doctor onboarded successfully! Login Email: {$validated['email']}");
     }
+    
 
     /**
      * Remove the specified doctor.
