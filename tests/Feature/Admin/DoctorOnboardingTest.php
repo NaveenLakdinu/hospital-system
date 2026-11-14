@@ -69,8 +69,12 @@ class DoctorOnboardingTest extends TestCase
             'email_verified_at' => now(),
         ]);
 
-        Doctor::factory()->create([
-            'user_id' => $doctorUser->id,
+        Doctor::create([
+            'user_id'          => $doctorUser->id,
+            'specialization'   => 'Cardiologist',
+            'license_number'   => 'SLMC-99881',
+            'qualification'    => 'MBBS',
+            'consultation_fee' => 2000.00,
         ]);
 
         $response = $this->post(route('login'), [
@@ -93,10 +97,12 @@ class DoctorOnboardingTest extends TestCase
             'role'     => 'doctor',
         ]);
 
-        $doctor = Doctor::factory()->create([
-            'user_id'        => $doctorUser->id,
-            'specialization' => 'General Medicine',
-            'license_number' => 'SLMC-11111',
+        $doctor = Doctor::create([
+            'user_id'          => $doctorUser->id,
+            'specialization'   => 'General Medicine',
+            'license_number'   => 'SLMC-11111',
+            'qualification'    => 'MBBS',
+            'consultation_fee' => 1500.00,
         ]);
 
         $response = $this->actingAs($admin)->put(route('admin.doctors.update', $doctor->id), [

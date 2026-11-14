@@ -31,7 +31,13 @@ class RoleAccessControlTest extends TestCase
     public function test_doctor_is_forbidden_from_admin_portal(): void
     {
         $doctorUser = User::factory()->create(['role' => 'doctor']);
-        Doctor::factory()->create(['user_id' => $doctorUser->id]);
+        Doctor::create([
+            'user_id'          => $doctorUser->id,
+            'specialization'   => 'General',
+            'license_number'   => 'SLMC-12345',
+            'qualification'    => 'MBBS',
+            'consultation_fee' => 1000.00,
+        ]);
 
         $response = $this->actingAs($doctorUser)->get(route('admin.dashboard'));
 
@@ -77,7 +83,13 @@ class RoleAccessControlTest extends TestCase
     public function test_doctor_can_access_doctor_dashboard(): void
     {
         $doctorUser = User::factory()->create(['role' => 'doctor']);
-        Doctor::factory()->create(['user_id' => $doctorUser->id]);
+        Doctor::create([
+            'user_id'          => $doctorUser->id,
+            'specialization'   => 'General',
+            'license_number'   => 'SLMC-12346',
+            'qualification'    => 'MBBS',
+            'consultation_fee' => 1000.00,
+        ]);
 
         $response = $this->actingAs($doctorUser)->get(route('doctor.dashboard'));
 

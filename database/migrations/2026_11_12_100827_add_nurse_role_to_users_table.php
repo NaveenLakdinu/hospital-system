@@ -7,21 +7,25 @@ return new class extends Migration
 {
     public function up(): void
     {
-        DB::statement("
-            ALTER TABLE users
-            MODIFY COLUMN role
-            ENUM('admin', 'doctor', 'nurse', 'pharmacist', 'patient')
-            NOT NULL
-        ");
+        if (DB::getDriverName() === 'mysql') {
+            DB::statement("
+                ALTER TABLE users
+                MODIFY COLUMN role
+                ENUM('admin', 'doctor', 'nurse', 'pharmacist', 'patient')
+                NOT NULL
+            ");
+        }
     }
 
     public function down(): void
     {
-        DB::statement("
-            ALTER TABLE users
-            MODIFY COLUMN role
-            ENUM('admin', 'doctor', 'pharmacist', 'patient')
-            NOT NULL
-        ");
+        if (DB::getDriverName() === 'mysql') {
+            DB::statement("
+                ALTER TABLE users
+                MODIFY COLUMN role
+                ENUM('admin', 'doctor', 'pharmacist', 'patient')
+                NOT NULL
+            ");
+        }
     }
 };
