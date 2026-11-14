@@ -28,4 +28,12 @@ class NurseController extends Controller
 
         return view('admin.nurses.index', compact('nurses', 'search'));
     }
+
+    /**
+     * Show the form for onboarding a new nurse.
+     */
+    public function create()
+    {
+        return view('admin.nurses.create');
+    }
 }
