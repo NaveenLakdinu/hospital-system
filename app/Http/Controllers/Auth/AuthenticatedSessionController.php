@@ -7,6 +7,7 @@ use App\Http\Requests\Auth\LoginRequest;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Route;
 use Illuminate\View\View;
 
 class AuthenticatedSessionController extends Controller
@@ -31,12 +32,12 @@ class AuthenticatedSessionController extends Controller
         $user = $request->user();
 
         return match ($user->role) {
-        'admin'      => redirect()->route('admin.dashboard'),
-        'doctor'     => redirect()->route(Route::has('doctor.profile') ? 'doctor.profile' : 'doctor.dashboard'),
-        'nurse'      => redirect()->route(Route::has('nurse.profile') ? 'nurse.profile' : 'home'),
-        'pharmacist' => redirect()->route('pharmacist.dashboard'),
-        default      => redirect()->route('home'),
-    };
+            'admin'      => redirect()->route('admin.dashboard'),
+            'doctor'     => redirect()->route('doctor.dashboard'),
+            'nurse'      => redirect()->route('nurse.dashboard'),
+            'pharmacist' => redirect()->route('pharmacist.dashboard'),
+            default      => redirect()->route('home'),
+        };
     }
 
     /**
