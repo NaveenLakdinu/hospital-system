@@ -12,13 +12,22 @@ class PharmacistController extends Controller
     /**
      * Display a listing of all pharmacists.
      */
-    public function index()
+    public function index(Request $request)
     {
-        $pharmacists = User::where('role', 'pharmacist')
-            ->latest()
-            ->paginate(10);
+        $search = $request->query('search');
 
-        return view('admin.pharmacists.index', compact('pharmacists'));
+        $pharmacists = User::where('role', 'pharmacist')
+            ->when($search, function ($query, $search) {
+                $query->where(function ($q) use ($search) {
+                    $q->where('name', 'like', "%{$search}%")
+                      ->orWhere('email', 'like', "%{$search}%");
+                });
+            })
+            ->latest()
+            ->paginate(10)
+            ->withQueryString();
+
+        return view('admin.pharmacists.index', compact('pharmacists', 'search'));
     }
 
     /**
