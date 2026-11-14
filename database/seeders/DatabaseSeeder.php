@@ -105,7 +105,18 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        // 5. Sample Patient Account
+        // 5. Nurse Account
+        User::updateOrCreate(
+            ['email' => 'nurse@familycare.com'],
+            [
+                'name' => 'Staff Nurse',
+                'password' => bcrypt('password123'),
+                'role' => 'nurse',
+                'email_verified_at' => now(),
+            ]
+        );
+
+        // 6. Sample Patient Account
         User::updateOrCreate(
             ['email' => 'patient@familycare.com'],
             [
