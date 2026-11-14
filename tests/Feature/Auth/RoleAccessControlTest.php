@@ -5,6 +5,7 @@ namespace Tests\Feature\Auth;
 use App\Models\Doctor;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
 class RoleAccessControlTest extends TestCase
@@ -110,6 +111,50 @@ class RoleAccessControlTest extends TestCase
         $nurse = User::factory()->create(['role' => 'nurse']);
 
         $response = $this->actingAs($nurse)->get(route('nurse.dashboard'));
+
+        $response->assertStatus(200);
+    }
+
+    public function test_nurse_is_forbidden_from_admin_portal(): void
+    {
+        $nurse = User::factory()->create(['role' => 'nurse']);
+
+        $this->actingAs($nurse)->get(route('admin.dashboard'))->assertStatus(403);
+        $this->actingAs($nurse)->get(route('admin.nurses.index'))->assertStatus(403);
+    }
+
+    public function test_patient_is_forbidden_from_nurse_profile(): void
+    {
+        $patient = User::factory()->create(['role' => 'patient']);
+
+        $response = $this->actingAs($patient)->get(route('nurse.profile'));
+
+        $response->assertStatus(403);
+    }
+
+    public function test_newly_onboarded_nurse_redirects_to_nurse_profile_on_login(): void
+    {
+        $nurse = User::factory()->create([
+            'email'             => 'nurse.clinic@familycare.lk',
+            'password'          => Hash::make('NurseSecret123!'),
+            'role'              => 'nurse',
+            'email_verified_at' => now(),
+        ]);
+
+        $response = $this->post(route('login'), [
+            'email'    => 'nurse.clinic@familycare.lk',
+            'password' => 'NurseSecret123!',
+        ]);
+
+        $this->assertAuthenticatedAs($nurse);
+        $response->assertRedirect(route('nurse.profile'));
+    }
+
+    public function test_nurse_can_access_nurse_profile(): void
+    {
+        $nurse = User::factory()->create(['role' => 'nurse']);
+
+        $response = $this->actingAs($nurse)->get(route('nurse.profile'));
 
         $response->assertStatus(200);
     }
