@@ -162,7 +162,7 @@ Route::middleware(['auth', 'role:pharmacist'])->prefix('pharmacist')->name('phar
 |--------------------------------------------------------------------------
 */
 
-Route::middleware(['auth', 'role:pharmacist'])->prefix('pharmacist')->name('pharmacy.')->group(function () {
+Route::middleware(['auth', 'role:pharmacist'])->prefix('pharmacy')->name('pharmacy.')->group(function () {
 
     Route::get('/dashboard',              [PharmacyController::class, 'dashboard'])->name('dashboard');
 
