@@ -491,6 +491,114 @@
     flex-shrink: 0;
 }
         }
+
+        /* Queue & Summary stats */
+        .queue-section {
+            margin-top: 28px;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+            margin-bottom: 24px;
+        }
+        .stat-card {
+            background: #ffffff;
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            box-shadow: 0 4px 14px rgba(31, 41, 55, 0.03);
+        }
+        .stat-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+        .stat-val {
+            font-size: 24px;
+            font-weight: 800;
+            color: #182236;
+        }
+        .stat-lbl {
+            font-size: 13px;
+            color: #7b8798;
+            margin-top: 3px;
+            font-weight: 600;
+        }
+        .queue-table-card {
+            background: #ffffff;
+            border: 1px solid var(--border);
+            border-radius: 22px;
+            overflow: hidden;
+            box-shadow: 0 8px 24px rgba(31, 41, 55, 0.04);
+        }
+        .queue-table-header {
+            padding: 22px 28px;
+            border-bottom: 1px solid #edf1f3;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .queue-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+        .queue-table th {
+            background: #f8fafc;
+            padding: 14px 22px;
+            font-size: 12px;
+            font-weight: 700;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 1px solid #edf1f3;
+        }
+        .queue-table td {
+            padding: 16px 22px;
+            font-size: 13px;
+            border-bottom: 1px solid #f1f5f9;
+            vertical-align: middle;
+        }
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+        .action-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 13px;
+            background: #e9f8f3;
+            color: #087d5a;
+            border-radius: 9px;
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: 700;
+            transition: 0.15s ease;
+        }
+        .action-link:hover {
+            background: #0a9368;
+            color: white;
+        }
+
+        @media(max-width: 850px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
     </style>
 </head>
 <body>
@@ -722,6 +830,113 @@
             </div>
         </div>
 
+    </div>
+
+    {{-- Today's Appointments Queue & Status Summary --}}
+    <div class="queue-section">
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon" style="background:#e8faf4; color:#0a9368;">
+                    📋
+                </div>
+                <div>
+                    <div class="stat-val">{{ $totalToday ?? (isset($todayAppointments) ? $todayAppointments->count() : 0) }}</div>
+                    <div class="stat-lbl">Today's Appointments</div>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon" style="background:#fef3c7; color:#d97706;">
+                    ⏳
+                </div>
+                <div>
+                    <div class="stat-val">{{ $waitingCount ?? 0 }}</div>
+                    <div class="stat-lbl">Waiting Queue</div>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon" style="background:#e0f2fe; color:#0284c7;">
+                    ✅
+                </div>
+                <div>
+                    <div class="stat-val">{{ $completedCount ?? 0 }}</div>
+                    <div class="stat-lbl">Completed / Processed</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="queue-table-card">
+            <div class="queue-table-header">
+                <div>
+                    <h2 style="margin:0; font-size:18px; font-weight:800; color:#182236;">Today's Patient Appointments Queue</h2>
+                    <p style="margin:4px 0 0; font-size:12px; color:#7b8798;">Real-time queue for vital sign documentation and patient triage.</p>
+                </div>
+                <a href="{{ route('nurse.dashboard') }}" class="action-link">
+                    Open Full Workspace →
+                </a>
+            </div>
+
+            <div style="overflow-x: auto;">
+                <table class="queue-table">
+                    <thead>
+                        <tr>
+                            <th>Token / Time</th>
+                            <th>Patient Name</th>
+                            <th>Assigned Doctor</th>
+                            <th>Status</th>
+                            <th>Vitals Status</th>
+                            <th style="text-align: right;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse($todayAppointments ?? [] as $appointment)
+                            <tr>
+                                <td>
+                                    <span style="font-weight: 800; color: #0a9368;">#{{ $appointment->token_number ?? '—' }}</span>
+                                    <div style="font-size: 11px; color: #7b8798;">{{ $appointment->appointment_time ? \Carbon\Carbon::parse($appointment->appointment_time)->format('h:i A') : '—' }}</div>
+                                </td>
+                                <td>
+                                    <span style="font-weight: 700; color: #182236;">{{ $appointment->patient->name ?? 'Walk-in Patient' }}</span>
+                                    <div style="font-size: 11px; color: #7b8798;">{{ $appointment->appointment_number }}</div>
+                                </td>
+                                <td>
+                                    <span style="font-weight: 600; color: #334155;">{{ $appointment->doctor->user->name ?? 'Doctor On Duty' }}</span>
+                                    <div style="font-size: 11px; color: #7b8798;">{{ $appointment->doctor->specialization ?? '' }}</div>
+                                </td>
+                                <td>
+                                    <span class="status-badge" style="background:#eefaf5; color:#087d5a;">
+                                        ● {{ ucfirst($appointment->status) }}
+                                    </span>
+                                </td>
+                                <td>
+                                    @if($appointment->vitalSign)
+                                        <span class="status-badge" style="background:#dcfce7; color:#15803d;">
+                                            ✓ Vitals Recorded
+                                        </span>
+                                    @else
+                                        <span class="status-badge" style="background:#fef3c7; color:#b45309;">
+                                            ⏳ Vitals Pending
+                                        </span>
+                                    @endif
+                                </td>
+                                <td style="text-align: right;">
+                                    <a href="{{ route('nurse.vitals.create', $appointment->id) }}" class="action-link">
+                                        {{ $appointment->vitalSign ? 'View Vitals' : 'Record Vitals' }}
+                                    </a>
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="6" style="text-align: center; padding: 40px 20px; color: #94a3b8; font-size: 13px;">
+                                    No patient appointments scheduled for today yet. Use the <a href="{{ route('nurse.walkins.create') }}" style="color: #0a9368; font-weight: 700;">Walk-in Registration</a> to check in arriving patients.
+                                </td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+        </div>
     </div>
 
 </div>
