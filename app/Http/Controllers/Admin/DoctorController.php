@@ -14,14 +14,26 @@ class DoctorController extends Controller
     /**
      * Display a listing of all doctors.
      */
-    public function index()
+    public function index(Request $request)
     {
+        $search = $request->query('search');
+
         $doctors = Doctor::has('user')
             ->with(['user', 'schedules'])
+            ->when($search, function ($query, $search) {
+                $query->where(function ($q) use ($search) {
+                    $q->where('specialization', 'like', "%{$search}%")
+                      ->orWhereHas('user', function ($uq) use ($search) {
+                          $uq->where('name', 'like', "%{$search}%")
+                             ->orWhere('email', 'like', "%{$search}%");
+                      });
+                });
+            })
             ->latest()
-            ->paginate(10);
+            ->paginate(10)
+            ->withQueryString();
 
-        return view('admin.doctors.index', compact('doctors'));
+        return view('admin.doctors.index', compact('doctors', 'search'));
     }
 
     /**
