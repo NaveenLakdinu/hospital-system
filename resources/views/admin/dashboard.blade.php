@@ -209,6 +209,7 @@
     $pharmacistsIndexUrl = Route::has('admin.pharmacists.index') ? route('admin.pharmacists.index') : url('/admin/pharmacists');
     $pharmacistCreateUrl = Route::has('admin.pharmacists.create') ? route('admin.pharmacists.create') : url('/admin/pharmacists/create');
     $doctorCreateUrl = Route::has('admin.doctors.create')     ? route('admin.doctors.create')     : url('/admin/doctors/create');
+    $patientsUrl     = Route::has('admin.patients.index')     ? route('admin.patients.index')     : url('/admin/patients');
     $appointmentsUrl = Route::has('admin.appointments.index') ? route('admin.appointments.index') : url('/admin/appointments');
     $settingsUrl     = Route::has('admin.settings.index')     ? route('admin.settings.index')     : '#';
     $reportUrl = Route::has('admin.reports.index') ? route('admin.reports.index') : url('/admin/reports');
@@ -313,6 +314,17 @@
                 </svg>
             </span>
             <span :class="wide ? 'opacity-100' : 'opacity-0 pointer-events-none'" class="transition-opacity duration-150 text-sm whitespace-nowrap overflow-hidden">Pharmacy Staff</span>
+        </a>
+
+        {{-- Patients --}}
+        <a href="{{ $patientsUrl }}" title="Patients"
+           class="group flex items-center gap-3 px-[9px] py-2.5 rounded-xl text-slate-500 font-medium hover:bg-slate-100/70 hover:text-slate-700 transition-all duration-150">
+            <span class="flex-shrink-0 w-9 h-9 rounded-lg bg-slate-100 flex items-center justify-center group-hover:bg-slate-200 group-hover:scale-105 transition-all text-indigo-600">
+                <svg width="17" height="17" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/>
+                </svg>
+            </span>
+            <span :class="wide ? 'opacity-100' : 'opacity-0 pointer-events-none'" class="transition-opacity duration-150 text-sm whitespace-nowrap overflow-hidden">Patients</span>
         </a>
 
         {{-- Appointments --}}
@@ -448,6 +460,14 @@
         <a href="{{ $doctorsIndexUrl }}" @click="mobileOpen=false" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 text-sm font-medium hover:bg-slate-50 transition-colors">
             <span class="w-8 h-8 rounded-lg bg-slate-100 flex items-center justify-center"><svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg></span>
             Manage Doctors
+        </a>
+        <a href="{{ $pharmacistsIndexUrl }}" @click="mobileOpen=false" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 text-sm font-medium hover:bg-slate-50 transition-colors">
+            <span class="w-8 h-8 rounded-lg bg-slate-100 flex items-center justify-center text-teal-600"><svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg></span>
+            Pharmacy Staff
+        </a>
+        <a href="{{ $patientsUrl }}" @click="mobileOpen=false" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 text-sm font-medium hover:bg-slate-50 transition-colors">
+            <span class="w-8 h-8 rounded-lg bg-slate-100 flex items-center justify-center text-indigo-600"><svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg></span>
+            Patients
         </a>
         <a href="{{ $appointmentsUrl }}" @click="mobileOpen=false" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 text-sm font-medium hover:bg-slate-50 transition-colors">
             <span class="w-8 h-8 rounded-lg bg-slate-100 flex items-center justify-center"><svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3M4 11h16M5 5h14a1 1 0 011 1v13a1 1 0 01-1 1H5a1 1 0 01-1-1V6a1 1 0 011-1z"/></svg></span>
