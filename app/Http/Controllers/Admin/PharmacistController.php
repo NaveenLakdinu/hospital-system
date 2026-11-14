@@ -30,6 +30,18 @@ class PharmacistController extends Controller
     }
 
     /**
+     * Show the form for editing the specified pharmacist.
+     */
+    public function edit(User $pharmacist)
+    {
+        if ($pharmacist->role !== 'pharmacist') {
+            abort(404);
+        }
+
+        return view('admin.pharmacists.edit', compact('pharmacist'));
+    }
+
+    /**
      * Store a newly created pharmacist in storage.
      */
     public function store(Request $request)
