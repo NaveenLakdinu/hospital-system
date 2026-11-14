@@ -70,6 +70,41 @@ class PharmacistController extends Controller
     }
 
     /**
+     * Update the specified pharmacist account and optionally reset password.
+     */
+    public function update(Request $request, User $pharmacist)
+    {
+        if ($pharmacist->role !== 'pharmacist') {
+            abort(404);
+        }
+
+        $request->merge([
+            'email' => strtolower(trim((string) $request->email)),
+        ]);
+
+        $validated = $request->validate([
+            'name'     => ['required', 'string', 'max:255'],
+            'email'    => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:users,email,' . $pharmacist->id],
+            'password' => ['nullable', 'string', 'min:8'],
+        ]);
+
+        $updateData = [
+            'name'  => $validated['name'],
+            'email' => $validated['email'],
+        ];
+
+        if (!empty($validated['password'])) {
+            $updateData['password'] = Hash::make($validated['password']);
+        }
+
+        $pharmacist->update($updateData);
+
+        return redirect()
+            ->route('admin.pharmacists.index')
+            ->with('success', "Pharmacist [{$pharmacist->name}] details updated successfully.");
+    }
+
+    /**
      * Remove the specified pharmacist account.
      */
     public function destroy(User $pharmacist)
