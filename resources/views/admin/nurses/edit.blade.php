@@ -72,10 +72,17 @@
                            class="w-full px-4 py-2.5 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500">
                 </div>
 
-                <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1.5">Reset Password (Optional)</label>
-                    <input type="password" name="password" placeholder="Leave blank to keep existing password"
-                           class="w-full px-4 py-2.5 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500">
+                <div x-data="{ showPass: false }">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <label class="block text-xs font-semibold text-slate-700">Reset Password (Optional)</label>
+                        <button type="button" @click="showPass = !showPass" class="text-[11px] font-semibold text-emerald-600 hover:text-emerald-700">
+                            <span x-text="showPass ? 'Hide Password' : 'Show Password'"></span>
+                        </button>
+                    </div>
+                    <div class="relative">
+                        <input :type="showPass ? 'text' : 'password'" name="password" placeholder="Leave blank to keep existing password"
+                               class="w-full px-4 py-2.5 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500">
+                    </div>
                     <p class="text-[11px] text-slate-400 mt-1">Only enter a new password if you want to reset this nurse's login password (minimum 8 characters).</p>
                 </div>
 
