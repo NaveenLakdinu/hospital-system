@@ -66,6 +66,15 @@
               const url = new URL(window.location);
               url.searchParams.set('tab', tab);
               window.history.replaceState({}, '', url);
+          },
+          specialtyModal: false,
+          editingSpecialty: { id: null, name: '', description: '', is_active: true },
+          editSpecialty(item) {
+              this.editingSpecialty = { ...item };
+              this.specialtyModal = true;
+          },
+          specialtyUpdateUrl() {
+              return '{{ route('admin.specialties.update', ':id') }}'.replace(':id', this.editingSpecialty.id || '');
           }
       }">
 
@@ -613,6 +622,91 @@
                                 @endforelse
                             </tbody>
                         </table>
+                    </div>
+                </div>
+
+                {{-- Edit Specialty Alpine.js Modal --}}
+                <div x-show="specialtyModal"
+                     x-cloak
+                     class="fixed inset-0 z-50 overflow-y-auto flex items-center justify-center p-4"
+                     role="dialog"
+                     aria-modal="true">
+                    {{-- Backdrop --}}
+                    <div x-show="specialtyModal"
+                         x-transition.opacity.duration.250ms
+                         @click="specialtyModal = false"
+                         class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm"></div>
+
+                    {{-- Modal Dialog --}}
+                    <div x-show="specialtyModal"
+                         x-transition:enter="transition ease-out duration-250"
+                         x-transition:enter-start="opacity-0 scale-95"
+                         x-transition:enter-end="opacity-100 scale-100"
+                         x-transition:leave="transition ease-in duration-150"
+                         x-transition:leave-start="opacity-100 scale-100"
+                         x-transition:leave-end="opacity-0 scale-95"
+                         class="relative w-full max-w-lg glass-card rounded-2xl p-6 sm:p-7 shadow-2xl z-10 space-y-5">
+
+                        <div class="flex items-center justify-between pb-4 border-b border-slate-200/80">
+                            <div class="flex items-center gap-3">
+                                <span class="w-9 h-9 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center font-bold">
+                                    <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                                </span>
+                                <div>
+                                    <h4 class="font-jakarta font-bold text-base text-slate-800">Edit Medical Specialty</h4>
+                                    <p class="text-xs text-slate-500">Update specialty title, clinical description &amp; status</p>
+                                </div>
+                            </div>
+                            <button type="button" @click="specialtyModal = false" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
+                                <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                            </button>
+                        </div>
+
+                        <form method="POST" :action="specialtyUpdateUrl()" class="space-y-4">
+                            @csrf
+                            @method('PUT')
+
+                            <div class="space-y-1.5">
+                                <label class="block text-xs font-bold uppercase tracking-wider text-slate-700">Specialty Name <span class="text-rose-500">*</span></label>
+                                <input type="text"
+                                       name="name"
+                                       x-model="editingSpecialty.name"
+                                       required
+                                       class="w-full px-4 py-2.5 rounded-xl border border-slate-200/90 bg-white/90 focus:bg-white focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 text-sm font-medium text-slate-800 transition-all">
+                            </div>
+
+                            <div class="space-y-1.5">
+                                <label class="block text-xs font-bold uppercase tracking-wider text-slate-700">Clinical Scope / Description</label>
+                                <textarea name="description"
+                                          x-model="editingSpecialty.description"
+                                          rows="3"
+                                          class="w-full px-4 py-2.5 rounded-xl border border-slate-200/90 bg-white/90 focus:bg-white focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 text-sm font-medium text-slate-800 transition-all"></textarea>
+                            </div>
+
+                            <div class="flex items-center gap-3 pt-1">
+                                <input type="checkbox"
+                                       id="edit_is_active"
+                                       name="is_active"
+                                       value="1"
+                                       :checked="editingSpecialty.is_active"
+                                       class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500 border-slate-300">
+                                <label for="edit_is_active" class="text-xs font-semibold text-slate-700 cursor-pointer">
+                                    Specialty is Active for Doctor Scheduling &amp; Appointments
+                                </label>
+                            </div>
+
+                            <div class="flex items-center justify-end gap-3 pt-3 border-t border-slate-100">
+                                <button type="button"
+                                        @click="specialtyModal = false"
+                                        class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition-colors">
+                                    Cancel
+                                </button>
+                                <button type="submit"
+                                        class="px-5 py-2 rounded-xl text-xs sm:text-sm font-bold text-white bg-gradient-to-r from-teal-600 to-emerald-700 hover:from-teal-700 hover:to-emerald-800 shadow-md shadow-teal-600/25 transition-all">
+                                    Save Changes
+                                </button>
+                            </div>
+                        </form>
                     </div>
                 </div>
             </div>
