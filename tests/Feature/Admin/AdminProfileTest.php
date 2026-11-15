@@ -73,4 +73,63 @@ class AdminProfileTest extends TestCase
         $this->assertSame('Executive Office', $admin->department);
         $this->assertSame('Updated executive bio statement.', $admin->bio);
     }
+
+    public function test_admin_profile_email_is_normalized_to_lowercase(): void
+    {
+        $admin = User::factory()->create([
+            'role' => 'admin',
+            'email' => 'admin.case@familycare.com',
+        ]);
+
+        $response = $this->actingAs($admin)->patch(route('admin.profile.update'), [
+            'name' => $admin->name,
+            'email' => 'ADMIN.UPPERCASE@FAMILYCARE.COM',
+        ]);
+
+        $response->assertRedirect(route('admin.profile.edit'));
+        $admin->refresh();
+
+        $this->assertSame('admin.uppercase@familycare.com', $admin->email);
+    }
+
+    public function test_admin_cannot_update_email_to_existing_duplicate(): void
+    {
+        User::factory()->create(['email' => 'existing.doctor@familycare.com']);
+
+        $admin = User::factory()->create([
+            'role' => 'admin',
+            'email' => 'original.admin@familycare.com',
+        ]);
+
+        $response = $this->actingAs($admin)->patch(route('admin.profile.update'), [
+            'name' => $admin->name,
+            'email' => 'existing.doctor@familycare.com',
+        ]);
+
+        $response->assertSessionHasErrors('email');
+        $admin->refresh();
+
+        $this->assertSame('original.admin@familycare.com', $admin->email);
+    }
+
+    public function test_admin_can_update_profile_keeping_own_email(): void
+    {
+        $admin = User::factory()->create([
+            'role' => 'admin',
+            'email' => 'same.admin@familycare.com',
+            'name' => 'Original Name',
+        ]);
+
+        $response = $this->actingAs($admin)->patch(route('admin.profile.update'), [
+            'name' => 'New Name With Same Email',
+            'email' => 'same.admin@familycare.com',
+        ]);
+
+        $response->assertRedirect(route('admin.profile.edit'));
+        $response->assertSessionHasNoErrors();
+        $admin->refresh();
+
+        $this->assertSame('New Name With Same Email', $admin->name);
+        $this->assertSame('same.admin@familycare.com', $admin->email);
+    }
 }
