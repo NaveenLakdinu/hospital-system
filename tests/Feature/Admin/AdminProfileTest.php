@@ -4,7 +4,9 @@ namespace Tests\Feature\Admin;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class AdminProfileTest extends TestCase
@@ -184,5 +186,64 @@ class AdminProfileTest extends TestCase
 
         $response->assertSessionHasErrors('password');
         $this->assertTrue(Hash::check('InitialPass123!', $admin->fresh()->password));
+    }
+
+    public function test_admin_can_upload_profile_avatar(): void
+    {
+        Storage::fake('public');
+
+        $admin = User::factory()->create(['role' => 'admin']);
+        $pngContent = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==');
+        $file = UploadedFile::fake()->createWithContent('admin_photo.png', $pngContent);
+
+        $response = $this->actingAs($admin)->post(route('admin.profile.avatar'), [
+            'avatar' => $file,
+        ]);
+
+        $response->assertRedirect(route('admin.profile.edit'));
+        $response->assertSessionHas('status', 'avatar_updated');
+
+        $admin->refresh();
+        $this->assertNotNull($admin->avatar);
+        Storage::disk('public')->assertExists($admin->avatar);
+        $this->assertNotNull($admin->avatarUrl());
+        $this->assertStringContainsString($admin->avatar, $admin->avatarUrl());
+    }
+
+    public function test_admin_can_remove_profile_avatar(): void
+    {
+        Storage::fake('public');
+
+        $avatarPath = 'avatars/stored_admin.jpg';
+        Storage::disk('public')->put($avatarPath, 'sample_image_data');
+
+        $admin = User::factory()->create([
+            'role'   => 'admin',
+            'avatar' => $avatarPath,
+        ]);
+
+        $response = $this->actingAs($admin)->delete(route('admin.profile.avatar.destroy'));
+
+        $response->assertRedirect(route('admin.profile.edit'));
+        $response->assertSessionHas('status', 'avatar_removed');
+
+        $admin->refresh();
+        $this->assertNull($admin->avatar);
+        $this->assertNull($admin->avatarUrl());
+        Storage::disk('public')->assertMissing($avatarPath);
+    }
+
+    public function test_admin_avatar_upload_validates_image_file_type(): void
+    {
+        Storage::fake('public');
+
+        $admin = User::factory()->create(['role' => 'admin']);
+        $invalidFile = UploadedFile::fake()->create('document.pdf', 100, 'application/pdf');
+
+        $response = $this->actingAs($admin)->post(route('admin.profile.avatar'), [
+            'avatar' => $invalidFile,
+        ]);
+
+        $response->assertSessionHasErrors('avatar');
     }
 }
