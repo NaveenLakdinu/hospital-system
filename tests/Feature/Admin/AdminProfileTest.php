@@ -4,6 +4,7 @@ namespace Tests\Feature\Admin;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
 class AdminProfileTest extends TestCase
@@ -131,5 +132,57 @@ class AdminProfileTest extends TestCase
 
         $this->assertSame('New Name With Same Email', $admin->name);
         $this->assertSame('same.admin@familycare.com', $admin->email);
+    }
+
+    public function test_admin_password_change_succeeds_with_correct_current_password(): void
+    {
+        $admin = User::factory()->create([
+            'role' => 'admin',
+            'password' => Hash::make('InitialPass123!'),
+        ]);
+
+        $response = $this->actingAs($admin)->put(route('admin.profile.password'), [
+            'current_password'      => 'InitialPass123!',
+            'password'              => 'BrandNewSecurePass456!',
+            'password_confirmation' => 'BrandNewSecurePass456!',
+        ]);
+
+        $response->assertRedirect(route('admin.profile.edit'));
+        $response->assertSessionHas('status', 'password_updated');
+        $this->assertTrue(Hash::check('BrandNewSecurePass456!', $admin->fresh()->password));
+    }
+
+    public function test_admin_password_change_fails_with_wrong_current_password(): void
+    {
+        $admin = User::factory()->create([
+            'role' => 'admin',
+            'password' => Hash::make('InitialPass123!'),
+        ]);
+
+        $response = $this->actingAs($admin)->put(route('admin.profile.password'), [
+            'current_password'      => 'IncorrectPassword999!',
+            'password'              => 'BrandNewSecurePass456!',
+            'password_confirmation' => 'BrandNewSecurePass456!',
+        ]);
+
+        $response->assertSessionHasErrors('current_password');
+        $this->assertTrue(Hash::check('InitialPass123!', $admin->fresh()->password));
+    }
+
+    public function test_admin_password_change_fails_when_confirmation_mismatched(): void
+    {
+        $admin = User::factory()->create([
+            'role' => 'admin',
+            'password' => Hash::make('InitialPass123!'),
+        ]);
+
+        $response = $this->actingAs($admin)->put(route('admin.profile.password'), [
+            'current_password'      => 'InitialPass123!',
+            'password'              => 'BrandNewSecurePass456!',
+            'password_confirmation' => 'DifferentPassword789!',
+        ]);
+
+        $response->assertSessionHasErrors('password');
+        $this->assertTrue(Hash::check('InitialPass123!', $admin->fresh()->password));
     }
 }
