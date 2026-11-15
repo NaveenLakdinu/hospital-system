@@ -514,6 +514,107 @@
                         </div>
                     </form>
                 </div>
+
+                {{-- Specialties Directory Table/Cards --}}
+                <div class="glass-card rounded-2xl overflow-hidden">
+                    <div class="px-6 py-5 border-b border-slate-200/80 flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <span class="w-9 h-9 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center font-bold">
+                                <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg>
+                            </span>
+                            <div>
+                                <h4 class="font-jakarta font-bold text-base text-slate-800">Configured Medical Specialties</h4>
+                                <p class="text-xs text-slate-500">{{ $specialties->count() }} departments registered in the system</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-sm text-slate-700">
+                            <thead class="bg-slate-50/80 text-[11px] font-bold uppercase tracking-wider text-slate-500 border-b border-slate-200/70">
+                                <tr>
+                                    <th class="px-6 py-3.5">Specialty</th>
+                                    <th class="px-6 py-3.5">Slug</th>
+                                    <th class="px-6 py-3.5">Description</th>
+                                    <th class="px-6 py-3.5 text-center">Status</th>
+                                    <th class="px-6 py-3.5 text-right">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100 font-medium">
+                                @forelse($specialties as $specialty)
+                                    <tr class="hover:bg-slate-50/60 transition-colors">
+                                        <td class="px-6 py-4">
+                                            <div class="flex items-center gap-3">
+                                                <span class="w-8 h-8 rounded-lg bg-teal-50 text-teal-700 font-bold flex items-center justify-center text-xs">
+                                                    {{ strtoupper(substr($specialty->name, 0, 1)) }}
+                                                </span>
+                                                <span class="font-bold text-slate-900">{{ $specialty->name }}</span>
+                                            </div>
+                                        </td>
+                                        <td class="px-6 py-4">
+                                            <span class="px-2.5 py-1 rounded-md text-[11px] font-mono bg-slate-100 text-slate-600">
+                                                {{ $specialty->slug }}
+                                            </span>
+                                        </td>
+                                        <td class="px-6 py-4 text-xs text-slate-500 max-w-xs truncate" title="{{ $specialty->description }}">
+                                            {{ $specialty->description ?: '—' }}
+                                        </td>
+                                        <td class="px-6 py-4 text-center">
+                                            @if($specialty->is_active)
+                                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Active
+                                                </span>
+                                            @else
+                                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-500 border border-slate-200">
+                                                    <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span> Inactive
+                                                </span>
+                                            @endif
+                                        </td>
+                                        <td class="px-6 py-4 text-right">
+                                            <div class="flex items-center justify-end gap-2">
+                                                {{-- Toggle Active Status --}}
+                                                <form method="POST" action="{{ route('admin.specialties.toggle', $specialty) }}" class="inline">
+                                                    @csrf
+                                                    @method('PATCH')
+                                                    <button type="submit"
+                                                            class="p-1.5 rounded-lg text-xs font-semibold transition-colors {{ $specialty->is_active ? 'text-amber-600 hover:bg-amber-50 hover:text-amber-700' : 'text-emerald-600 hover:bg-emerald-50 hover:text-emerald-700' }}"
+                                                            title="{{ $specialty->is_active ? 'Deactivate specialty' : 'Activate specialty' }}">
+                                                        <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>
+                                                    </button>
+                                                </form>
+
+                                                {{-- Edit Trigger (Wired in step 33) --}}
+                                                <button type="button"
+                                                        @click="editSpecialty({{ json_encode($specialty) }})"
+                                                        class="p-1.5 rounded-lg text-sky-600 hover:bg-sky-50 hover:text-sky-700 transition-colors"
+                                                        title="Edit specialty details">
+                                                    <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+                                                </button>
+
+                                                {{-- Delete Specialty --}}
+                                                <form method="POST" action="{{ route('admin.specialties.destroy', $specialty) }}" class="inline" onsubmit="return confirm('Are you sure you want to delete \'{{ $specialty->name }}\'?');">
+                                                    @csrf
+                                                    @method('DELETE')
+                                                    <button type="submit"
+                                                            class="p-1.5 rounded-lg text-rose-500 hover:bg-rose-50 hover:text-rose-700 transition-colors"
+                                                            title="Delete specialty">
+                                                        <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                @empty
+                                    <tr>
+                                        <td colspan="5" class="px-6 py-10 text-center text-slate-400">
+                                            <p class="text-sm">No medical specialties configured yet.</p>
+                                        </td>
+                                    </tr>
+                                @endforelse
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
             </div>
 
             {{-- Content will be rendered here --}}
