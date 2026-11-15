@@ -45,4 +45,16 @@ class RoomController extends Controller
         return redirect()->route('admin.settings.index', ['tab' => 'rooms'])
             ->with('success', "Room '{$room->room_number}' {$statusText}.");
     }
+
+    /**
+     * Remove the specified room from storage.
+     */
+    public function destroy(ClinicRoom $room)
+    {
+        $number = $room->room_number;
+        $room->delete();
+
+        return redirect()->route('admin.settings.index', ['tab' => 'rooms'])
+            ->with('success', "Consultation room '{$number}' removed successfully.");
+    }
 }
