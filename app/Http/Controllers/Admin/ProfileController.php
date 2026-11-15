@@ -61,6 +61,6 @@ class ProfileController extends Controller
 
         $user->save();
 
-        return redirect()->route('admin.profile.edit');
+        return redirect()->route('admin.profile.edit')->with('status', 'profile_updated');
     }
 }
