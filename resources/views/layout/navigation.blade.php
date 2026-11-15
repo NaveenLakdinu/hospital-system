@@ -5,7 +5,7 @@
     <nav class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between gap-8">
 
         {{-- Logo --}}
-        <a href="{{ url('/') }}" class="flex items-center gap-2.5 shrink-0">
+        <a href="{{ route('home') }}" class="flex items-center gap-2.5 shrink-0">
             <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-600 to-sky-400 flex items-center justify-center">
                 <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <path d="M12 2C9 2 6.5 4.5 6.5 7.5C6.5 11 9 13 12 16C15 13 17.5 11 17.5 7.5C17.5 4.5 15 2 12 2Z" fill="currentColor"/>
