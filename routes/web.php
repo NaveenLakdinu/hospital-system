@@ -54,7 +54,7 @@ Route::get('/concerns/pregnancy', fn () => view('pregnancy.info'))->name('concer
 Route::get('/concerns/skin', fn () => view('skin.info'))->name('concerns.skin');
 Route::get('/concerns/lab-tests', fn () => view('lab_tests.info'))->name('concerns.lab_tests');
 Route::get('/concerns/cold-cough-fever', fn () => view('cold_cough_fever.info'))->name('concerns.cold_cough_fever');
-
+Route::get('/concerns/child-feeding', fn () => view('child_feeding.info'))->name('concerns.child_feeding');
 
 
 // Public doctor listing
