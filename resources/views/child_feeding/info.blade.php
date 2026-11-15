@@ -499,9 +499,18 @@
             </div>
         </div>
 
-        <a href="{{ route('dashboard') }}" class="close-gallery">
-            <i class="bi bi-x-lg"></i> Close Gallery
-        </a>
+        <div class="d-flex align-items-center gap-3">
+            <a href="{{ route('doctors.index') }}"
+               class="btn text-white fw-semibold d-inline-flex align-items-center gap-2 px-3 py-2 rounded-pill shadow-sm"
+               style="background: #159b62; border: none; font-size: 0.875rem;">
+                <i class="bi bi-calendar-check"></i>
+                <span class="d-none d-sm-inline">Consult Pediatrician</span>
+            </a>
+
+            <a href="{{ route('home') }}" class="close-gallery" aria-label="Close gallery">
+                <i class="bi bi-x-lg"></i> Close Gallery
+            </a>
+        </div>
     </header>
 
     <!-- HERO -->
@@ -1205,16 +1214,23 @@
     </section>
 
     <!-- FOOTER -->
-    <footer class="child-footer">
-        <h4>
-            <i class="bi bi-heart-fill me-2"></i>
-            Healthy Feeding, Happy Baby
-        </h4>
-        <p>
-            Care • Feed • Protect • Grow
-            <br>
-            Child Feeding Health Information Gallery
-        </p>
+    <footer class="child-footer d-flex flex-column flex-sm-row align-items-center justify-content-between gap-3 text-start">
+        <div>
+            <h4>
+                <i class="bi bi-heart-fill me-2"></i>
+                Healthy Feeding, Happy Baby
+            </h4>
+            <p class="mb-0">
+                Care • Feed • Protect • Grow
+                <br>
+                Child Feeding Health Information Gallery
+            </p>
+        </div>
+        <a href="{{ route('doctors.index') }}"
+           class="btn btn-light fw-bold text-success px-4 py-2 rounded-pill shadow-sm d-inline-flex align-items-center gap-2">
+            <i class="bi bi-calendar-plus"></i>
+            <span>Consult Pediatric Specialist</span>
+        </a>
     </footer>
 
 </div>
