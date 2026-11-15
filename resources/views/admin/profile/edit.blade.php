@@ -241,12 +241,55 @@
                     <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 -mt-16 sm:-mt-20">
                         {{-- Left: Avatar container & Admin Meta --}}
                         <div class="flex flex-col sm:flex-row items-center sm:items-end gap-5 text-center sm:text-left">
-                            {{-- Avatar Container Placeholder (Will be enhanced in Step 20) --}}
-                            <div id="hero-avatar-container" class="relative group">
-                                <div class="w-28 h-28 sm:w-32 sm:h-32 rounded-3xl p-1 bg-white shadow-xl shadow-slate-300/40 border-2 border-white">
-                                    <div class="w-full h-full rounded-[22px] bg-gradient-to-br from-emerald-500 to-sky-600 flex items-center justify-center text-white text-3xl font-extrabold font-jakarta select-none">
-                                        {{ collect(explode(' ', trim($user->name)))->take(2)->map(fn($p) => mb_substr($p, 0, 1))->implode('') }}
-                                    </div>
+                            {{-- Avatar Container with Interactive Upload & Delete --}}
+                            <div id="hero-avatar-container" class="relative group" x-data="{ uploading: false }">
+                                <div class="w-28 h-28 sm:w-32 sm:h-32 rounded-3xl p-1 bg-white shadow-xl shadow-slate-300/40 border-2 border-white relative overflow-hidden">
+                                    @if($user->avatarUrl())
+                                        <img src="{{ $user->avatarUrl() }}" alt="{{ $user->name }}" class="w-full h-full object-cover rounded-[22px]">
+                                    @else
+                                        <div class="w-full h-full rounded-[22px] bg-gradient-to-br from-emerald-500 to-sky-600 flex items-center justify-center text-white text-3xl font-extrabold font-jakarta select-none">
+                                            {{ collect(explode(' ', trim($user->name)))->take(2)->map(fn($p) => mb_substr($p, 0, 1))->implode('') }}
+                                        </div>
+                                    @endif
+
+                                    {{-- Hover Upload Overlay --}}
+                                    <label for="admin-avatar-input"
+                                           class="absolute inset-1 rounded-[22px] bg-black/40 backdrop-blur-xs text-white opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center cursor-pointer gap-1">
+                                        <svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                        </svg>
+                                        <span class="text-[10px] font-bold tracking-wide uppercase">Change</span>
+                                    </label>
+                                </div>
+
+                                {{-- Hidden Upload Form --}}
+                                <form id="avatar-form" action="{{ route('admin.profile.avatar') }}" method="POST" enctype="multipart/form-data" class="hidden">
+                                    @csrf
+                                    <input type="file" id="admin-avatar-input" name="avatar" accept="image/*"
+                                           class="hidden"
+                                           onchange="if(this.files[0]) { this.form.submit(); }">
+                                </form>
+
+                                {{-- Quick Avatar Actions (Upload badge & Delete if present) --}}
+                                <div class="absolute -bottom-2 -right-2 flex items-center gap-1">
+                                    <button type="button" onclick="document.getElementById('admin-avatar-input').click()"
+                                            class="w-8 h-8 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white flex items-center justify-center shadow-md shadow-emerald-600/30 border-2 border-white transition-transform hover:scale-110"
+                                            title="Upload profile photo">
+                                        <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+                                    </button>
+
+                                    @if($user->avatar)
+                                        <form action="{{ route('admin.profile.avatar.destroy') }}" method="POST" onsubmit="return confirm('Are you sure you want to remove your profile photo?');">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit"
+                                                    class="w-8 h-8 rounded-full bg-rose-500 hover:bg-rose-600 text-white flex items-center justify-center shadow-md shadow-rose-500/30 border-2 border-white transition-transform hover:scale-110"
+                                                    title="Remove avatar photo">
+                                                <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                                            </button>
+                                        </form>
+                                    @endif
                                 </div>
                             </div>
 
