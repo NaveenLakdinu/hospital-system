@@ -128,5 +128,8 @@ class DatabaseSeeder extends Seeder
                 'role' => 'patient',
             ]
         );
+
+        // 7. Clinic Settings, Specialties & Rooms
+        $this->call(ClinicSettingsSeeder::class);
     }
 }
