@@ -96,8 +96,15 @@
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
                             <label class="block text-xs font-semibold text-slate-700 mb-1.5">Specialization <span class="text-red-500">*</span></label>
-                            <input type="text" name="specialization" value="{{ old('specialization', $doctor->specialization) }}" required
+                            <input type="text" name="specialization" list="specialties_list" value="{{ old('specialization', $doctor->specialization) }}" required
                                    class="w-full px-4 py-2.5 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500">
+                            @if(isset($specialties) && $specialties->isNotEmpty())
+                                <datalist id="specialties_list">
+                                    @foreach($specialties as $item)
+                                        <option value="{{ $item->name }}"></option>
+                                    @endforeach
+                                </datalist>
+                            @endif
                         </div>
 
                         <div>
@@ -120,8 +127,15 @@
 
                         <div class="sm:col-span-2">
                             <label class="block text-xs font-semibold text-slate-700 mb-1.5">Consultation Room / Chamber</label>
-                            <input type="text" name="room_number" value="{{ old('room_number', $doctor->room_number) }}" placeholder="e.g. Room 03, OPD Block"
+                            <input type="text" name="room_number" list="rooms_list" value="{{ old('room_number', $doctor->room_number) }}" placeholder="e.g. Room 01, Room 02"
                                    class="w-full px-4 py-2.5 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500">
+                            @if(isset($rooms) && $rooms->isNotEmpty())
+                                <datalist id="rooms_list">
+                                    @foreach($rooms as $r)
+                                        <option value="{{ $r->room_number }}">{{ $r->name }} ({{ $r->floor ?? 'Ground Floor' }})</option>
+                                    @endforeach
+                                </datalist>
+                            @endif
                         </div>
 
                         <div class="sm:col-span-2">
