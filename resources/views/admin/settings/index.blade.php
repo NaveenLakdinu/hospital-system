@@ -860,6 +860,113 @@
                 </div>
             </div>
 
+            {{-- TAB 4: System Rules & Notices --}}
+            <div x-show="activeTab === 'rules'" x-cloak class="space-y-6 fade-up">
+                {{-- System Feature Toggles & Booking Rules Card --}}
+                <form method="POST" action="{{ route('admin.settings.rules') }}" class="glass-card rounded-2xl p-6 sm:p-8 space-y-6">
+                    @csrf
+
+                    <div class="flex items-center justify-between pb-5 border-b border-slate-200/80">
+                        <div class="flex items-center gap-3">
+                            <span class="w-10 h-10 rounded-xl bg-violet-50 text-violet-600 flex items-center justify-center font-bold">
+                                <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
+                            </span>
+                            <div>
+                                <h3 class="font-jakarta font-bold text-lg text-slate-800">System Feature Toggles &amp; Booking Rules</h3>
+                                <p class="text-xs text-slate-500">Enable or pause patient-facing capabilities across the portal</p>
+                            </div>
+                        </div>
+
+                        <button type="submit"
+                                class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white bg-gradient-to-r from-violet-600 to-indigo-700 hover:from-violet-700 hover:to-indigo-800 shadow-md shadow-violet-600/25 transition-all">
+                            <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                            <span>Save Rules</span>
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        {{-- Toggle 1: Online Booking --}}
+                        <div class="p-5 rounded-2xl bg-white/70 border border-slate-200/80 flex items-start justify-between gap-4">
+                            <div class="space-y-1">
+                                <span class="font-bold text-sm text-slate-800 flex items-center gap-2">
+                                    <span class="w-2 h-2 rounded-full {{ ($settings['allow_online_booking'] ?? '1') === '1' ? 'bg-emerald-500' : 'bg-slate-300' }}"></span>
+                                    Patient Online Booking
+                                </span>
+                                <p class="text-xs text-slate-500">Allow patients and visitors to book doctor consultations online through the portal.</p>
+                            </div>
+                            <label class="relative inline-flex items-center cursor-pointer flex-shrink-0 mt-0.5">
+                                <input type="checkbox"
+                                       name="allow_online_booking"
+                                       value="1"
+                                       {{ ($settings['allow_online_booking'] ?? '1') === '1' ? 'checked' : '' }}
+                                       class="sr-only peer">
+                                <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-600"></div>
+                            </label>
+                        </div>
+
+                        {{-- Toggle 2: Patient Registration --}}
+                        <div class="p-5 rounded-2xl bg-white/70 border border-slate-200/80 flex items-start justify-between gap-4">
+                            <div class="space-y-1">
+                                <span class="font-bold text-sm text-slate-800 flex items-center gap-2">
+                                    <span class="w-2 h-2 rounded-full {{ ($settings['allow_patient_registration'] ?? '1') === '1' ? 'bg-emerald-500' : 'bg-slate-300' }}"></span>
+                                    Public Self-Registration
+                                </span>
+                                <p class="text-xs text-slate-500">Permit new patients to create accounts directly without front-desk manual onboarding.</p>
+                            </div>
+                            <label class="relative inline-flex items-center cursor-pointer flex-shrink-0 mt-0.5">
+                                <input type="checkbox"
+                                       name="allow_patient_registration"
+                                       value="1"
+                                       {{ ($settings['allow_patient_registration'] ?? '1') === '1' ? 'checked' : '' }}
+                                       class="sr-only peer">
+                                <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-600"></div>
+                            </label>
+                        </div>
+
+                        {{-- Toggle 3: AI Chatbot --}}
+                        <div class="p-5 rounded-2xl bg-white/70 border border-slate-200/80 flex items-start justify-between gap-4">
+                            <div class="space-y-1">
+                                <span class="font-bold text-sm text-slate-800 flex items-center gap-2">
+                                    <span class="w-2 h-2 rounded-full {{ ($settings['allow_ai_chatbot'] ?? '1') === '1' ? 'bg-emerald-500' : 'bg-slate-300' }}"></span>
+                                    AI Health Chatbot
+                                </span>
+                                <p class="text-xs text-slate-500">Enable the MediCare24 AI health assistant widget across public and patient views.</p>
+                            </div>
+                            <label class="relative inline-flex items-center cursor-pointer flex-shrink-0 mt-0.5">
+                                <input type="checkbox"
+                                       name="allow_ai_chatbot"
+                                       value="1"
+                                       {{ ($settings['allow_ai_chatbot'] ?? '1') === '1' ? 'checked' : '' }}
+                                       class="sr-only peer">
+                                <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-600"></div>
+                            </label>
+                        </div>
+
+                        {{-- Booking Horizon Days --}}
+                        <div class="p-5 rounded-2xl bg-white/70 border border-slate-200/80 flex flex-col justify-between gap-3">
+                            <div>
+                                <label for="advance_booking_days" class="block font-bold text-sm text-slate-800">Advance Booking Horizon (Days)</label>
+                                <p class="text-xs text-slate-500 mt-0.5">How many days in advance patients may reserve doctor appointment slots.</p>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <input type="number"
+                                       id="advance_booking_days"
+                                       name="advance_booking_days"
+                                       min="1"
+                                       max="90"
+                                       value="{{ old('advance_booking_days', $settings['advance_booking_days'] ?? '7') }}"
+                                       required
+                                       class="w-32 px-4 py-2 rounded-xl border border-slate-200/90 bg-white focus:ring-2 focus:ring-violet-500/30 focus:border-violet-500 text-sm font-bold text-slate-800">
+                                <span class="text-xs font-semibold text-slate-500">Days allowed in advance</span>
+                            </div>
+                            @error('advance_booking_days')
+                                <p class="text-xs text-rose-600">{{ $message }}</p>
+                            @enderror
+                        </div>
+                    </div>
+                </form>
+            </div>
+
             {{-- Content will be rendered here --}}
         </main>
     </div>
