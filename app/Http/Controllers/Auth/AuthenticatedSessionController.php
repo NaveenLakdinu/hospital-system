@@ -31,6 +31,10 @@ class AuthenticatedSessionController extends Controller
 
         $user = $request->user();
 
+        $user->forceFill([
+            'last_login_at' => now(),
+        ])->save();
+
         return match ($user->role) {
             'admin'      => Route::has('admin.dashboard') ? redirect()->route('admin.dashboard') : redirect()->route('home'),
             'doctor'     => Route::has('doctor.dashboard') ? redirect()->route('doctor.dashboard') : redirect()->route('home'),
