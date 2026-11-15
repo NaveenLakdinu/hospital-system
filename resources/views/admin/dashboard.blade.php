@@ -217,12 +217,14 @@
     $reportUrl = Route::has('admin.reports.index') ? route('admin.reports.index') : url('/admin/reports');
 
     /* ── Admin identity ── */
-    $adminName = Auth::user()->name ?? 'Administrator';
+    $adminUser = Auth::user();
+    $adminName = $adminUser->name ?? 'Administrator';
     $firstName = explode(' ', trim($adminName))[0];
     $initials  = collect(explode(' ', trim($adminName)))
                     ->filter()->take(2)
                     ->map(fn($p) => mb_strtoupper(mb_substr($p, 0, 1)))
                     ->implode('');
+    $adminAvatarUrl = $adminUser?->avatarUrl();
 
     /* ── Appointment breakdown ── */
     $aptCount       = $recentAppointments->count();
@@ -403,7 +405,11 @@
     <div class="flex-shrink-0 border-t border-slate-100/70 p-3 space-y-2">
         <a href="{{ route('admin.profile.edit') }}" title="Manage Profile"
            class="flex items-center gap-3 rounded-xl bg-slate-50/80 hover:bg-emerald-50/60 p-2 transition-all duration-150 group">
-            <span class="flex-shrink-0 w-9 h-9 rounded-full bg-gradient-to-br from-emerald-400 to-sky-500 flex items-center justify-center text-white font-bold text-sm shadow-md shadow-emerald-400/20 select-none group-hover:scale-105 transition-transform">{{ $initials }}</span>
+            @if($adminAvatarUrl)
+                <img src="{{ $adminAvatarUrl }}" alt="{{ $adminName }}" class="flex-shrink-0 w-9 h-9 rounded-full object-cover shadow-md shadow-emerald-400/20 group-hover:scale-105 transition-transform">
+            @else
+                <span class="flex-shrink-0 w-9 h-9 rounded-full bg-gradient-to-br from-emerald-400 to-sky-500 flex items-center justify-center text-white font-bold text-sm shadow-md shadow-emerald-400/20 select-none group-hover:scale-105 transition-transform">{{ $initials }}</span>
+            @endif
             <div :class="wide ? 'opacity-100' : 'opacity-0 pointer-events-none'" class="transition-opacity duration-150 whitespace-nowrap overflow-hidden min-w-0">
                 <p class="text-sm font-semibold text-slate-800 group-hover:text-emerald-700 truncate transition-colors">{{ $adminName }}</p>
                 <p class="text-[10px] text-slate-400 font-medium uppercase tracking-widest">Administrator</p>
@@ -511,10 +517,14 @@
     </nav>
 
     <div class="border-t border-slate-100 p-4 flex-shrink-0">
-        <div class="flex items-center gap-3 mb-3">
-            <span class="w-10 h-10 rounded-full bg-gradient-to-br from-emerald-400 to-sky-500 flex items-center justify-center text-white font-bold text-sm shadow-md">{{ $initials }}</span>
+        <a href="{{ route('admin.profile.edit') }}" class="flex items-center gap-3 mb-3 hover:opacity-90 transition-opacity">
+            @if($adminAvatarUrl)
+                <img src="{{ $adminAvatarUrl }}" alt="{{ $adminName }}" class="w-10 h-10 rounded-full object-cover shadow-md">
+            @else
+                <span class="w-10 h-10 rounded-full bg-gradient-to-br from-emerald-400 to-sky-500 flex items-center justify-center text-white font-bold text-sm shadow-md">{{ $initials }}</span>
+            @endif
             <div><p class="font-semibold text-sm text-slate-800">{{ $adminName }}</p><p class="text-xs text-slate-400">Administrator</p></div>
-        </div>
+        </a>
         <form method="POST" action="{{ route('logout') }}">
             @csrf
             <button type="submit" class="w-full flex items-center justify-center gap-2 px-4 py-2 rounded-xl border border-red-200 text-red-600 text-sm font-medium hover:bg-red-50 transition-colors">
