@@ -53,6 +53,7 @@ Route::get('/home', fn() => view('home'))->name('home');
 Route::get('/concerns/pregnancy', fn () => view('pregnancy.info'))->name('concerns.pregnancy');
 Route::get('/concerns/skin', fn () => view('skin.info'))->name('concerns.skin');
 Route::get('/concerns/lab-tests', fn () => view('lab_tests.info'))->name('concerns.lab_tests');
+Route::get('/concerns/cold-cough-fever', fn () => view('cold_cough_fever.info'))->name('concerns.cold_cough_fever');
 
 
 
