@@ -435,7 +435,13 @@
                                     </label>
                                     <input type="text" id="name" name="name"
                                            value="{{ old('name', $user->name) }}" required
-                                           class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-white/70 text-slate-800 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition-all">
+                                           class="w-full px-4 py-2.5 rounded-xl border @error('name') border-rose-300 bg-rose-50/50 @else border-slate-200 bg-white/70 @enderror text-slate-800 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition-all">
+                                    @error('name')
+                                        <p class="mt-1 text-xs text-rose-600 font-medium flex items-center gap-1">
+                                            <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                                            {{ $message }}
+                                        </p>
+                                    @enderror
                                 </div>
 
                                 {{-- Email Address --}}
@@ -445,7 +451,13 @@
                                     </label>
                                     <input type="email" id="email" name="email"
                                            value="{{ old('email', $user->email) }}" required
-                                           class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-white/70 text-slate-800 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition-all">
+                                           class="w-full px-4 py-2.5 rounded-xl border @error('email') border-rose-300 bg-rose-50/50 @else border-slate-200 bg-white/70 @enderror text-slate-800 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition-all">
+                                    @error('email')
+                                        <p class="mt-1 text-xs text-rose-600 font-medium flex items-center gap-1">
+                                            <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                                            {{ $message }}
+                                        </p>
+                                    @enderror
                                 </div>
 
                                 {{-- Phone Number --}}
@@ -455,7 +467,13 @@
                                     </label>
                                     <input type="text" id="phone" name="phone"
                                            value="{{ old('phone', $user->phone) }}" placeholder="+94 77 123 4567"
-                                           class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-white/70 text-slate-800 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition-all">
+                                           class="w-full px-4 py-2.5 rounded-xl border @error('phone') border-rose-300 bg-rose-50/50 @else border-slate-200 bg-white/70 @enderror text-slate-800 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition-all">
+                                    @error('phone')
+                                        <p class="mt-1 text-xs text-rose-600 font-medium flex items-center gap-1">
+                                            <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                                            {{ $message }}
+                                        </p>
+                                    @enderror
                                 </div>
 
                                 {{-- Department --}}
@@ -465,7 +483,13 @@
                                     </label>
                                     <input type="text" id="department" name="department"
                                            value="{{ old('department', $user->department) }}" placeholder="Clinic Operations / IT"
-                                           class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-white/70 text-slate-800 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition-all">
+                                           class="w-full px-4 py-2.5 rounded-xl border @error('department') border-rose-300 bg-rose-50/50 @else border-slate-200 bg-white/70 @enderror text-slate-800 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition-all">
+                                    @error('department')
+                                        <p class="mt-1 text-xs text-rose-600 font-medium flex items-center gap-1">
+                                            <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                                            {{ $message }}
+                                        </p>
+                                    @enderror
                                 </div>
                             </div>
 
@@ -476,7 +500,13 @@
                                 </label>
                                 <textarea id="bio" name="bio" rows="3"
                                           placeholder="Share administrative role scope, clinic oversight areas, or office hours..."
-                                          class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-white/70 text-slate-800 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition-all">{{ old('bio', $user->bio) }}</textarea>
+                                          class="w-full px-4 py-2.5 rounded-xl border @error('bio') border-rose-300 bg-rose-50/50 @else border-slate-200 bg-white/70 @enderror text-slate-800 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition-all">{{ old('bio', $user->bio) }}</textarea>
+                                @error('bio')
+                                    <p class="mt-1 text-xs text-rose-600 font-medium flex items-center gap-1">
+                                        <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                                        {{ $message }}
+                                    </p>
+                                @enderror
                             </div>
 
                             {{-- Form Actions --}}
