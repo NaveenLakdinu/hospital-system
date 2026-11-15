@@ -121,7 +121,102 @@
 
         {{-- Main Page Body --}}
         <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
-            {{-- Content will follow --}}
+            {{-- Flash Alert Banners --}}
+            @if(session('status') === 'profile_updated')
+                <div x-data="{ show: true }" x-show="show" x-transition.opacity.duration.300ms
+                     class="flex items-center justify-between p-4 rounded-2xl bg-emerald-50/90 border border-emerald-200 text-emerald-800 shadow-sm">
+                    <div class="flex items-center gap-3">
+                        <span class="w-8 h-8 rounded-xl bg-emerald-500 text-white flex items-center justify-center flex-shrink-0 shadow-sm shadow-emerald-500/30">
+                            <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                        </span>
+                        <div>
+                            <p class="font-bold text-sm">Profile Details Updated</p>
+                            <p class="text-xs text-emerald-700">Your personal and contact details have been successfully saved.</p>
+                        </div>
+                    </div>
+                    <button @click="show = false" class="text-emerald-600 hover:text-emerald-900 p-1 rounded-lg hover:bg-emerald-100/50 transition-colors">
+                        <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
+                </div>
+            @endif
+
+            @if(session('status') === 'password_updated')
+                <div x-data="{ show: true }" x-show="show" x-transition.opacity.duration.300ms
+                     class="flex items-center justify-between p-4 rounded-2xl bg-emerald-50/90 border border-emerald-200 text-emerald-800 shadow-sm">
+                    <div class="flex items-center gap-3">
+                        <span class="w-8 h-8 rounded-xl bg-emerald-500 text-white flex items-center justify-center flex-shrink-0 shadow-sm shadow-emerald-500/30">
+                            <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                        </span>
+                        <div>
+                            <p class="font-bold text-sm">Security Credentials Updated</p>
+                            <p class="text-xs text-emerald-700">Your password was securely updated, and your current session has been refreshed.</p>
+                        </div>
+                    </div>
+                    <button @click="show = false" class="text-emerald-600 hover:text-emerald-900 p-1 rounded-lg hover:bg-emerald-100/50 transition-colors">
+                        <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
+                </div>
+            @endif
+
+            @if(session('status') === 'avatar_updated')
+                <div x-data="{ show: true }" x-show="show" x-transition.opacity.duration.300ms
+                     class="flex items-center justify-between p-4 rounded-2xl bg-sky-50/90 border border-sky-200 text-sky-800 shadow-sm">
+                    <div class="flex items-center gap-3">
+                        <span class="w-8 h-8 rounded-xl bg-sky-500 text-white flex items-center justify-center flex-shrink-0 shadow-sm shadow-sky-500/30">
+                            <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                        </span>
+                        <div>
+                            <p class="font-bold text-sm">Avatar Photo Updated</p>
+                            <p class="text-xs text-sky-700">Your administrator profile avatar has been stored and updated.</p>
+                        </div>
+                    </div>
+                    <button @click="show = false" class="text-sky-600 hover:text-sky-900 p-1 rounded-lg hover:bg-sky-100/50 transition-colors">
+                        <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
+                </div>
+            @endif
+
+            @if(session('status') === 'avatar_removed')
+                <div x-data="{ show: true }" x-show="show" x-transition.opacity.duration.300ms
+                     class="flex items-center justify-between p-4 rounded-2xl bg-slate-100/90 border border-slate-200 text-slate-800 shadow-sm">
+                    <div class="flex items-center gap-3">
+                        <span class="w-8 h-8 rounded-xl bg-slate-500 text-white flex items-center justify-center flex-shrink-0">
+                            <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                        </span>
+                        <div>
+                            <p class="font-bold text-sm">Avatar Removed</p>
+                            <p class="text-xs text-slate-600">Your profile photo has been cleared and reverted to default initials.</p>
+                        </div>
+                    </div>
+                    <button @click="show = false" class="text-slate-600 hover:text-slate-900 p-1 rounded-lg hover:bg-slate-200/50 transition-colors">
+                        <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
+                </div>
+            @endif
+
+            @if ($errors->any())
+                <div x-data="{ show: true }" x-show="show" x-transition.opacity.duration.300ms
+                     class="p-4 rounded-2xl bg-rose-50/90 border border-rose-200 text-rose-800 shadow-sm">
+                    <div class="flex items-start justify-between">
+                        <div class="flex items-start gap-3">
+                            <span class="w-8 h-8 rounded-xl bg-rose-500 text-white flex items-center justify-center flex-shrink-0 shadow-sm shadow-rose-500/30">
+                                <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                            </span>
+                            <div>
+                                <p class="font-bold text-sm">Please correct the errors below</p>
+                                <ul class="mt-1 list-disc list-inside text-xs text-rose-700 space-y-0.5">
+                                    @foreach ($errors->all() as $error)
+                                        <li>{{ $error }}</li>
+                                    @endforeach
+                                </ul>
+                            </div>
+                        </div>
+                        <button @click="show = false" class="text-rose-600 hover:text-rose-900 p-1 rounded-lg hover:bg-rose-100/50 transition-colors">
+                            <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                        </button>
+                    </div>
+                </div>
+            @endif
         </main>
     </div>
 
