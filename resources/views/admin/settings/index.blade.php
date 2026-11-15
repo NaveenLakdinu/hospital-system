@@ -767,6 +767,97 @@
                         </div>
                     </form>
                 </div>
+
+                {{-- Consultation Rooms Directory Table/Cards --}}
+                <div class="glass-card rounded-2xl overflow-hidden">
+                    <div class="px-6 py-5 border-b border-slate-200/80 flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <span class="w-9 h-9 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center font-bold">
+                                <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 14v3m4-3v3m4-3v3M3 21h18M3 10h18M3 7l9-4 9 4M4 10h16v11H4V10z"/></svg>
+                            </span>
+                            <div>
+                                <h4 class="font-jakarta font-bold text-base text-slate-800">Clinic Consultation Rooms &amp; Desks</h4>
+                                <p class="text-xs text-slate-500">{{ $rooms->count() }} physical spaces configured across clinic floors</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-sm text-slate-700">
+                            <thead class="bg-slate-50/80 text-[11px] font-bold uppercase tracking-wider text-slate-500 border-b border-slate-200/70">
+                                <tr>
+                                    <th class="px-6 py-3.5">Room Code</th>
+                                    <th class="px-6 py-3.5">Name / Purpose</th>
+                                    <th class="px-6 py-3.5">Floor / Wing</th>
+                                    <th class="px-6 py-3.5 text-center">Availability</th>
+                                    <th class="px-6 py-3.5 text-right">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100 font-medium">
+                                @forelse($rooms as $room)
+                                    <tr class="hover:bg-slate-50/60 transition-colors">
+                                        <td class="px-6 py-4">
+                                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-extrabold bg-sky-50 text-sky-800 border border-sky-200">
+                                                {{ $room->room_number }}
+                                            </span>
+                                        </td>
+                                        <td class="px-6 py-4 font-bold text-slate-900">
+                                            {{ $room->name }}
+                                        </td>
+                                        <td class="px-6 py-4 text-xs text-slate-500">
+                                            <span class="inline-flex items-center gap-1">
+                                                <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5"/></svg>
+                                                {{ $room->floor ?: 'Ground Floor' }}
+                                            </span>
+                                        </td>
+                                        <td class="px-6 py-4 text-center">
+                                            @if($room->is_available)
+                                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span> Ready
+                                                </span>
+                                            @else
+                                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200">
+                                                    <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> Maintenance
+                                                </span>
+                                            @endif
+                                        </td>
+                                        <td class="px-6 py-4 text-right">
+                                            <div class="flex items-center justify-end gap-2">
+                                                {{-- Toggle Availability --}}
+                                                <form method="POST" action="{{ route('admin.rooms.toggle', $room) }}" class="inline">
+                                                    @csrf
+                                                    @method('PATCH')
+                                                    <button type="submit"
+                                                            class="p-1.5 rounded-lg text-xs font-semibold transition-colors {{ $room->is_available ? 'text-amber-600 hover:bg-amber-50 hover:text-amber-700' : 'text-emerald-600 hover:bg-emerald-50 hover:text-emerald-700' }}"
+                                                            title="{{ $room->is_available ? 'Mark under maintenance' : 'Mark as ready/available' }}">
+                                                        <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>
+                                                    </button>
+                                                </form>
+
+                                                {{-- Remove Room --}}
+                                                <form method="POST" action="{{ route('admin.rooms.destroy', $room) }}" class="inline" onsubmit="return confirm('Remove consultation room \'{{ $room->room_number }}\'?');">
+                                                    @csrf
+                                                    @method('DELETE')
+                                                    <button type="submit"
+                                                            class="p-1.5 rounded-lg text-rose-500 hover:bg-rose-50 hover:text-rose-700 transition-colors"
+                                                            title="Remove room">
+                                                        <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                @empty
+                                    <tr>
+                                        <td colspan="5" class="px-6 py-10 text-center text-slate-400">
+                                            <p class="text-sm">No consultation rooms registered yet.</p>
+                                        </td>
+                                    </tr>
+                                @endforelse
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
             </div>
 
             {{-- Content will be rendered here --}}
