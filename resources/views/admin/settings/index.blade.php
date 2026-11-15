@@ -425,6 +425,45 @@
                                 <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
                             @enderror
                         </div>
+
+                        {{-- Default Consultation Fee --}}
+                        <div class="space-y-1.5">
+                            <label for="default_consultation_fee" class="block text-xs font-bold uppercase tracking-wider text-slate-700">Default Consultation Fee (LKR) <span class="text-rose-500">*</span></label>
+                            <div class="relative">
+                                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-xs font-bold text-slate-400">LKR</span>
+                                <input type="number"
+                                       id="default_consultation_fee"
+                                       name="default_consultation_fee"
+                                       step="50"
+                                       min="0"
+                                       value="{{ old('default_consultation_fee', $settings['default_consultation_fee'] ?? '1500') }}"
+                                       required
+                                       class="w-full pl-12 pr-4 py-2.5 rounded-xl border border-slate-200/90 bg-white/90 focus:bg-white focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 text-sm font-medium text-slate-800 transition-all">
+                            </div>
+                            <p class="text-[11px] text-slate-500">Base baseline fee applied when onboarding general practitioners</p>
+                            @error('default_consultation_fee')
+                                <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
+                            @enderror
+                        </div>
+
+                        {{-- Max Tokens Per Session --}}
+                        <div class="space-y-1.5">
+                            <label for="max_tokens_per_session" class="block text-xs font-bold uppercase tracking-wider text-slate-700">Max Tokens / Patient Cap Per Session <span class="text-rose-500">*</span></label>
+                            <div class="relative">
+                                <input type="number"
+                                       id="max_tokens_per_session"
+                                       name="max_tokens_per_session"
+                                       min="1"
+                                       max="200"
+                                       value="{{ old('max_tokens_per_session', $settings['max_tokens_per_session'] ?? '25') }}"
+                                       required
+                                       class="w-full px-4 py-2.5 rounded-xl border border-slate-200/90 bg-white/90 focus:bg-white focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 text-sm font-medium text-slate-800 transition-all">
+                            </div>
+                            <p class="text-[11px] text-slate-500">Maximum queue slots allocated per doctor consultation shift</p>
+                            @error('max_tokens_per_session')
+                                <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
+                            @enderror
+                        </div>
                     </div>
                 </form>
             </div>
