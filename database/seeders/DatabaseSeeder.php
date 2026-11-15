@@ -22,6 +22,9 @@ class DatabaseSeeder extends Seeder
             ['email' => 'admin@familycare.com'],
             [
                 'name' => 'System Admin',
+                'phone' => '+94 11 234 5678',
+                'department' => 'Clinic Administration',
+                'bio' => 'Lead System Administrator overseeing medical staff operations, patient appointments, and clinic services across Family Care CAMS.',
                 'password' => bcrypt('password123'),
                 'role' => 'admin',
             ]
