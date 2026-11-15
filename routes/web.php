@@ -45,6 +45,13 @@ use App\Http\Controllers\PharmacyController;
 Route::get('/', fn() => view('welcome'))->name('welcome');
 Route::get('/home', fn() => view('home'))->name('home');
 
+/*
+|--------------------------------------------------------------------------
+| Health Concern Info Pages
+|--------------------------------------------------------------------------
+*/
+Route::get('/concerns/pregnancy', fn () => view('pregnancy.info'))->name('concerns.pregnancy');
+
 
 
 // Public doctor listing
