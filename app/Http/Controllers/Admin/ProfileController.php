@@ -109,4 +109,22 @@ class ProfileController extends Controller
 
         return redirect()->route('admin.profile.edit')->with('status', 'avatar_updated');
     }
+
+    /**
+     * Remove the admin's profile avatar.
+     */
+    public function destroyAvatar(Request $request): RedirectResponse
+    {
+        $user = $request->user();
+
+        if ($user->avatar && !filter_var($user->avatar, FILTER_VALIDATE_URL) && Storage::disk('public')->exists($user->avatar)) {
+            Storage::disk('public')->delete($user->avatar);
+        }
+
+        $user->update([
+            'avatar' => null,
+        ]);
+
+        return redirect()->route('admin.profile.edit')->with('status', 'avatar_removed');
+    }
 }
