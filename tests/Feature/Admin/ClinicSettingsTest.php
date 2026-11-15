@@ -38,4 +38,63 @@ class ClinicSettingsTest extends TestCase
             $response->assertForbidden();
         }
     }
+
+    public function test_admin_can_update_general_clinic_info(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+
+        $response = $this->actingAs($admin)->post(route('admin.settings.general'), [
+            'clinic_name'              => 'Family Care Health Center Yapahuwa',
+            'clinic_address'           => 'Station Road, Yapahuwa',
+            'clinic_phone'             => '+94 37 999 8888',
+            'clinic_email'             => 'admin@familycare.lk',
+            'opening_time'             => '07:30',
+            'closing_time'             => '21:30',
+            'default_consultation_fee' => 1750.00,
+            'max_tokens_per_session'   => 30,
+        ]);
+
+        $response->assertRedirect(route('admin.settings.index', ['tab' => 'general']));
+        $response->assertSessionHas('success');
+
+        $this->assertSame('Family Care Health Center Yapahuwa', \App\Models\ClinicSetting::getValue('clinic_name'));
+        $this->assertSame('1750', \App\Models\ClinicSetting::getValue('default_consultation_fee'));
+        $this->assertSame('30', \App\Models\ClinicSetting::getValue('max_tokens_per_session'));
+    }
+
+    public function test_admin_can_update_system_rules_and_toggles(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+
+        $response = $this->actingAs($admin)->post(route('admin.settings.rules'), [
+            'advance_booking_days'       => 14,
+            'allow_online_booking'       => 1,
+            'allow_patient_registration' => 0,
+            'allow_ai_chatbot'           => 1,
+        ]);
+
+        $response->assertRedirect(route('admin.settings.index', ['tab' => 'rules']));
+        $response->assertSessionHas('success');
+
+        $this->assertSame('14', \App\Models\ClinicSetting::getValue('advance_booking_days'));
+        $this->assertSame('1', \App\Models\ClinicSetting::getValue('allow_online_booking'));
+        $this->assertSame('0', \App\Models\ClinicSetting::getValue('allow_patient_registration'));
+        $this->assertSame('1', \App\Models\ClinicSetting::getValue('allow_ai_chatbot'));
+    }
+
+    public function test_admin_can_update_announcement_notice(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+
+        $response = $this->actingAs($admin)->post(route('admin.settings.announcement'), [
+            'announcement_enabled' => 1,
+            'announcement_message' => 'Poya Day clinic hours: 8:00 AM - 1:00 PM.',
+        ]);
+
+        $response->assertRedirect(route('admin.settings.index', ['tab' => 'rules']));
+        $response->assertSessionHas('success');
+
+        $this->assertSame('1', \App\Models\ClinicSetting::getValue('announcement_enabled'));
+        $this->assertSame('Poya Day clinic hours: 8:00 AM - 1:00 PM.', \App\Models\ClinicSetting::getValue('announcement_message'));
+    }
 }
