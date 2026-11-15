@@ -129,6 +129,12 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::post('/settings/general',      [AdminSettingController::class, 'updateGeneral'])->name('settings.general');
     Route::post('/settings/rules',        [AdminSettingController::class, 'updateRules'])->name('settings.rules');
     Route::post('/settings/announcement', [AdminSettingController::class, 'updateAnnouncement'])->name('settings.announcement');
+
+    // Medical Specialties
+    Route::post('/specialties',                     [AdminSpecialtyController::class, 'store'])->name('specialties.store');
+    Route::patch('/specialties/{specialty}/toggle', [AdminSpecialtyController::class, 'toggle'])->name('specialties.toggle');
+    Route::put('/specialties/{specialty}',          [AdminSpecialtyController::class, 'update'])->name('specialties.update');
+    Route::delete('/specialties/{specialty}',       [AdminSpecialtyController::class, 'destroy'])->name('specialties.destroy');
 });
 
 /*
