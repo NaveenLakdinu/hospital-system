@@ -80,6 +80,8 @@ class ProfileController extends Controller
             'password' => Hash::make($validated['password']),
         ]);
 
-        return redirect()->route('admin.profile.edit');
+        $request->session()->regenerate();
+
+        return redirect()->route('admin.profile.edit')->with('status', 'password_updated');
     }
 }
