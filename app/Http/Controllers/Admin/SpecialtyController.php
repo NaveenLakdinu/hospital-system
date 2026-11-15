@@ -85,4 +85,16 @@ class SpecialtyController extends Controller
         return redirect()->route('admin.settings.index', ['tab' => 'specialties'])
             ->with('success', "Specialty '{$specialty->name}' updated successfully.");
     }
+
+    /**
+     * Remove the specified specialty from storage.
+     */
+    public function destroy(Specialty $specialty)
+    {
+        $name = $specialty->name;
+        $specialty->delete();
+
+        return redirect()->route('admin.settings.index', ['tab' => 'specialties'])
+            ->with('success', "Specialty '{$name}' deleted successfully.");
+    }
 }
