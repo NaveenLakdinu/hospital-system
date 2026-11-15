@@ -37,4 +37,19 @@ class SpecialtyController extends Controller
         return redirect()->route('admin.settings.index', ['tab' => 'specialties'])
             ->with('success', "Specialty '{$validated['name']}' created successfully.");
     }
+
+    /**
+     * Toggle the active status of a specialty.
+     */
+    public function toggle(Specialty $specialty)
+    {
+        $specialty->update([
+            'is_active' => !$specialty->is_active,
+        ]);
+
+        $statusText = $specialty->is_active ? 'activated' : 'deactivated';
+
+        return redirect()->route('admin.settings.index', ['tab' => 'specialties'])
+            ->with('success', "Specialty '{$specialty->name}' {$statusText} successfully.");
+    }
 }
