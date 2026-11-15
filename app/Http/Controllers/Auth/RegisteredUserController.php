@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\ClinicSetting;
 use App\Models\User;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
@@ -18,8 +19,14 @@ class RegisteredUserController extends Controller
     /**
      * Display the registration view.
      */
-    public function create(): View
+    public function create(): View|RedirectResponse
     {
+        if (ClinicSetting::getValue('allow_patient_registration', '1') === '0') {
+            return redirect()->route('login')->withErrors([
+                'email' => 'Online patient registration is currently disabled by clinic administration. Please contact the front desk for registration.',
+            ]);
+        }
+
         return view('auth.register');
     }
 
@@ -30,6 +37,12 @@ class RegisteredUserController extends Controller
      */
     public function store(Request $request): RedirectResponse
     {
+        if (ClinicSetting::getValue('allow_patient_registration', '1') === '0') {
+            return redirect()->route('login')->withErrors([
+                'email' => 'Online patient registration is currently disabled by clinic administration. Please contact the front desk for registration.',
+            ]);
+        }
+
         $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
