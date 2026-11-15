@@ -1,30 +1,30 @@
 {{-- ============================================================ --}}
 {{-- MediCare24 STICKY NAVIGATION                                 --}}
 {{-- ============================================================ --}}
-<header class="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-slate-100">
+<header class="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-slate-100 medicare-nav-header">
     <nav class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between gap-8">
 
         {{-- Logo --}}
-        <a href="{{ route('home') }}" class="flex items-center gap-2.5 shrink-0">
+        <a href="{{ route('home') }}" class="flex items-center gap-2.5 shrink-0 no-underline text-slate-900 hover:text-slate-900">
             <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-600 to-sky-400 flex items-center justify-center">
                 <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <path d="M12 2C9 2 6.5 4.5 6.5 7.5C6.5 11 9 13 12 16C15 13 17.5 11 17.5 7.5C17.5 4.5 15 2 12 2Z" fill="currentColor"/>
                     <path d="M4 15C4 19 7.5 22 12 22C16.5 22 20 19 20 15" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
                 </svg>
             </span>
-            <span class="font-display font-bold text-lg tracking-tight">
+            <span class="font-display font-bold text-lg tracking-tight text-slate-900">
                 Medi<span class="text-sky-400">Care</span>24
             </span>
         </a>
 
         {{-- Main links (desktop) --}}
         <ul class="hidden md:flex items-center gap-8 flex-1">
-            <li><a href="{{ route('doctors.index') }}" class="text-sm font-medium text-slate-700 hover:text-emerald-600 transition-colors">Find Doctors</a></li>
-            <li><a href="#" class="text-sm font-medium text-slate-700 hover:text-emerald-600 transition-colors">Video Consult</a></li>
-            <li><a href="#" class="text-sm font-medium text-slate-700 hover:text-emerald-600 transition-colors">Lab Tests</a></li>
-            <li><a href="#" class="text-sm font-medium text-slate-700 hover:text-emerald-600 transition-colors">Surgeries</a></li>
+            <li><a href="{{ route('doctors.index') }}" class="text-sm font-medium text-slate-700 hover:text-emerald-600 transition-colors no-underline">Find Doctors</a></li>
+            <li><a href="#" class="text-sm font-medium text-slate-700 hover:text-emerald-600 transition-colors no-underline">Video Consult</a></li>
+            <li><a href="#" class="text-sm font-medium text-slate-700 hover:text-emerald-600 transition-colors no-underline">Lab Tests</a></li>
+            <li><a href="#" class="text-sm font-medium text-slate-700 hover:text-emerald-600 transition-colors no-underline">Surgeries</a></li>
             <li>
-                <a href="#" class="inline-flex items-center gap-1.5 text-sm font-medium text-slate-700 hover:text-emerald-600 transition-colors">
+                <a href="#" class="inline-flex items-center gap-1.5 text-sm font-medium text-slate-700 hover:text-emerald-600 transition-colors no-underline">
                     AI Chat Bot
                     <span class="relative inline-flex items-center">
                         <span class="absolute inline-flex h-full w-full rounded-full bg-sky-300 opacity-60 animate-ping"></span>
@@ -36,16 +36,16 @@
 
         {{-- Right utilities (desktop) --}}
         <div class="hidden md:flex items-center gap-6 shrink-0">
-            <a href="#" class="hidden lg:inline text-xs font-medium text-slate-400 hover:text-slate-600 transition-colors">For Providers</a>
-            <a href="#" class="hidden lg:inline text-xs font-medium text-slate-400 hover:text-slate-600 transition-colors">Security &amp; Help</a>
+            <a href="#" class="hidden lg:inline text-xs font-medium text-slate-400 hover:text-slate-600 transition-colors no-underline">For Providers</a>
+            <a href="#" class="hidden lg:inline text-xs font-medium text-slate-400 hover:text-slate-600 transition-colors no-underline">Security &amp; Help</a>
 
             {{-- LOGGED OUT (GUEST) --}}
             @guest
                 <div class="flex items-center gap-2">
-                    <a href="{{ route('login') }}" class="text-sm font-semibold text-slate-600 hover:text-emerald-600 px-4 py-2 rounded-full hover:bg-emerald-50 transition-all">
+                    <a href="{{ route('login') }}" class="text-sm font-semibold text-slate-600 hover:text-emerald-600 px-4 py-2 rounded-full hover:bg-emerald-50 transition-all no-underline">
                         Sign In
                     </a>
-                    <a href="{{ route('register') }}" class="bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2 rounded-full font-medium shadow-sm hover:shadow-md hover:shadow-emerald-500/20 text-sm transition-all">
+                    <a href="{{ route('register') }}" class="bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2 rounded-full font-medium shadow-sm hover:shadow-md hover:shadow-emerald-500/20 text-sm transition-all no-underline">
                         Sign Up
                     </a>
                 </div>
@@ -68,7 +68,7 @@
                     {{-- Logout Action --}}
                     <form method="POST" action="{{ route('logout') }}" class="inline">
                         @csrf
-                        <button type="submit" class="text-xs font-semibold text-slate-500 hover:text-red-600 transition-colors">
+                        <button type="submit" class="text-xs font-semibold text-slate-500 hover:text-red-600 transition-colors bg-transparent border-0 cursor-pointer p-0">
                             Log Out
                         </button>
                     </form>
@@ -85,23 +85,23 @@
 
     {{-- Mobile menu panel --}}
     <div x-show="mobileOpen" x-cloak x-transition class="md:hidden border-t border-slate-100 bg-white px-6 py-5 space-y-4">
-        <a href="{{ route('doctors.index') }}" class="block text-sm font-medium text-slate-700">Find Doctors</a>
-        <a href="#" class="block text-sm font-medium text-slate-700">Video Consult</a>
-        <a href="#" class="block text-sm font-medium text-slate-700">Lab Tests</a>
-        <a href="#" class="block text-sm font-medium text-slate-700">Surgeries</a>
-        <a href="#" class="block text-sm font-medium text-slate-700">AI Chat Bot</a>
+        <a href="{{ route('doctors.index') }}" class="block text-sm font-medium text-slate-700 hover:text-emerald-600 transition-colors no-underline">Find Doctors</a>
+        <a href="#" class="block text-sm font-medium text-slate-700 hover:text-emerald-600 transition-colors no-underline">Video Consult</a>
+        <a href="#" class="block text-sm font-medium text-slate-700 hover:text-emerald-600 transition-colors no-underline">Lab Tests</a>
+        <a href="#" class="block text-sm font-medium text-slate-700 hover:text-emerald-600 transition-colors no-underline">Surgeries</a>
+        <a href="#" class="block text-sm font-medium text-slate-700 hover:text-emerald-600 transition-colors no-underline">AI Chat Bot</a>
         <div class="pt-3 border-t border-slate-100 flex items-center justify-between">
-            <a href="#" class="text-xs font-medium text-slate-400">For Providers</a>
-            <a href="#" class="text-xs font-medium text-slate-400">Security &amp; Help</a>
+            <a href="#" class="text-xs font-medium text-slate-400 hover:text-slate-600 transition-colors no-underline">For Providers</a>
+            <a href="#" class="text-xs font-medium text-slate-400 hover:text-slate-600 transition-colors no-underline">Security &amp; Help</a>
         </div>
 
         {{-- Mobile Guest vs Auth --}}
         @guest
             <div class="flex gap-3 pt-1">
-                <a href="{{ route('login') }}" class="flex-1 text-center border border-slate-200 text-slate-700 hover:border-emerald-400 hover:text-emerald-600 text-sm font-semibold px-4 py-2.5 rounded-full transition-all">
+                <a href="{{ route('login') }}" class="flex-1 text-center border border-slate-200 text-slate-700 hover:border-emerald-400 hover:text-emerald-600 text-sm font-semibold px-4 py-2.5 rounded-full transition-all no-underline">
                     Sign In
                 </a>
-                <a href="{{ route('register') }}" class="flex-1 text-center bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold px-4 py-2.5 rounded-full transition-all">
+                <a href="{{ route('register') }}" class="flex-1 text-center bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold px-4 py-2.5 rounded-full transition-all no-underline">
                     Sign Up
                 </a>
             </div>
@@ -117,7 +117,7 @@
                 </div>
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
-                    <button type="submit" class="text-xs font-semibold text-red-500 hover:text-red-700 py-1 px-3 rounded-lg bg-red-50">
+                    <button type="submit" class="text-xs font-semibold text-red-500 hover:text-red-700 py-1 px-3 rounded-lg bg-red-50 border-0 cursor-pointer">
                         Log Out
                     </button>
                 </form>
