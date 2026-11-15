@@ -787,6 +787,28 @@
                     </div>
                 </div>
             </div>
+
+            {{-- ═══ RESPONSIVE FOOTER ══════════════════════════════════════ --}}
+            <footer class="pt-6 pb-8 border-t border-slate-200/60 mt-12 text-slate-500 text-xs">
+                <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <div class="flex items-center gap-2">
+                        <span class="w-6 h-6 rounded-lg bg-emerald-600 flex items-center justify-center shadow-xs">
+                            <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="#fff" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
+                        </span>
+                        <span class="font-jakarta font-bold text-slate-700">Family Care Medical Center</span>
+                        <span>— Clinical Activity Management System (CAMS)</span>
+                    </div>
+
+                    <div class="flex items-center gap-3">
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-semibold">
+                            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                            System Operational
+                        </span>
+                        <span>•</span>
+                        <span>SSL 256-Bit Encrypted</span>
+                    </div>
+                </div>
+            </footer>
         </main>
     </div>
 
