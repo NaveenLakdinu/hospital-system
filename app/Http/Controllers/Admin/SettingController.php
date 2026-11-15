@@ -66,4 +66,21 @@ class SettingController extends Controller
         return redirect()->route('admin.settings.index', ['tab' => 'rules'])
             ->with('success', 'System booking rules and feature toggles updated successfully.');
     }
+
+    /**
+     * Update clinic holiday or announcement notice.
+     */
+    public function updateAnnouncement(Request $request)
+    {
+        $request->validate([
+            'announcement_enabled' => ['nullable', 'boolean'],
+            'announcement_message' => ['nullable', 'string', 'max:1000'],
+        ]);
+
+        ClinicSetting::setValue('announcement_enabled', $request->boolean('announcement_enabled') ? '1' : '0', 'announcement');
+        ClinicSetting::setValue('announcement_message', (string) ($request->input('announcement_message') ?? ''), 'announcement');
+
+        return redirect()->route('admin.settings.index', ['tab' => 'rules'])
+            ->with('success', 'Clinic announcement notice updated successfully.');
+    }
 }
