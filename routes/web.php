@@ -135,6 +135,11 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::patch('/specialties/{specialty}/toggle', [AdminSpecialtyController::class, 'toggle'])->name('specialties.toggle');
     Route::put('/specialties/{specialty}',          [AdminSpecialtyController::class, 'update'])->name('specialties.update');
     Route::delete('/specialties/{specialty}',       [AdminSpecialtyController::class, 'destroy'])->name('specialties.destroy');
+
+    // Consultation Rooms
+    Route::post('/rooms',               [AdminRoomController::class, 'store'])->name('rooms.store');
+    Route::patch('/rooms/{room}/toggle', [AdminRoomController::class, 'toggle'])->name('rooms.toggle');
+    Route::delete('/rooms/{room}',       [AdminRoomController::class, 'destroy'])->name('rooms.destroy');
 });
 
 /*
