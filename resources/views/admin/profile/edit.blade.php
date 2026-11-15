@@ -535,7 +535,26 @@
                         </div>
 
                         <form action="{{ route('admin.profile.password') }}" method="POST" class="mt-6 space-y-5"
-                              x-data="{ showCurrent: false, showNew: false, showConfirm: false }">
+                              x-data="{
+                                  showCurrent: false,
+                                  showNew: false,
+                                  showConfirm: false,
+                                  newPassword: '',
+                                  get strength() {
+                                      const p = this.newPassword;
+                                      if (!p) return { score: 0, label: '', color: 'bg-slate-200', text: 'text-slate-400', width: '0%' };
+                                      let score = 0;
+                                      if (p.length >= 8) score++;
+                                      if (/[A-Z]/.test(p)) score++;
+                                      if (/[0-9]/.test(p)) score++;
+                                      if (/[^A-Za-z0-9]/.test(p)) score++;
+                                      if (p.length >= 12) score++;
+
+                                      if (score <= 2) return { score: 1, label: 'Weak', color: 'bg-rose-500', text: 'text-rose-600', width: '33%' };
+                                      if (score <= 4) return { score: 2, label: 'Fair', color: 'bg-amber-500', text: 'text-amber-600', width: '66%' };
+                                      return { score: 3, label: 'Strong', color: 'bg-emerald-500', text: 'text-emerald-600', width: '100%' };
+                                  }
+                              }">
                             @csrf
                             @method('PUT')
 
@@ -566,6 +585,7 @@
                                     </label>
                                     <div class="relative">
                                         <input :type="showNew ? 'text' : 'password'" id="password" name="password" required
+                                               x-model="newPassword"
                                                class="w-full pl-4 pr-11 py-2.5 rounded-xl border @error('password') border-rose-300 bg-rose-50/50 @else border-slate-200 bg-white/70 @enderror text-slate-800 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500/30 focus:border-sky-500 transition-all">
                                         <button type="button" @click="showNew = !showNew"
                                                 class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-600 focus:outline-none">
@@ -573,6 +593,21 @@
                                             <svg x-show="showNew" x-cloak width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18"/></svg>
                                         </button>
                                     </div>
+
+                                    {{-- Live Password Strength Meter --}}
+                                    <div class="mt-2" x-show="newPassword.length > 0" x-cloak x-transition.opacity>
+                                        <div class="flex items-center justify-between text-xs mb-1">
+                                            <span class="text-slate-500 font-medium">Strength:</span>
+                                            <span class="font-bold" :class="strength.text" x-text="strength.label"></span>
+                                        </div>
+                                        <div class="h-1.5 w-full bg-slate-100 rounded-full overflow-hidden">
+                                            <div class="h-full rounded-full transition-all duration-300"
+                                                 :class="strength.color"
+                                                 :style="'width: ' + strength.width"></div>
+                                        </div>
+                                        <p class="text-[11px] text-slate-400 mt-1">Must be 8+ characters combining uppercase, numbers, and symbols.</p>
+                                    </div>
+
                                     @error('password')
                                         <p class="mt-1 text-xs text-rose-600 font-medium">{{ $message }}</p>
                                     @enderror
