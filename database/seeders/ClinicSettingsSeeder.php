@@ -2,8 +2,11 @@
 
 namespace Database\Seeders;
 
+use App\Models\ClinicRoom;
 use App\Models\ClinicSetting;
+use App\Models\Specialty;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Str;
 
 class ClinicSettingsSeeder extends Seeder
 {
@@ -38,6 +41,84 @@ class ClinicSettingsSeeder extends Seeder
             ClinicSetting::updateOrCreate(
                 ['key' => $setting['key']],
                 ['value' => $setting['value'], 'group' => $setting['group']]
+            );
+        }
+
+        // Medical Specialties
+        $specialties = [
+            [
+                'name' => 'General Physician & Anesthesiologist',
+                'description' => 'Comprehensive family medicine, emergency triage, and perioperative clinical care.',
+            ],
+            [
+                'name' => 'Pediatrician',
+                'description' => 'Specialized healthcare, immunization, and developmental monitoring for infants and children.',
+            ],
+            [
+                'name' => 'Cardiologist',
+                'description' => 'Heart health assessments, ECG analysis, hypertension control, and cardiovascular consultations.',
+            ],
+            [
+                'name' => 'Dentist',
+                'description' => 'Oral hygiene, preventive dental examinations, cavity restorations, and periodontal care.',
+            ],
+            [
+                'name' => 'Gynecologist',
+                'description' => 'Women\'s reproductive health, antenatal care, maternal wellness, and ultrasound reviews.',
+            ],
+            [
+                'name' => 'Physiotherapist',
+                'description' => 'Musculoskeletal rehabilitation, chronic joint pain therapy, and mobility recovery programs.',
+            ],
+        ];
+
+        foreach ($specialties as $item) {
+            Specialty::updateOrCreate(
+                ['name' => $item['name']],
+                [
+                    'slug' => Str::slug($item['name']),
+                    'description' => $item['description'],
+                    'is_active' => true,
+                ]
+            );
+        }
+
+        // Consultation Rooms
+        $rooms = [
+            [
+                'room_number' => 'Room 01',
+                'name' => 'Main Consultation Suite',
+                'floor' => 'Ground Floor',
+                'is_available' => true,
+            ],
+            [
+                'room_number' => 'Room 02',
+                'name' => 'Pediatric & Family Suite',
+                'floor' => 'Ground Floor',
+                'is_available' => true,
+            ],
+            [
+                'room_number' => 'Room 03',
+                'name' => 'Specialist Examination Room',
+                'floor' => '1st Floor',
+                'is_available' => true,
+            ],
+            [
+                'room_number' => 'Pharmacy Counter',
+                'name' => 'Dispensary & Medication Verification Counter',
+                'floor' => 'Ground Floor',
+                'is_available' => true,
+            ],
+        ];
+
+        foreach ($rooms as $room) {
+            ClinicRoom::updateOrCreate(
+                ['room_number' => $room['room_number']],
+                [
+                    'name' => $room['name'],
+                    'floor' => $room['floor'],
+                    'is_available' => $room['is_available'],
+                ]
             );
         }
     }
