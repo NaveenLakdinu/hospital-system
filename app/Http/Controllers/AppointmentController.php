@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Appointment;
+use App\Models\ClinicSetting;
 use App\Models\Doctor;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -28,6 +29,12 @@ class AppointmentController extends Controller
      */
     public function store(Request $request, Doctor $doctor)
     {
+        if (ClinicSetting::getValue('allow_online_booking', '1') === '0') {
+            return back()->withInput()->withErrors([
+                'online_booking' => 'Online appointment booking is currently paused by clinic administration. Please contact the clinic desk directly at ' . (ClinicSetting::getValue('clinic_phone', '+94 37 227 1234')) . '.',
+            ]);
+        }
+
         $request->validate([
             'appointment_date' => ['required', 'date', 'after_or_equal:today'],
             'reason_for_visit' => ['nullable', 'string', 'max:500'],
