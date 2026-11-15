@@ -404,6 +404,97 @@
                     </div>
                 </div>
             </section>
+
+            {{-- ═══ 2-COLUMN MAIN CONTENT GRID ═══════════════════════════════ --}}
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                {{-- Left Column: Profile & Security Forms (col-span-12 lg:col-span-8) --}}
+                <div class="lg:col-span-8 space-y-6">
+                    {{-- Personal & Contact Information Card --}}
+                    <div class="glass-card rounded-3xl p-6 sm:p-8 border border-white/80 shadow-lg">
+                        <div class="flex items-center gap-3 pb-5 border-b border-slate-100">
+                            <span class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold">
+                                <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                                </svg>
+                            </span>
+                            <div>
+                                <h2 class="text-lg font-bold text-slate-800 font-jakarta">Personal & Contact Details</h2>
+                                <p class="text-xs text-slate-500">Update your official administrative profile information and clinic contacts.</p>
+                            </div>
+                        </div>
+
+                        <form action="{{ route('admin.profile.update') }}" method="POST" class="mt-6 space-y-5">
+                            @csrf
+                            @method('PATCH')
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                                {{-- Full Name --}}
+                                <div>
+                                    <label for="name" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                                        Full Name <span class="text-rose-500">*</span>
+                                    </label>
+                                    <input type="text" id="name" name="name"
+                                           value="{{ old('name', $user->name) }}" required
+                                           class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-white/70 text-slate-800 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition-all">
+                                </div>
+
+                                {{-- Email Address --}}
+                                <div>
+                                    <label for="email" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                                        Email Address <span class="text-rose-500">*</span>
+                                    </label>
+                                    <input type="email" id="email" name="email"
+                                           value="{{ old('email', $user->email) }}" required
+                                           class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-white/70 text-slate-800 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition-all">
+                                </div>
+
+                                {{-- Phone Number --}}
+                                <div>
+                                    <label for="phone" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                                        Official Contact Phone
+                                    </label>
+                                    <input type="text" id="phone" name="phone"
+                                           value="{{ old('phone', $user->phone) }}" placeholder="+94 77 123 4567"
+                                           class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-white/70 text-slate-800 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition-all">
+                                </div>
+
+                                {{-- Department --}}
+                                <div>
+                                    <label for="department" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                                        Assigned Department
+                                    </label>
+                                    <input type="text" id="department" name="department"
+                                           value="{{ old('department', $user->department) }}" placeholder="Clinic Operations / IT"
+                                           class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-white/70 text-slate-800 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition-all">
+                                </div>
+                            </div>
+
+                            {{-- Bio --}}
+                            <div>
+                                <label for="bio" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                                    Administrative Bio & Responsibilities
+                                </label>
+                                <textarea id="bio" name="bio" rows="3"
+                                          placeholder="Share administrative role scope, clinic oversight areas, or office hours..."
+                                          class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-white/70 text-slate-800 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition-all">{{ old('bio', $user->bio) }}</textarea>
+                            </div>
+
+                            {{-- Form Actions --}}
+                            <div class="flex items-center justify-end pt-2">
+                                <button type="submit"
+                                        class="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-bold text-white bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 shadow-md shadow-emerald-600/25 transition-all duration-200">
+                                    <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                                    <span>Save Profile Details</span>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                {{-- Right Column (Sidebar Cards) Placeholder --}}
+                <div class="lg:col-span-4 space-y-6">
+                </div>
+            </div>
         </main>
     </div>
 
