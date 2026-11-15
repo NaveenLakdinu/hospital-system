@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Doctor;
+use App\Models\ClinicRoom;
+use App\Models\Specialty;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -41,7 +43,10 @@ class DoctorController extends Controller
      */
     public function create()
     {
-        return view('admin.doctors.create');
+        $specialties = Specialty::where('is_active', true)->orderBy('name')->get();
+        $rooms = ClinicRoom::where('is_available', true)->orderBy('room_number')->get();
+
+        return view('admin.doctors.create', compact('specialties', 'rooms'));
     }
 
     /**
@@ -50,8 +55,10 @@ class DoctorController extends Controller
     public function edit(Doctor $doctor)
     {
         $doctor->load('user');
+        $specialties = Specialty::where('is_active', true)->orderBy('name')->get();
+        $rooms = ClinicRoom::where('is_available', true)->orderBy('room_number')->get();
 
-        return view('admin.doctors.edit', compact('doctor'));
+        return view('admin.doctors.edit', compact('doctor', 'specialties', 'rooms'));
     }
 
     /**
