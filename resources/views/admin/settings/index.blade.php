@@ -250,6 +250,71 @@
                 </div>
             @endif
 
+            {{-- Interactive Alpine.js Tab Navigation Bar --}}
+            <div class="glass-card rounded-2xl p-2 fade-up">
+                <nav class="flex flex-wrap sm:flex-nowrap items-center gap-1.5" aria-label="Settings Tabs">
+                    {{-- Tab 1: General Info --}}
+                    <button type="button"
+                            @click="setTab('general')"
+                            :class="activeTab === 'general'
+                                ? 'bg-gradient-to-r from-emerald-600 to-teal-700 text-white shadow-md shadow-emerald-600/25 font-bold'
+                                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/70 font-semibold'"
+                            class="flex-1 min-w-[140px] px-4 py-3 rounded-xl text-xs sm:text-sm flex items-center justify-center gap-2.5 transition-all duration-200">
+                        <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
+                        </svg>
+                        <span>General Info</span>
+                    </button>
+
+                    {{-- Tab 2: Departments & Specialties --}}
+                    <button type="button"
+                            @click="setTab('specialties')"
+                            :class="activeTab === 'specialties'
+                                ? 'bg-gradient-to-r from-emerald-600 to-teal-700 text-white shadow-md shadow-emerald-600/25 font-bold'
+                                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/70 font-semibold'"
+                            class="flex-1 min-w-[140px] px-4 py-3 rounded-xl text-xs sm:text-sm flex items-center justify-center gap-2.5 transition-all duration-200">
+                        <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M9 12h6m-3-3v6m-7 4h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                        </svg>
+                        <span>Specialties</span>
+                        <span :class="activeTab === 'specialties' ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600'"
+                              class="text-[11px] font-bold px-2 py-0.5 rounded-full">
+                            {{ $specialties->count() }}
+                        </span>
+                    </button>
+
+                    {{-- Tab 3: Consultation Rooms --}}
+                    <button type="button"
+                            @click="setTab('rooms')"
+                            :class="activeTab === 'rooms'
+                                ? 'bg-gradient-to-r from-emerald-600 to-teal-700 text-white shadow-md shadow-emerald-600/25 font-bold'
+                                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/70 font-semibold'"
+                            class="flex-1 min-w-[140px] px-4 py-3 rounded-xl text-xs sm:text-sm flex items-center justify-center gap-2.5 transition-all duration-200">
+                        <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M8 14v3m4-3v3m4-3v3M3 21h18M3 10h18M3 7l9-4 9 4M4 10h16v11H4V10z"/>
+                        </svg>
+                        <span>Consultation Rooms</span>
+                        <span :class="activeTab === 'rooms' ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600'"
+                              class="text-[11px] font-bold px-2 py-0.5 rounded-full">
+                            {{ $rooms->count() }}
+                        </span>
+                    </button>
+
+                    {{-- Tab 4: System Rules & Notices --}}
+                    <button type="button"
+                            @click="setTab('rules')"
+                            :class="activeTab === 'rules'
+                                ? 'bg-gradient-to-r from-emerald-600 to-teal-700 text-white shadow-md shadow-emerald-600/25 font-bold'
+                                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/70 font-semibold'"
+                            class="flex-1 min-w-[140px] px-4 py-3 rounded-xl text-xs sm:text-sm flex items-center justify-center gap-2.5 transition-all duration-200">
+                        <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/>
+                        </svg>
+                        <span>Rules &amp; Notices</span>
+                    </button>
+                </nav>
+            </div>
+
             {{-- Content will be rendered here --}}
         </main>
     </div>
