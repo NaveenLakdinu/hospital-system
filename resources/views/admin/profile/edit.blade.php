@@ -337,6 +337,73 @@
                     </div>
                 </div>
             </section>
+
+            {{-- ═══ 4-COLUMN SYSTEM OVERSIGHT SUMMARY STRIP ═════════════════ --}}
+            <section class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                {{-- Doctors Oversight Card --}}
+                <div class="glass-card rounded-2xl p-5 border border-white/80 hover:border-emerald-200 transition-all duration-200 group">
+                    <div class="flex items-center justify-between">
+                        <span class="w-11 h-11 rounded-xl bg-emerald-500/10 text-emerald-600 flex items-center justify-center group-hover:bg-emerald-500 group-hover:text-white transition-all duration-200 shadow-xs">
+                            <svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                            </svg>
+                        </span>
+                        <span class="text-[10px] font-extrabold uppercase tracking-widest text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-md">Medical</span>
+                    </div>
+                    <div class="mt-3">
+                        <p class="text-2xl font-extrabold text-slate-800 font-jakarta">{{ $totalDoctors ?? 0 }}</p>
+                        <p class="text-xs font-semibold text-slate-500">Doctors Overseen</p>
+                    </div>
+                </div>
+
+                {{-- Nurses Oversight Card --}}
+                <div class="glass-card rounded-2xl p-5 border border-white/80 hover:border-sky-200 transition-all duration-200 group">
+                    <div class="flex items-center justify-between">
+                        <span class="w-11 h-11 rounded-xl bg-sky-500/10 text-sky-600 flex items-center justify-center group-hover:bg-sky-500 group-hover:text-white transition-all duration-200 shadow-xs">
+                            <svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+                            </svg>
+                        </span>
+                        <span class="text-[10px] font-extrabold uppercase tracking-widest text-sky-600 bg-sky-50 px-2 py-0.5 rounded-md">Nursing</span>
+                    </div>
+                    <div class="mt-3">
+                        <p class="text-2xl font-extrabold text-slate-800 font-jakarta">{{ $totalNurses ?? 0 }}</p>
+                        <p class="text-xs font-semibold text-slate-500">Nurses Overseen</p>
+                    </div>
+                </div>
+
+                {{-- Pharmacists Oversight Card --}}
+                <div class="glass-card rounded-2xl p-5 border border-white/80 hover:border-amber-200 transition-all duration-200 group">
+                    <div class="flex items-center justify-between">
+                        <span class="w-11 h-11 rounded-xl bg-amber-500/10 text-amber-600 flex items-center justify-center group-hover:bg-amber-500 group-hover:text-white transition-all duration-200 shadow-xs">
+                            <svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/>
+                            </svg>
+                        </span>
+                        <span class="text-[10px] font-extrabold uppercase tracking-widest text-amber-600 bg-amber-50 px-2 py-0.5 rounded-md">Pharmacy</span>
+                    </div>
+                    <div class="mt-3">
+                        <p class="text-2xl font-extrabold text-slate-800 font-jakarta">{{ $totalPharmacists ?? 0 }}</p>
+                        <p class="text-xs font-semibold text-slate-500">Pharmacists Overseen</p>
+                    </div>
+                </div>
+
+                {{-- Patients Oversight Card --}}
+                <div class="glass-card rounded-2xl p-5 border border-white/80 hover:border-violet-200 transition-all duration-200 group">
+                    <div class="flex items-center justify-between">
+                        <span class="w-11 h-11 rounded-xl bg-violet-500/10 text-violet-600 flex items-center justify-center group-hover:bg-violet-500 group-hover:text-white transition-all duration-200 shadow-xs">
+                            <svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/>
+                            </svg>
+                        </span>
+                        <span class="text-[10px] font-extrabold uppercase tracking-widest text-violet-600 bg-violet-50 px-2 py-0.5 rounded-md">Patients</span>
+                    </div>
+                    <div class="mt-3">
+                        <p class="text-2xl font-extrabold text-slate-800 font-jakarta">{{ $totalPatients ?? 0 }}</p>
+                        <p class="text-xs font-semibold text-slate-500">Registered Patients</p>
+                    </div>
+                </div>
+            </section>
         </main>
     </div>
 
