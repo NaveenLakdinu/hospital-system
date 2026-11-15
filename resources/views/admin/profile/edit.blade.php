@@ -217,6 +217,83 @@
                     </div>
                 </div>
             @endif
+
+            {{-- ═══ PROFILE HERO BANNER CARD ═══════════════════════════════ --}}
+            <section class="glass-card rounded-3xl overflow-hidden border border-white/80 shadow-xl shadow-slate-200/50">
+                {{-- Decorative Gradient Cover --}}
+                <div class="h-44 sm:h-52 w-full bg-gradient-to-r from-emerald-600 via-teal-600 to-sky-600 relative overflow-hidden">
+                    {{-- Ambient backdrop circles --}}
+                    <div class="absolute -top-12 -left-12 w-64 h-64 rounded-full bg-white/10 blur-2xl pointer-events-none"></div>
+                    <div class="absolute top-4 right-10 w-72 h-72 rounded-full bg-sky-300/20 blur-3xl pointer-events-none"></div>
+                    <div class="absolute bottom-0 inset-x-0 h-16 bg-gradient-to-t from-black/20 to-transparent pointer-events-none"></div>
+
+                    {{-- Super Admin Top Right Pill --}}
+                    <div class="absolute top-4 right-4 sm:top-6 sm:right-6">
+                        <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-extrabold tracking-wider uppercase bg-white/90 text-emerald-800 shadow-lg backdrop-blur-md border border-white/60">
+                            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                            SUPER ADMIN PRIVILEGES
+                        </span>
+                    </div>
+                </div>
+
+                {{-- Hero Information Row --}}
+                <div class="px-6 pb-6 pt-0 relative">
+                    <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 -mt-16 sm:-mt-20">
+                        {{-- Left: Avatar container & Admin Meta --}}
+                        <div class="flex flex-col sm:flex-row items-center sm:items-end gap-5 text-center sm:text-left">
+                            {{-- Avatar Container Placeholder (Will be enhanced in Step 20) --}}
+                            <div id="hero-avatar-container" class="relative group">
+                                <div class="w-28 h-28 sm:w-32 sm:h-32 rounded-3xl p-1 bg-white shadow-xl shadow-slate-300/40 border-2 border-white">
+                                    <div class="w-full h-full rounded-[22px] bg-gradient-to-br from-emerald-500 to-sky-600 flex items-center justify-center text-white text-3xl font-extrabold font-jakarta select-none">
+                                        {{ collect(explode(' ', trim($user->name)))->take(2)->map(fn($p) => mb_substr($p, 0, 1))->implode('') }}
+                                    </div>
+                                </div>
+                            </div>
+
+                            {{-- Admin Details --}}
+                            <div class="space-y-1.5 pb-1">
+                                <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2.5">
+                                    <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 font-jakarta tracking-tight">
+                                        {{ $user->name }}
+                                    </h1>
+                                    <span class="px-2.5 py-0.5 rounded-lg text-[11px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200/80">
+                                        Administrator
+                                    </span>
+                                </div>
+                                <p class="text-xs sm:text-sm text-slate-500 font-medium flex items-center justify-center sm:justify-start gap-2">
+                                    <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                                    <span>{{ $user->email }}</span>
+                                    <span class="text-slate-300">•</span>
+                                    <span class="text-emerald-700 font-semibold">{{ $user->department ?? 'Clinic Administration' }}</span>
+                                </p>
+                            </div>
+                        </div>
+
+                        {{-- Right: System Metadata Badges --}}
+                        <div class="flex flex-wrap items-center justify-center md:justify-end gap-3 text-xs text-slate-600 pb-1">
+                            {{-- Member Since --}}
+                            <div class="px-3.5 py-2 rounded-2xl bg-slate-50 border border-slate-200/70 flex items-center gap-2">
+                                <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" class="text-slate-400"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                                <div>
+                                    <span class="text-[10px] uppercase font-bold text-slate-400 block tracking-wider">Member Since</span>
+                                    <span class="font-semibold text-slate-700">{{ $user->created_at ? $user->created_at->format('M d, Y') : 'Initial Setup' }}</span>
+                                </div>
+                            </div>
+
+                            {{-- Last Login Timestamp --}}
+                            <div class="px-3.5 py-2 rounded-2xl bg-emerald-50/70 border border-emerald-200/60 flex items-center gap-2">
+                                <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" class="text-emerald-600"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                <div>
+                                    <span class="text-[10px] uppercase font-bold text-emerald-600 block tracking-wider">Last Login</span>
+                                    <span class="font-semibold text-emerald-900">
+                                        {{ $user->last_login_at ? $user->last_login_at->diffForHumans() : 'Active session' }}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
         </main>
     </div>
 
