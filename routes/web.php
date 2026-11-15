@@ -55,7 +55,7 @@ Route::get('/concerns/skin', fn () => view('skin.info'))->name('concerns.skin');
 Route::get('/concerns/lab-tests', fn () => view('lab_tests.info'))->name('concerns.lab_tests');
 Route::get('/concerns/cold-cough-fever', fn () => view('cold_cough_fever.info'))->name('concerns.cold_cough_fever');
 Route::get('/concerns/child-feeding', fn () => view('child_feeding.info'))->name('concerns.child_feeding');
-
+Route::get('/concerns/depression-anxiety', fn () => view('depression_anxiety.info'))->name('concerns.depression_anxiety');
 
 // Public doctor listing
 Route::get('/doctors', [DoctorController::class, 'index'])->name('doctors.index');
