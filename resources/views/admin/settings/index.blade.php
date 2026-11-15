@@ -315,6 +315,120 @@
                 </nav>
             </div>
 
+            {{-- TAB PANELS --}}
+            {{-- TAB 1: General Info --}}
+            <div x-show="activeTab === 'general'" x-cloak class="space-y-6 fade-up">
+                <form method="POST" action="{{ route('admin.settings.general') }}" class="glass-card rounded-2xl p-6 sm:p-8 space-y-6">
+                    @csrf
+
+                    <div class="flex items-center justify-between pb-5 border-b border-slate-200/80">
+                        <div class="flex items-center gap-3">
+                            <span class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold">
+                                <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+                            </span>
+                            <div>
+                                <h3 class="font-jakarta font-bold text-lg text-slate-800">Clinic Profile &amp; Operating Hours</h3>
+                                <p class="text-xs text-slate-500">Essential contact, legal, and operational schedule details</p>
+                            </div>
+                        </div>
+
+                        <button type="submit"
+                                class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-700 hover:to-teal-800 shadow-md shadow-emerald-600/25 transition-all">
+                            <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                            <span>Save General Info</span>
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        {{-- Clinic Name --}}
+                        <div class="space-y-1.5">
+                            <label for="clinic_name" class="block text-xs font-bold uppercase tracking-wider text-slate-700">Clinic Name <span class="text-rose-500">*</span></label>
+                            <input type="text"
+                                   id="clinic_name"
+                                   name="clinic_name"
+                                   value="{{ old('clinic_name', $settings['clinic_name'] ?? 'Family Care Medical Center') }}"
+                                   required
+                                   class="w-full px-4 py-2.5 rounded-xl border border-slate-200/90 bg-white/90 focus:bg-white focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 text-sm font-medium text-slate-800 transition-all">
+                            @error('clinic_name')
+                                <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
+                            @enderror
+                        </div>
+
+                        {{-- Clinic Email --}}
+                        <div class="space-y-1.5">
+                            <label for="clinic_email" class="block text-xs font-bold uppercase tracking-wider text-slate-700">Official Email <span class="text-rose-500">*</span></label>
+                            <input type="email"
+                                   id="clinic_email"
+                                   name="clinic_email"
+                                   value="{{ old('clinic_email', $settings['clinic_email'] ?? 'info@familycare.lk') }}"
+                                   required
+                                   class="w-full px-4 py-2.5 rounded-xl border border-slate-200/90 bg-white/90 focus:bg-white focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 text-sm font-medium text-slate-800 transition-all">
+                            @error('clinic_email')
+                                <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
+                            @enderror
+                        </div>
+
+                        {{-- Clinic Phone --}}
+                        <div class="space-y-1.5">
+                            <label for="clinic_phone" class="block text-xs font-bold uppercase tracking-wider text-slate-700">Telephone / Hotline <span class="text-rose-500">*</span></label>
+                            <input type="text"
+                                   id="clinic_phone"
+                                   name="clinic_phone"
+                                   value="{{ old('clinic_phone', $settings['clinic_phone'] ?? '+94 37 227 1234') }}"
+                                   required
+                                   class="w-full px-4 py-2.5 rounded-xl border border-slate-200/90 bg-white/90 focus:bg-white focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 text-sm font-medium text-slate-800 transition-all">
+                            @error('clinic_phone')
+                                <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
+                            @enderror
+                        </div>
+
+                        {{-- Physical Address --}}
+                        <div class="space-y-1.5">
+                            <label for="clinic_address" class="block text-xs font-bold uppercase tracking-wider text-slate-700">Clinic Address (Yapahuwa) <span class="text-rose-500">*</span></label>
+                            <input type="text"
+                                   id="clinic_address"
+                                   name="clinic_address"
+                                   value="{{ old('clinic_address', $settings['clinic_address'] ?? 'Main Street, Maho Road, Yapahuwa, Kurunegala, Sri Lanka') }}"
+                                   required
+                                   class="w-full px-4 py-2.5 rounded-xl border border-slate-200/90 bg-white/90 focus:bg-white focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 text-sm font-medium text-slate-800 transition-all">
+                            @error('clinic_address')
+                                <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
+                            @enderror
+                        </div>
+
+                        {{-- Opening Time --}}
+                        <div class="space-y-1.5">
+                            <label for="opening_time" class="block text-xs font-bold uppercase tracking-wider text-slate-700">Daily Opening Time <span class="text-rose-500">*</span></label>
+                            <input type="text"
+                                   id="opening_time"
+                                   name="opening_time"
+                                   placeholder="08:00"
+                                   value="{{ old('opening_time', $settings['opening_time'] ?? '08:00') }}"
+                                   required
+                                   class="w-full px-4 py-2.5 rounded-xl border border-slate-200/90 bg-white/90 focus:bg-white focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 text-sm font-medium text-slate-800 transition-all">
+                            @error('opening_time')
+                                <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
+                            @enderror
+                        </div>
+
+                        {{-- Closing Time --}}
+                        <div class="space-y-1.5">
+                            <label for="closing_time" class="block text-xs font-bold uppercase tracking-wider text-slate-700">Daily Closing Time <span class="text-rose-500">*</span></label>
+                            <input type="text"
+                                   id="closing_time"
+                                   name="closing_time"
+                                   placeholder="20:00"
+                                   value="{{ old('closing_time', $settings['closing_time'] ?? '20:00') }}"
+                                   required
+                                   class="w-full px-4 py-2.5 rounded-xl border border-slate-200/90 bg-white/90 focus:bg-white focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 text-sm font-medium text-slate-800 transition-all">
+                            @error('closing_time')
+                                <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
+                            @enderror
+                        </div>
+                    </div>
+                </form>
+            </div>
+
             {{-- Content will be rendered here --}}
         </main>
     </div>
