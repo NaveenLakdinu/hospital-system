@@ -25,6 +25,7 @@ use App\Http\Controllers\Admin\AppointmentController as AdminAppointmentControll
 use App\Http\Controllers\Admin\PharmacistController as AdminPharmacistController;
 use App\Http\Controllers\Admin\PatientController as AdminPatientController;
 use App\Http\Controllers\Admin\ReportController as AdminReportController;
+use App\Http\Controllers\Admin\ProfileController as AdminProfileController;
 
 // Nurse Portal
 use App\Http\Controllers\Nurse\DashboardController as NurseDashboardController;
@@ -102,6 +103,10 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     // Reports
     Route::get('/reports',            [AdminReportController::class, 'index'])->name('reports.index');
     Route::get('/reports/export-csv', [AdminReportController::class, 'exportCsv'])->name('reports.exportCsv');
+
+    // Admin Profile
+    Route::get('/profile', [AdminProfileController::class, 'edit'])->name('profile.edit');
+    Route::patch('/profile', [AdminProfileController::class, 'update'])->name('profile.update');
 });
 
 /*
