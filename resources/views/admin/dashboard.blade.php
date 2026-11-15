@@ -401,13 +401,14 @@
 
     {{-- Admin chip + logout --}}
     <div class="flex-shrink-0 border-t border-slate-100/70 p-3 space-y-2">
-        <div class="flex items-center gap-3 rounded-xl bg-slate-50/80 p-2">
-            <span class="flex-shrink-0 w-9 h-9 rounded-full bg-gradient-to-br from-emerald-400 to-sky-500 flex items-center justify-center text-white font-bold text-sm shadow-md shadow-emerald-400/20 select-none">{{ $initials }}</span>
+        <a href="{{ route('admin.profile.edit') }}" title="Manage Profile"
+           class="flex items-center gap-3 rounded-xl bg-slate-50/80 hover:bg-emerald-50/60 p-2 transition-all duration-150 group">
+            <span class="flex-shrink-0 w-9 h-9 rounded-full bg-gradient-to-br from-emerald-400 to-sky-500 flex items-center justify-center text-white font-bold text-sm shadow-md shadow-emerald-400/20 select-none group-hover:scale-105 transition-transform">{{ $initials }}</span>
             <div :class="wide ? 'opacity-100' : 'opacity-0 pointer-events-none'" class="transition-opacity duration-150 whitespace-nowrap overflow-hidden min-w-0">
-                <p class="text-sm font-semibold text-slate-800 truncate">{{ $adminName }}</p>
+                <p class="text-sm font-semibold text-slate-800 group-hover:text-emerald-700 truncate transition-colors">{{ $adminName }}</p>
                 <p class="text-[10px] text-slate-400 font-medium uppercase tracking-widest">Administrator</p>
             </div>
-        </div>
+        </a>
         <form method="POST" action="{{ route('logout') }}">
             @csrf
             <button type="submit" title="Sign out"
