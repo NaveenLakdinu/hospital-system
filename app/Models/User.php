@@ -63,6 +63,22 @@ class User extends Authenticatable
         return $this->role === 'admin';
     }
 
+    /**
+     * Get the avatar URL for the user or null if not set.
+     */
+    public function avatarUrl(): ?string
+    {
+        if (empty($this->avatar)) {
+            return null;
+        }
+
+        if (filter_var($this->avatar, FILTER_VALIDATE_URL)) {
+            return $this->avatar;
+        }
+
+        return \Illuminate\Support\Facades\Storage::disk('public')->url($this->avatar);
+    }
+
     public function isDoctor(): bool
     {
         return $this->role === 'doctor';
