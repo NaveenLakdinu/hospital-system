@@ -1,0 +1,45 @@
+<?php
+
+namespace Tests\Feature\Admin;
+
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class AdminProfileTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_admin_can_view_profile_page(): void
+    {
+        $admin = User::factory()->create([
+            'role' => 'admin',
+            'department' => 'Operations',
+        ]);
+
+        $response = $this->actingAs($admin)->get(route('admin.profile.edit'));
+
+        $response->assertStatus(200);
+        $response->assertSeeText('Administrator Profile');
+        $response->assertSee('Personal & Contact Details', false);
+    }
+
+    public function test_guests_are_redirected_from_admin_profile(): void
+    {
+        $response = $this->get(route('admin.profile.edit'));
+
+        $response->assertRedirect(route('login'));
+    }
+
+    public function test_non_admin_users_receive_forbidden_on_admin_profile(): void
+    {
+        $roles = ['doctor', 'nurse', 'pharmacist', 'patient'];
+
+        foreach ($roles as $role) {
+            $user = User::factory()->create(['role' => $role]);
+
+            $response = $this->actingAs($user)->get(route('admin.profile.edit'));
+            $response->assertStatus(403);
+        }
+    }
+}
