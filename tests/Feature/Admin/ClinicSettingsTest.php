@@ -97,4 +97,77 @@ class ClinicSettingsTest extends TestCase
         $this->assertSame('1', \App\Models\ClinicSetting::getValue('announcement_enabled'));
         $this->assertSame('Poya Day clinic hours: 8:00 AM - 1:00 PM.', \App\Models\ClinicSetting::getValue('announcement_message'));
     }
+
+    public function test_admin_can_create_specialty(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+
+        $response = $this->actingAs($admin)->post(route('admin.specialties.store'), [
+            'name'        => 'Neurologist',
+            'description' => 'Diagnosis and treatment of nervous system disorders.',
+        ]);
+
+        $response->assertRedirect(route('admin.settings.index', ['tab' => 'specialties']));
+        $response->assertSessionHas('success');
+
+        $this->assertDatabaseHas('specialties', [
+            'name'      => 'Neurologist',
+            'slug'      => 'neurologist',
+            'is_active' => true,
+        ]);
+    }
+
+    public function test_admin_can_toggle_specialty_status(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $specialty = \App\Models\Specialty::create([
+            'name'      => 'Orthopedic Surgeon',
+            'slug'      => 'orthopedic-surgeon',
+            'is_active' => true,
+        ]);
+
+        $response = $this->actingAs($admin)->patch(route('admin.specialties.toggle', $specialty));
+
+        $response->assertRedirect(route('admin.settings.index', ['tab' => 'specialties']));
+        $this->assertFalse($specialty->fresh()->is_active);
+    }
+
+    public function test_admin_can_update_specialty(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $specialty = \App\Models\Specialty::create([
+            'name'        => 'ENT',
+            'slug'        => 'ent',
+            'description' => 'Old description',
+            'is_active'   => true,
+        ]);
+
+        $response = $this->actingAs($admin)->put(route('admin.specialties.update', $specialty), [
+            'name'        => 'ENT Specialist (Otolaryngology)',
+            'description' => 'Ear, nose, and throat clinical specialist.',
+            'is_active'   => 1,
+        ]);
+
+        $response->assertRedirect(route('admin.settings.index', ['tab' => 'specialties']));
+        $this->assertDatabaseHas('specialties', [
+            'id'   => $specialty->id,
+            'name' => 'ENT Specialist (Otolaryngology)',
+            'slug' => 'ent-specialist-otolaryngology',
+        ]);
+    }
+
+    public function test_admin_can_delete_specialty(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $specialty = \App\Models\Specialty::create([
+            'name'      => 'Temporary Specialty',
+            'slug'      => 'temporary-specialty',
+            'is_active' => false,
+        ]);
+
+        $response = $this->actingAs($admin)->delete(route('admin.specialties.destroy', $specialty));
+
+        $response->assertRedirect(route('admin.settings.index', ['tab' => 'specialties']));
+        $this->assertModelMissing($specialty);
+    }
 }
