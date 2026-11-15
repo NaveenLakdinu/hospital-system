@@ -1037,7 +1037,19 @@
                 </form>
             </div>
 
-            {{-- Content will be rendered here --}}
+            {{-- Footer --}}
+            <footer class="pt-6 pb-4 border-t border-slate-200/60 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+                <div class="flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                    <span>Family Care Medical Center (Yapahuwa) · System Version 2.4.0</span>
+                </div>
+                <div class="flex items-center gap-4">
+                    <span>CAMS Clinic Settings &amp; Resource Management</span>
+                    <a href="{{ route('admin.dashboard') }}" class="text-emerald-700 hover:text-emerald-800 font-semibold transition-colors">
+                        Return to Dashboard &rarr;
+                    </a>
+                </div>
+            </footer>
         </main>
     </div>
 
