@@ -468,6 +468,54 @@
                 </form>
             </div>
 
+            {{-- TAB 2: Departments & Specialties --}}
+            <div x-show="activeTab === 'specialties'" x-cloak class="space-y-6 fade-up">
+                {{-- Add Specialty Form Card --}}
+                <div class="glass-card rounded-2xl p-6 sm:p-7">
+                    <div class="flex items-center gap-3 pb-5 border-b border-slate-200/80 mb-6">
+                        <span class="w-10 h-10 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center font-bold">
+                            <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+                        </span>
+                        <div>
+                            <h3 class="font-jakarta font-bold text-lg text-slate-800">Add New Medical Specialty</h3>
+                            <p class="text-xs text-slate-500">Configure medical departments and clinical services offered at Family Care</p>
+                        </div>
+                    </div>
+
+                    <form method="POST" action="{{ route('admin.specialties.store') }}" class="space-y-5">
+                        @csrf
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                            <div class="space-y-1.5 md:col-span-1">
+                                <label for="specialty_name" class="block text-xs font-bold uppercase tracking-wider text-slate-700">Specialty Name <span class="text-rose-500">*</span></label>
+                                <input type="text"
+                                       id="specialty_name"
+                                       name="name"
+                                       placeholder="e.g. Dermatologist"
+                                       required
+                                       class="w-full px-4 py-2.5 rounded-xl border border-slate-200/90 bg-white/90 focus:bg-white focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 text-sm font-medium text-slate-800 transition-all">
+                            </div>
+
+                            <div class="space-y-1.5 md:col-span-2">
+                                <label for="specialty_description" class="block text-xs font-bold uppercase tracking-wider text-slate-700">Clinical Scope / Description</label>
+                                <div class="flex flex-col sm:flex-row gap-3">
+                                    <input type="text"
+                                           id="specialty_description"
+                                           name="description"
+                                           placeholder="Brief scope of practice, conditions treated, or clinical focus..."
+                                           class="flex-1 px-4 py-2.5 rounded-xl border border-slate-200/90 bg-white/90 focus:bg-white focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 text-sm font-medium text-slate-800 transition-all">
+
+                                    <button type="submit"
+                                            class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white bg-gradient-to-r from-teal-600 to-emerald-700 hover:from-teal-700 hover:to-emerald-800 shadow-md shadow-teal-600/25 transition-all whitespace-nowrap">
+                                        <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.3"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+                                        <span>Create Specialty</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
             {{-- Content will be rendered here --}}
         </main>
     </div>
