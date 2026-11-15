@@ -519,6 +519,73 @@
                             </div>
                         </form>
                     </div>
+
+                    {{-- Security & Change Password Form Card --}}
+                    <div class="glass-card rounded-3xl p-6 sm:p-8 border border-white/80 shadow-lg">
+                        <div class="flex items-center gap-3 pb-5 border-b border-slate-100">
+                            <span class="w-10 h-10 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center font-bold">
+                                <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                                </svg>
+                            </span>
+                            <div>
+                                <h2 class="text-lg font-bold text-slate-800 font-jakarta">Security & Password Management</h2>
+                                <p class="text-xs text-slate-500">Ensure your administrative access credentials remain guarded with robust password standards.</p>
+                            </div>
+                        </div>
+
+                        <form action="{{ route('admin.profile.password') }}" method="POST" class="mt-6 space-y-5">
+                            @csrf
+                            @method('PUT')
+
+                            <div class="space-y-4">
+                                {{-- Current Password --}}
+                                <div>
+                                    <label for="current_password" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                                        Current Password <span class="text-rose-500">*</span>
+                                    </label>
+                                    <input type="password" id="current_password" name="current_password" required
+                                           class="w-full px-4 py-2.5 rounded-xl border @error('current_password') border-rose-300 bg-rose-50/50 @else border-slate-200 bg-white/70 @enderror text-slate-800 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500/30 focus:border-sky-500 transition-all">
+                                    @error('current_password')
+                                        <p class="mt-1 text-xs text-rose-600 font-medium">{{ $message }}</p>
+                                    @enderror
+                                </div>
+
+                                {{-- New Password --}}
+                                <div>
+                                    <label for="password" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                                        New Security Password <span class="text-rose-500">*</span>
+                                    </label>
+                                    <input type="password" id="password" name="password" required
+                                           class="w-full px-4 py-2.5 rounded-xl border @error('password') border-rose-300 bg-rose-50/50 @else border-slate-200 bg-white/70 @enderror text-slate-800 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500/30 focus:border-sky-500 transition-all">
+                                    @error('password')
+                                        <p class="mt-1 text-xs text-rose-600 font-medium">{{ $message }}</p>
+                                    @enderror
+                                </div>
+
+                                {{-- Confirm Password --}}
+                                <div>
+                                    <label for="password_confirmation" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                                        Confirm New Password <span class="text-rose-500">*</span>
+                                    </label>
+                                    <input type="password" id="password_confirmation" name="password_confirmation" required
+                                           class="w-full px-4 py-2.5 rounded-xl border @error('password_confirmation') border-rose-300 bg-rose-50/50 @else border-slate-200 bg-white/70 @enderror text-slate-800 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500/30 focus:border-sky-500 transition-all">
+                                    @error('password_confirmation')
+                                        <p class="mt-1 text-xs text-rose-600 font-medium">{{ $message }}</p>
+                                    @enderror
+                                </div>
+                            </div>
+
+                            {{-- Password Action --}}
+                            <div class="flex items-center justify-end pt-2">
+                                <button type="submit"
+                                        class="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-bold text-white bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-500 hover:to-indigo-500 shadow-md shadow-sky-600/25 transition-all duration-200">
+                                    <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+                                    <span>Update Security Password</span>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
                 </div>
 
                 {{-- Right Column (Sidebar Cards) Placeholder --}}
