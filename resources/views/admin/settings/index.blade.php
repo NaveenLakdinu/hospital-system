@@ -158,6 +158,73 @@
                 </div>
             @endif
 
+            {{-- Summary Metrics Strip (4 Cards) --}}
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 fade-up">
+                {{-- 1. Clinic Operating Status --}}
+                <div class="glass-card rounded-2xl p-4 sm:p-5 flex items-center justify-between gap-4">
+                    <div class="min-w-0 flex-1">
+                        <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Clinic Status</p>
+                        <div class="mt-1 flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full {{ ($settings['allow_online_booking'] ?? '1') === '1' ? 'bg-emerald-500 animate-pulse' : 'bg-amber-500' }}"></span>
+                            <h3 class="font-jakarta font-bold text-lg text-slate-800">
+                                {{ ($settings['allow_online_booking'] ?? '1') === '1' ? 'Online & Open' : 'Bookings Paused' }}
+                            </h3>
+                        </div>
+                        <p class="mt-1 text-[11px] text-slate-500 truncate">
+                            {{ $settings['opening_time'] ?? '08:00' }} – {{ $settings['closing_time'] ?? '20:00' }} daily
+                        </p>
+                    </div>
+                    <span class="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center flex-shrink-0 shadow-md shadow-emerald-500/25">
+                        <svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+                    </span>
+                </div>
+
+                {{-- 2. Active Specialties --}}
+                <div class="glass-card rounded-2xl p-4 sm:p-5 flex items-center justify-between gap-4">
+                    <div class="min-w-0 flex-1">
+                        <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Medical Specialties</p>
+                        <h3 class="mt-1 font-jakarta font-extrabold text-2xl text-slate-800">
+                            {{ $specialties->where('is_active', true)->count() }}
+                            <span class="text-xs font-medium text-slate-400 font-normal">/ {{ $specialties->count() }} active</span>
+                        </h3>
+                        <p class="mt-1 text-[11px] text-slate-500">Configured departments</p>
+                    </div>
+                    <span class="w-12 h-12 rounded-2xl bg-gradient-to-br from-teal-500 to-emerald-600 text-white flex items-center justify-center flex-shrink-0 shadow-md shadow-teal-500/25">
+                        <svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-3-3v6m-7 4h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                    </span>
+                </div>
+
+                {{-- 3. Available Rooms --}}
+                <div class="glass-card rounded-2xl p-4 sm:p-5 flex items-center justify-between gap-4">
+                    <div class="min-w-0 flex-1">
+                        <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Consultation Rooms</p>
+                        <h3 class="mt-1 font-jakarta font-extrabold text-2xl text-slate-800">
+                            {{ $rooms->where('is_available', true)->count() }}
+                            <span class="text-xs font-medium text-slate-400 font-normal">/ {{ $rooms->count() }} ready</span>
+                        </h3>
+                        <p class="mt-1 text-[11px] text-slate-500">Examination suites &amp; desks</p>
+                    </div>
+                    <span class="w-12 h-12 rounded-2xl bg-gradient-to-br from-sky-500 to-blue-600 text-white flex items-center justify-center flex-shrink-0 shadow-md shadow-sky-500/25">
+                        <svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 14v3m4-3v3m4-3v3M3 21h18M3 10h18M3 7l9-4 9 4M4 10h16v11H4V10z"/></svg>
+                    </span>
+                </div>
+
+                {{-- 4. Advance Booking Window --}}
+                <div class="glass-card rounded-2xl p-4 sm:p-5 flex items-center justify-between gap-4">
+                    <div class="min-w-0 flex-1">
+                        <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Booking Window</p>
+                        <h3 class="mt-1 font-jakarta font-extrabold text-2xl text-slate-800">
+                            {{ $settings['advance_booking_days'] ?? '7' }}
+                            <span class="text-xs font-medium text-slate-400 font-normal">Days</span>
+                        </h3>
+                        <p class="mt-1 text-[11px] text-slate-500">Advance schedule horizon</p>
+                    </div>
+                    <span class="w-12 h-12 rounded-2xl bg-gradient-to-br from-violet-500 to-indigo-600 text-white flex items-center justify-center flex-shrink-0 shadow-md shadow-violet-500/25">
+                        <svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                    </span>
+                </div>
+            </div>
+
             {{-- Validation Error Summary Banner --}}
             @if($errors->any())
                 <div x-data="{ show: true }" x-show="show" x-transition.opacity.duration.300ms
@@ -182,6 +249,7 @@
                     </div>
                 </div>
             @endif
+
             {{-- Content will be rendered here --}}
         </main>
     </div>
