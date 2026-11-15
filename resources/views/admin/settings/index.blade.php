@@ -965,6 +965,76 @@
                         </div>
                     </div>
                 </form>
+
+                {{-- Clinic Holiday / Announcement Notice Form Card --}}
+                <form method="POST" action="{{ route('admin.settings.announcement') }}" class="glass-card rounded-2xl p-6 sm:p-8 space-y-6">
+                    @csrf
+
+                    <div class="flex items-center justify-between pb-5 border-b border-slate-200/80">
+                        <div class="flex items-center gap-3">
+                            <span class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center font-bold">
+                                <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+                            </span>
+                            <div>
+                                <h3 class="font-jakarta font-bold text-lg text-slate-800">Clinic Holiday &amp; Emergency Notice Banner</h3>
+                                <p class="text-xs text-slate-500">Broadcast important schedule changes, special Poya day hours, or alerts to all visitors</p>
+                            </div>
+                        </div>
+
+                        <button type="submit"
+                                class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 shadow-md shadow-amber-500/25 transition-all">
+                            <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                            <span>Save Announcement</span>
+                        </button>
+                    </div>
+
+                    <div class="space-y-5">
+                        {{-- Toggle Enable/Disable --}}
+                        <div class="p-4 rounded-xl bg-amber-50/60 border border-amber-200/70 flex items-center justify-between gap-4">
+                            <div class="flex items-center gap-3">
+                                <span class="w-8 h-8 rounded-lg bg-amber-500 text-white flex items-center justify-center flex-shrink-0">
+                                    <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                </span>
+                                <div>
+                                    <p class="font-bold text-sm text-amber-900">Broadcast Banner Status</p>
+                                    <p class="text-xs text-amber-700">Display or hide the banner on the homepage and patient portal.</p>
+                                </div>
+                            </div>
+                            <label class="relative inline-flex items-center cursor-pointer flex-shrink-0">
+                                <input type="checkbox"
+                                       name="announcement_enabled"
+                                       value="1"
+                                       {{ ($settings['announcement_enabled'] ?? '0') === '1' ? 'checked' : '' }}
+                                       class="sr-only peer">
+                                <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-amber-500"></div>
+                            </label>
+                        </div>
+
+                        {{-- Announcement Message Input --}}
+                        <div class="space-y-1.5">
+                            <label for="announcement_message" class="block text-xs font-bold uppercase tracking-wider text-slate-700">Announcement / Notice Message</label>
+                            <textarea id="announcement_message"
+                                      name="announcement_message"
+                                      rows="3"
+                                      placeholder="Notice: Clinic will operate on special holiday hours this Poya Day (8:00 AM - 1:00 PM). Emergency services remain open."
+                                      class="w-full px-4 py-2.5 rounded-xl border border-slate-200/90 bg-white/90 focus:bg-white focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500 text-sm font-medium text-slate-800 transition-all">{{ old('announcement_message', $settings['announcement_message'] ?? '') }}</textarea>
+                            @error('announcement_message')
+                                <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
+                            @enderror
+                        </div>
+
+                        {{-- Live Preview Box --}}
+                        <div class="space-y-1.5">
+                            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Notice Banner Preview</p>
+                            <div class="p-4 rounded-xl bg-gradient-to-r from-amber-500/10 via-amber-500/15 to-amber-500/10 border border-amber-300/60 flex items-center gap-3 text-amber-900">
+                                <span class="w-2.5 h-2.5 rounded-full bg-amber-500 animate-ping flex-shrink-0"></span>
+                                <p class="text-xs font-semibold leading-relaxed">
+                                    {{ $settings['announcement_message'] ?? 'Notice: Clinic will operate on special holiday hours this Poya Day (8:00 AM - 1:00 PM). Emergency services remain open.' }}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </form>
             </div>
 
             {{-- Content will be rendered here --}}
