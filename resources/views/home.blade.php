@@ -27,6 +27,23 @@
 </head>
 <body class="bg-white text-slate-900 antialiased" x-data="{ mobileOpen: false, showAuthModal: false }">
 
+    {{-- Clinic Emergency / Holiday Announcement Banner --}}
+    @php
+        $announcementEnabled = \App\Models\ClinicSetting::getValue('announcement_enabled') === '1';
+        $announcementMessage = \App\Models\ClinicSetting::getValue('announcement_message');
+    @endphp
+
+    @if($announcementEnabled && !empty($announcementMessage))
+        <div class="bg-gradient-to-r from-amber-500 via-amber-600 to-amber-500 text-white text-xs sm:text-sm font-semibold py-2.5 px-4 shadow-sm relative z-50">
+            <div class="max-w-7xl mx-auto flex items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5 mx-auto text-center">
+                    <span class="w-2 h-2 rounded-full bg-white animate-ping flex-shrink-0"></span>
+                    <span>{{ $announcementMessage }}</span>
+                </div>
+            </div>
+        </div>
+    @endif
+
     {{-- ============================================================ --}}
     {{-- 1. STICKY NAVIGATION                                          --}}
     {{-- ============================================================ --}}
