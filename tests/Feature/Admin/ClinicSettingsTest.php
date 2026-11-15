@@ -224,4 +224,60 @@ class ClinicSettingsTest extends TestCase
         $response->assertRedirect(route('admin.settings.index', ['tab' => 'rooms']));
         $this->assertModelMissing($room);
     }
+
+    public function test_paused_online_booking_blocks_new_patient_appointments(): void
+    {
+        \App\Models\ClinicSetting::setValue('allow_online_booking', '0', 'rules');
+
+        $patient = User::factory()->create(['role' => 'patient']);
+        $doctorUser = User::factory()->create(['role' => 'doctor', 'name' => 'Dr. Perera']);
+        $doctor = \App\Models\Doctor::create([
+            'user_id'          => $doctorUser->id,
+            'specialization'   => 'Cardiologist',
+            'license_number'   => 'SLMC-12345',
+            'qualification'    => 'MBBS',
+            'consultation_fee' => 2000,
+            'room_number'      => 'Room 01',
+        ]);
+
+        $doctor->schedules()->create([
+            'day_of_week'  => 'Monday',
+            'start_time'   => '09:00:00',
+            'end_time'     => '12:00:00',
+            'max_patients' => 20,
+            'is_active'    => true,
+        ]);
+
+        $nextMonday = now()->next(\Carbon\Carbon::MONDAY)->toDateString();
+
+        $response = $this->actingAs($patient)->post(route('appointments.store', $doctor), [
+            'appointment_date' => $nextMonday,
+            'reason_for_visit' => 'Regular Checkup',
+        ]);
+
+        $response->assertSessionHasErrors('online_booking');
+        $this->assertDatabaseMissing('appointments', [
+            'doctor_id'  => $doctor->id,
+            'patient_id' => $patient->id,
+        ]);
+    }
+
+    public function test_disabled_patient_registration_blocks_public_registration(): void
+    {
+        \App\Models\ClinicSetting::setValue('allow_patient_registration', '0', 'rules');
+
+        $response = $this->get(route('register'));
+        $response->assertRedirect(route('login'));
+        $response->assertSessionHasErrors('email');
+
+        $postResponse = $this->post(route('register'), [
+            'name'                  => 'John Doe',
+            'email'                 => 'john@example.com',
+            'password'              => 'password123',
+            'password_confirmation' => 'password123',
+        ]);
+
+        $postResponse->assertRedirect(route('login'));
+        $this->assertDatabaseMissing('users', ['email' => 'john@example.com']);
+    }
 }
