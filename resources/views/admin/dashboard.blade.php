@@ -386,8 +386,8 @@
         </a>
 
         {{-- My Profile --}}
-        @if(Route::has('profile.edit'))
-        <a href="{{ route('profile.edit') }}" title="My Profile"
+        @if(Route::has('admin.profile.edit'))
+        <a href="{{ route('admin.profile.edit') }}" title="My Profile"
            class="group flex items-center gap-3 px-[9px] py-2.5 rounded-xl text-slate-500 font-medium hover:bg-slate-100/70 hover:text-slate-700 transition-all duration-150">
             <span class="flex-shrink-0 w-9 h-9 rounded-lg bg-slate-100 flex items-center justify-center group-hover:bg-slate-200 group-hover:scale-105 transition-all">
                 <svg width="17" height="17" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
