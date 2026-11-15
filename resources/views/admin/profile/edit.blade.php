@@ -645,8 +645,74 @@
                     </div>
                 </div>
 
-                {{-- Right Column (Sidebar Cards) Placeholder --}}
+                {{-- Right Column (Sidebar Cards) --}}
                 <div class="lg:col-span-4 space-y-6">
+                    {{-- Account Security & Access Privileges Summary Card --}}
+                    <div class="glass-card rounded-3xl p-6 border border-white/80 shadow-lg space-y-5">
+                        <div class="flex items-center gap-3 pb-4 border-b border-slate-100">
+                            <span class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold">
+                                <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+                                </svg>
+                            </span>
+                            <div>
+                                <h3 class="text-base font-bold text-slate-800 font-jakarta">Account & Privileges</h3>
+                                <p class="text-xs text-slate-500">Security standing & RBAC access levels</p>
+                            </div>
+                        </div>
+
+                        {{-- Metadata List --}}
+                        <div class="space-y-3 text-xs">
+                            <div class="flex items-center justify-between py-1.5 border-b border-slate-100/80">
+                                <span class="text-slate-500 font-medium">Assigned Role</span>
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                                    Administrator
+                                </span>
+                            </div>
+
+                            <div class="flex items-center justify-between py-1.5 border-b border-slate-100/80">
+                                <span class="text-slate-500 font-medium">Email Status</span>
+                                @if($user->email_verified_at)
+                                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-teal-50 text-teal-700 border border-teal-200">
+                                        <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                                        Verified
+                                    </span>
+                                @else
+                                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">
+                                        Pending Verification
+                                    </span>
+                                @endif
+                            </div>
+
+                            <div class="flex items-center justify-between py-1.5 border-b border-slate-100/80">
+                                <span class="text-slate-500 font-medium">Account Status</span>
+                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md font-bold text-emerald-600 bg-emerald-50/70">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Active
+                                </span>
+                            </div>
+
+                            <div class="flex items-center justify-between py-1.5">
+                                <span class="text-slate-500 font-medium">Session Guard</span>
+                                <span class="font-semibold text-slate-700">Web / CSRF Guarded</span>
+                            </div>
+                        </div>
+
+                        {{-- RBAC Privileges Pills --}}
+                        <div class="pt-2">
+                            <span class="text-[10px] font-extrabold uppercase tracking-widest text-slate-400 block mb-2.5">
+                                Granted Role Privileges (RBAC)
+                            </span>
+                            <div class="flex flex-wrap gap-1.5">
+                                <span class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-700">Doctor Management (CRUD)</span>
+                                <span class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-700">Nurse Management (CRUD)</span>
+                                <span class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-700">Pharmacist Management (CRUD)</span>
+                                <span class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-700">Patient Records Oversight</span>
+                                <span class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-700">Appointment Control</span>
+                                <span class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-700">Analytics & CSV Reports</span>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </main>
