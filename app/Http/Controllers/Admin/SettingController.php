@@ -45,4 +45,25 @@ class SettingController extends Controller
         return redirect()->route('admin.settings.index', ['tab' => 'general'])
             ->with('success', 'General clinic details updated successfully.');
     }
+
+    /**
+     * Update system rules and feature toggles.
+     */
+    public function updateRules(Request $request)
+    {
+        $validated = $request->validate([
+            'advance_booking_days'       => ['required', 'integer', 'min:1', 'max:90'],
+            'allow_online_booking'       => ['nullable', 'boolean'],
+            'allow_patient_registration' => ['nullable', 'boolean'],
+            'allow_ai_chatbot'           => ['nullable', 'boolean'],
+        ]);
+
+        ClinicSetting::setValue('allow_online_booking', $request->boolean('allow_online_booking') ? '1' : '0', 'rules');
+        ClinicSetting::setValue('allow_patient_registration', $request->boolean('allow_patient_registration') ? '1' : '0', 'rules');
+        ClinicSetting::setValue('allow_ai_chatbot', $request->boolean('allow_ai_chatbot') ? '1' : '0', 'rules');
+        ClinicSetting::setValue('advance_booking_days', (string) $validated['advance_booking_days'], 'rules');
+
+        return redirect()->route('admin.settings.index', ['tab' => 'rules'])
+            ->with('success', 'System booking rules and feature toggles updated successfully.');
+    }
 }
