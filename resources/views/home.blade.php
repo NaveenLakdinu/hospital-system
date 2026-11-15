@@ -282,7 +282,7 @@
                     $symptoms = [
                         ['name' => 'Pregnancy',                    'route' => 'concerns.pregnancy',          'bg' => 'bg-rose-100',    'img' => 'https://images.unsplash.com/photo-1519689680058-324335c77eba?q=80&w=200&auto=format&fit=crop'],
                         ['name' => 'Acne, pimples or skin issues', 'route' => 'concerns.skin',               'bg' => 'bg-amber-100',   'img' => 'https://images.unsplash.com/photo-1517841905240-472988babdf9?q=80&w=200&auto=format&fit=crop'],
-                        ['name' => 'Joint pain issues',            'route' => 'concerns.lab_tests',          'bg' => 'bg-emerald-100', 'img' => 'https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?q=80&w=200&auto=format&fit=crop'],
+                        ['name' => 'Joint pain issues',            'route' => 'concerns.joint_pain',          'bg' => 'bg-emerald-100', 'img' => 'https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?q=80&w=200&auto=format&fit=crop'],
                         ['name' => 'Cold, cough or fever',         'route' => 'concerns.cold_cough_fever',   'bg' => 'bg-sky-100',     'img' => 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=200&auto=format&fit=crop'],
                         ['name' => 'Child not feeding well',       'route' => 'concerns.child_feeding',      'bg' => 'bg-lime-100',    'img' => 'https://images.unsplash.com/photo-1503919545889-aef636e10ad4?q=80&w=200&auto=format&fit=crop'],
                         ['name' => 'Depression or anxiety',        'route' => 'concerns.depression_anxiety', 'bg' => 'bg-violet-100',  'img' => 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?q=80&w=200&auto=format&fit=crop'],
@@ -290,7 +290,7 @@
                 @endphp
 
                 @foreach ($symptoms as $s)
-                    <a href="{{ auth()->check() ? route($s['route']) : '#' }}"
+                    <a href="{{ auth()->check() ? route($s['route']) : 'joint_pain' }}"
                        @guest @click.prevent="showAuthModal = true" @endguest
                        class="group shrink-0 w-28 flex flex-col items-center text-center gap-2.5">
                         <span class="{{ $s['bg'] }} p-1.5 rounded-full ring-2 ring-white group-hover:ring-4 group-hover:ring-emerald-100 transition-all duration-200">
