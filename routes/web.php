@@ -26,6 +26,9 @@ use App\Http\Controllers\Admin\PharmacistController as AdminPharmacistController
 use App\Http\Controllers\Admin\PatientController as AdminPatientController;
 use App\Http\Controllers\Admin\ReportController as AdminReportController;
 use App\Http\Controllers\Admin\ProfileController as AdminProfileController;
+use App\Http\Controllers\Admin\SettingController as AdminSettingController;
+use App\Http\Controllers\Admin\SpecialtyController as AdminSpecialtyController;
+use App\Http\Controllers\Admin\RoomController as AdminRoomController;
 
 // Nurse Portal
 use App\Http\Controllers\Nurse\DashboardController as NurseDashboardController;
@@ -120,6 +123,12 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::put('/profile/password', [AdminProfileController::class, 'updatePassword'])->name('profile.password');
     Route::post('/profile/avatar', [AdminProfileController::class, 'updateAvatar'])->name('profile.avatar');
     Route::delete('/profile/avatar', [AdminProfileController::class, 'destroyAvatar'])->name('profile.avatar.destroy');
+
+    // Clinic Settings
+    Route::get('/settings',               [AdminSettingController::class, 'index'])->name('settings.index');
+    Route::post('/settings/general',      [AdminSettingController::class, 'updateGeneral'])->name('settings.general');
+    Route::post('/settings/rules',        [AdminSettingController::class, 'updateRules'])->name('settings.rules');
+    Route::post('/settings/announcement', [AdminSettingController::class, 'updateAnnouncement'])->name('settings.announcement');
 });
 
 /*
