@@ -170,4 +170,58 @@ class ClinicSettingsTest extends TestCase
         $response->assertRedirect(route('admin.settings.index', ['tab' => 'specialties']));
         $this->assertModelMissing($specialty);
     }
+
+    public function test_admin_can_create_consultation_room(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+
+        $response = $this->actingAs($admin)->post(route('admin.rooms.store'), [
+            'room_number'  => 'Room 05',
+            'name'         => 'Physiotherapy & Rehab Room',
+            'floor'        => '1st Floor',
+            'is_available' => 1,
+        ]);
+
+        $response->assertRedirect(route('admin.settings.index', ['tab' => 'rooms']));
+        $response->assertSessionHas('success');
+
+        $this->assertDatabaseHas('clinic_rooms', [
+            'room_number'  => 'Room 05',
+            'name'         => 'Physiotherapy & Rehab Room',
+            'floor'        => '1st Floor',
+            'is_available' => true,
+        ]);
+    }
+
+    public function test_admin_can_toggle_room_availability(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $room = \App\Models\ClinicRoom::create([
+            'room_number'  => 'Room 06',
+            'name'         => 'Dental Suite',
+            'floor'        => 'Ground Floor',
+            'is_available' => true,
+        ]);
+
+        $response = $this->actingAs($admin)->patch(route('admin.rooms.toggle', $room));
+
+        $response->assertRedirect(route('admin.settings.index', ['tab' => 'rooms']));
+        $this->assertFalse($room->fresh()->is_available);
+    }
+
+    public function test_admin_can_delete_consultation_room(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $room = \App\Models\ClinicRoom::create([
+            'room_number'  => 'Room 99',
+            'name'         => 'Temporary Room',
+            'floor'        => 'Basement',
+            'is_available' => false,
+        ]);
+
+        $response = $this->actingAs($admin)->delete(route('admin.rooms.destroy', $room));
+
+        $response->assertRedirect(route('admin.settings.index', ['tab' => 'rooms']));
+        $this->assertModelMissing($room);
+    }
 }
