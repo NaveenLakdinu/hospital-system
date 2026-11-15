@@ -42,4 +42,35 @@ class AdminProfileTest extends TestCase
             $response->assertStatus(403);
         }
     }
+
+    public function test_admin_can_update_profile_details(): void
+    {
+        $admin = User::factory()->create([
+            'role' => 'admin',
+            'name' => 'Old Name',
+            'email' => 'old.admin@familycare.com',
+            'phone' => '111111',
+            'department' => 'Old Dept',
+            'bio' => 'Old Bio',
+        ]);
+
+        $response = $this->actingAs($admin)->patch(route('admin.profile.update'), [
+            'name' => 'Updated Admin Name',
+            'email' => 'new.admin@familycare.com',
+            'phone' => '+94 77 987 6543',
+            'department' => 'Executive Office',
+            'bio' => 'Updated executive bio statement.',
+        ]);
+
+        $response->assertRedirect(route('admin.profile.edit'));
+        $response->assertSessionHas('status', 'profile_updated');
+
+        $admin->refresh();
+
+        $this->assertSame('Updated Admin Name', $admin->name);
+        $this->assertSame('new.admin@familycare.com', $admin->email);
+        $this->assertSame('+94 77 987 6543', $admin->phone);
+        $this->assertSame('Executive Office', $admin->department);
+        $this->assertSame('Updated executive bio statement.', $admin->bio);
+    }
 }
