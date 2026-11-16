@@ -1552,11 +1552,15 @@
 
                         <div>
 
-                            <span class="status {{ strtolower($appointment->status) }}">
-
-                                {{ ucfirst($appointment->status) }}
-
-                            </span>
+                            @if(!$appointment->isNurseApproved())
+                                <span class="status awaiting-nurse" style="background:#fffbeb; color:#b45309; border:1px solid #fde68a;">
+                                    Awaiting Nurse Check-in
+                                </span>
+                            @else
+                                <span class="status {{ strtolower($appointment->status) }}">
+                                    {{ ucfirst($appointment->status) }}
+                                </span>
+                            @endif
 
                         </div>
 
@@ -1565,8 +1569,17 @@
 
                         <div class="action-area">
 
-
-                            @if(strtolower($appointment->status) === 'confirmed')
+                            @if(!$appointment->isNurseApproved())
+                                <button
+                                    type="button"
+                                    class="primary-btn"
+                                    disabled
+                                    style="background:#f1f5f9; color:#94a3b8; border:1px solid #e2e8f0; cursor:not-allowed; opacity:0.8; box-shadow:none;"
+                                    title="Consultation locked until patient vitals are recorded and approved by the Nurse."
+                                >
+                                    Awaiting Nurse Check-in
+                                </button>
+                            @elseif(strtolower($appointment->status) === 'confirmed')
 
                                 <span class="waiting-nurse">
                                     Waiting for Nurse
@@ -1789,11 +1802,15 @@
 
                         <div class="upcoming-status">
 
-                            <span class="status {{ strtolower($appointment->status) }}">
-
-                                {{ ucfirst($appointment->status) }}
-
-                            </span>
+                            @if(!$appointment->isNurseApproved())
+                                <span class="status awaiting-nurse" style="background:#fffbeb; color:#b45309; border:1px solid #fde68a;">
+                                    Awaiting Nurse Check-in
+                                </span>
+                            @else
+                                <span class="status {{ strtolower($appointment->status) }}">
+                                    {{ ucfirst($appointment->status) }}
+                                </span>
+                            @endif
 
                         </div>
 
