@@ -856,8 +856,39 @@
 
     </div>
 
-    {{-- Triage KPI Summary Cards --}}
+    {{-- Triage KPI Summary Cards & Search --}}
     <div class="queue-section">
+        {{-- Patient & Token Search Bar --}}
+        <div style="background: #ffffff; border: 1px solid var(--border); border-radius: 18px; padding: 16px 20px; margin-bottom: 20px; box-shadow: 0 4px 14px rgba(31, 41, 55, 0.03);">
+            <form method="GET" action="{{ route('nurse.profile') }}" style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
+                <div style="flex: 1; min-width: 260px; position: relative;">
+                    <svg style="position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: #94a3b8;" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                    <input
+                        type="text"
+                        name="search"
+                        value="{{ $search ?? '' }}"
+                        placeholder="Search patient queue by name, token number, or appointment ref..."
+                        style="width: 100%; padding: 11px 16px 11px 42px; border: 1px solid #cbd5e1; border-radius: 12px; font-size: 14px; outline: none; box-sizing: border-box;"
+                    >
+                </div>
+                <button
+                    type="submit"
+                    style="padding: 11px 20px; background: #0a9368; color: #ffffff; border: none; border-radius: 12px; font-size: 14px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 4px 12px rgba(10, 147, 104, 0.2);"
+                >
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                    Search Queue
+                </button>
+                @if(!empty($search))
+                    <a
+                        href="{{ route('nurse.profile') }}"
+                        style="padding: 11px 16px; background: #f1f5f9; color: #64748b; border: 1px solid #cbd5e1; border-radius: 12px; font-size: 14px; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;"
+                    >
+                        ✕ Clear Filter
+                    </a>
+                @endif
+            </form>
+        </div>
+
         <div class="stats-grid">
             <div class="stat-card">
                 <div class="stat-icon" style="background:#fef3c7; color:#d97706;">
