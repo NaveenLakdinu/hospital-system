@@ -23,6 +23,13 @@ class Appointment extends Model
         'status',
         'is_walk_in',
         'consultation_started_at',
+        'blood_pressure',
+        'temperature',
+        'weight',
+        'pulse_rate',
+        'nurse_notes',
+        'nurse_approved_at',
+        'approved_by',
     ];
 
     protected $casts = [
