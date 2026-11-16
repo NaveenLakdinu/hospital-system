@@ -21,6 +21,19 @@ class AppointmentTriageController extends Controller
             'nurse_notes'    => ['nullable', 'string', 'max:1000'],
         ]);
 
-        return back();
+        $appointment->update([
+            'blood_pressure'    => $validated['blood_pressure'],
+            'temperature'       => $validated['temperature'],
+            'weight'            => $validated['weight'] ?? null,
+            'pulse_rate'        => $validated['pulse_rate'] ?? null,
+            'nurse_notes'       => $validated['nurse_notes'] ?? null,
+            'status'            => 'Confirmed',
+            'nurse_approved_at' => now(),
+            'approved_by'       => auth()->id(),
+        ]);
+
+        $patientName = $appointment->patient?->name ?? 'Patient';
+
+        return back()->with('success', "Appointment for {$patientName} (Token #{$appointment->token_number}) checked in and forwarded to doctor successfully.");
     }
 }
