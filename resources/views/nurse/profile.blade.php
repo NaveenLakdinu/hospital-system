@@ -890,12 +890,12 @@
         <div class="queue-table-card">
             <div class="queue-table-header">
                 <div>
-                    <h2 style="margin:0; font-size:18px; font-weight:800; color:#182236;">Today's Patient Appointments Queue</h2>
-                    <p style="margin:4px 0 0; font-size:12px; color:#7b8798;">Real-time queue for vital sign documentation and patient triage.</p>
+                    <h2 style="margin:0; font-size:18px; font-weight:800; color:#182236; display: flex; align-items: center; gap: 8px;">
+                        <span>Awaiting Nurse Check-in</span>
+                        <span style="background: #fef3c7; color: #d97706; font-size: 12px; padding: 3px 9px; border-radius: 999px; font-weight: 700;">{{ $pendingCount ?? $pendingAppointments->count() }} Waiting</span>
+                    </h2>
+                    <p style="margin:4px 0 0; font-size:12px; color:#7b8798;">Review arriving patients, measure clinical vitals, and forward approved patients to the doctor.</p>
                 </div>
-                <a href="{{ route('nurse.dashboard') }}" class="action-link">
-                    Open Full Workspace →
-                </a>
             </div>
 
             <div style="overflow-x: auto;">
@@ -905,52 +905,61 @@
                             <th>Token / Time</th>
                             <th>Patient Name</th>
                             <th>Assigned Doctor</th>
+                            <th>Reason for Visit</th>
                             <th>Status</th>
-                            <th>Vitals Status</th>
                             <th style="text-align: right;">Action</th>
                         </tr>
                     </thead>
                     <tbody>
-                        @forelse($todayAppointments ?? [] as $appointment)
+                        @forelse($pendingAppointments as $appointment)
                             <tr>
                                 <td>
-                                    <span style="font-weight: 800; color: #0a9368;">#{{ $appointment->token_number ?? '—' }}</span>
-                                    <div style="font-size: 11px; color: #7b8798;">{{ $appointment->appointment_time ? \Carbon\Carbon::parse($appointment->appointment_time)->format('h:i A') : '—' }}</div>
+                                    <span style="font-weight: 800; color: #0a9368; font-size: 15px;">#{{ $appointment->token_number ?? '—' }}</span>
+                                    <div style="font-size: 11px; color: #7b8798;">
+                                        {{ $appointment->appointment_time ? \Carbon\Carbon::parse($appointment->appointment_time)->format('h:i A') : 'Scheduled' }}
+                                    </div>
                                 </td>
                                 <td>
-                                    <span style="font-weight: 700; color: #182236;">{{ $appointment->patient->name ?? 'Walk-in Patient' }}</span>
-                                    <div style="font-size: 11px; color: #7b8798;">{{ $appointment->appointment_number }}</div>
+                                    <span style="font-weight: 700; color: #182236; font-size: 14px;">{{ $appointment->patient->name ?? 'Walk-in Patient' }}</span>
+                                    <div style="font-size: 11px; color: #7b8798;">Ref: {{ $appointment->appointment_number }}</div>
                                 </td>
                                 <td>
                                     <span style="font-weight: 600; color: #334155;">{{ $appointment->doctor->user->name ?? 'Doctor On Duty' }}</span>
-                                    <div style="font-size: 11px; color: #7b8798;">{{ $appointment->doctor->specialization ?? '' }}</div>
+                                    <div style="font-size: 11px; color: #7b8798;">{{ $appointment->doctor->specialization ?? 'General Care' }}</div>
                                 </td>
                                 <td>
-                                    <span class="status-badge" style="background:#eefaf5; color:#087d5a;">
-                                        ● {{ ucfirst($appointment->status) }}
+                                    <span style="color: #475569; font-size: 13px;">{{ $appointment->reason_for_visit ?: 'General Consultation' }}</span>
+                                </td>
+                                <td>
+                                    <span class="status-badge" style="background:#fef3c7; color:#b45309; border: 1px solid #fde68a;">
+                                        ● Awaiting Nurse Check-in
                                     </span>
                                 </td>
-                                <td>
-                                    @if($appointment->vitalSign)
-                                        <span class="status-badge" style="background:#dcfce7; color:#15803d;">
-                                            ✓ Vitals Recorded
-                                        </span>
-                                    @else
-                                        <span class="status-badge" style="background:#fef3c7; color:#b45309;">
-                                            ⏳ Vitals Pending
-                                        </span>
-                                    @endif
-                                </td>
                                 <td style="text-align: right;">
-                                    <a href="{{ route('nurse.vitals.create', $appointment->id) }}" class="action-link">
-                                        {{ $appointment->vitalSign ? 'View Vitals' : 'Record Vitals' }}
-                                    </a>
+                                    <button
+                                        type="button"
+                                        class="action-link triage-open-btn"
+                                        style="border: none; cursor: pointer; background: #0a9368; color: #ffffff;"
+                                        data-appointment-id="{{ $appointment->id }}"
+                                        data-token="{{ $appointment->token_number ?? '' }}"
+                                        data-patient="{{ $appointment->patient->name ?? 'Patient' }}"
+                                        data-doctor="{{ $appointment->doctor->user->name ?? 'Doctor' }}"
+                                        data-bp="{{ $appointment->blood_pressure ?? '' }}"
+                                        data-temp="{{ $appointment->temperature ?? '' }}"
+                                        data-weight="{{ $appointment->weight ?? '' }}"
+                                        data-pulse="{{ $appointment->pulse_rate ?? '' }}"
+                                        data-notes="{{ $appointment->nurse_notes ?? '' }}"
+                                        onclick="window.openTriageModal && window.openTriageModal(this)"
+                                    >
+                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+                                        Enter Vitals &amp; Accept
+                                    </button>
                                 </td>
                             </tr>
                         @empty
                             <tr>
                                 <td colspan="6" style="text-align: center; padding: 40px 20px; color: #94a3b8; font-size: 13px;">
-                                    No patient appointments scheduled for today yet. Use the <a href="{{ route('nurse.walkins.create') }}" style="color: #0a9368; font-weight: 700;">Walk-in Registration</a> to check in arriving patients.
+                                    No pending appointments awaiting nurse check-in at this time.
                                 </td>
                             </tr>
                         @endforelse
