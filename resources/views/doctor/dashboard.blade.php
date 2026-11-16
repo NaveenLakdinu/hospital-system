@@ -1682,24 +1682,6 @@
 
                         </div>
 
-
-                            @elseif(strtolower($appointment->status) === 'completed')
-
-                                <span class="waiting-nurse">
-                                    Completed
-                                </span>
-
-
-                            @else
-
-                                <span class="waiting-nurse">
-                                    {{ ucfirst($appointment->status) }}
-                                </span>
-
-                            @endif
-
-                        </div>
-
                     </div>
 
                 @endforeach
