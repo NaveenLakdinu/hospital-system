@@ -112,6 +112,7 @@
                             <th class="px-6 py-3.5">Assigned Doctor</th>
                             <th class="px-6 py-3.5">Date &amp; Time</th>
                             <th class="px-6 py-3.5">Reason for Visit</th>
+                            <th class="px-6 py-3.5">Nurse Triage</th>
                             <th class="px-6 py-3.5">Status</th>
                             <th class="px-6 py-3.5 text-right">Update Status</th>
                         </tr>
@@ -143,6 +144,24 @@
                                 </td>
                                 <td class="px-6 py-4 text-slate-600 max-w-xs truncate">
                                     {{ $apt->reason_for_visit ?? 'Routine checkup' }}
+                                </td>
+                                <td class="px-6 py-4">
+                                    @if ($apt->isNurseApproved())
+                                        <div>
+                                            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">
+                                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                                                Checked by {{ $apt->approvedBy?->name ?? 'Nurse' }}
+                                            </span>
+                                            @if ($apt->nurse_approved_at)
+                                                <span class="text-[10px] text-slate-400 block mt-0.5">{{ $apt->nurse_approved_at->format('M d, h:i A') }}</span>
+                                            @endif
+                                        </div>
+                                    @else
+                                        <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200">
+                                            <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                                            Awaiting Nurse
+                                        </span>
+                                    @endif
                                 </td>
                                 <td class="px-6 py-4">
                                     @if ($apt->status === 'Confirmed')
@@ -177,7 +196,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="7" class="px-6 py-12 text-center text-slate-400 text-xs">
+                                <td colspan="8" class="px-6 py-12 text-center text-slate-400 text-xs">
                                     No appointments found matching the selected criteria.
                                 </td>
                             </tr>
