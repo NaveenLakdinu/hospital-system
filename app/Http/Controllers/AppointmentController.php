@@ -80,10 +80,13 @@ class AppointmentController extends Controller
             'appointment_time' => $schedule->start_time,
             'token_number' => $tokenNumber,
             'reason_for_visit' => $request->reason_for_visit,
-            'status' => 'Confirmed',
+            'status' => 'Pending',
         ]);
 
-        return redirect()->route('appointments.index')->with('success', "Appointment booked successfully! Your Token Number is #{$tokenNumber}.");
+        return redirect()->route('appointments.index')->with(
+            'success',
+            "Appointment reserved successfully! Token #{$tokenNumber}. Please check in at the Nurse Counter upon arrival for vital signs verification before your consultation."
+        );
     }
 
     /**
