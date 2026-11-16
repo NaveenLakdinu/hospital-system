@@ -33,6 +33,7 @@ use App\Http\Controllers\Admin\RoomController as AdminRoomController;
 // Nurse Portal
 use App\Http\Controllers\Nurse\DashboardController as NurseDashboardController;
 use App\Http\Controllers\Nurse\ProfileController as NurseProfileController;
+use App\Http\Controllers\Nurse\AppointmentTriageController;
 use App\Http\Controllers\Nurse\VitalSignController;
 use App\Http\Controllers\Nurse\WalkInController;
 
@@ -186,6 +187,10 @@ Route::middleware(['auth', 'role:nurse'])->group(function () {
 
     Route::get('/nurse/walk-ins/create', [WalkInController::class, 'create'])->name('nurse.walkins.create');
     Route::post('/nurse/walk-ins',       [WalkInController::class, 'store'])->name('nurse.walkins.store');
+
+    // Nurse Triage & Patient Approval
+    Route::post('/nurse/appointments/{appointment}/approve', [AppointmentTriageController::class, 'approve'])->name('nurse.appointments.approve');
+    Route::patch('/nurse/appointments/{appointment}/vitals', [AppointmentTriageController::class, 'updateVitals'])->name('nurse.appointments.vitals');
 });
 
 /*
