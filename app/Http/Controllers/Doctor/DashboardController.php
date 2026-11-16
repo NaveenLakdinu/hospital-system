@@ -25,7 +25,8 @@ class DashboardController extends Controller
         $appointments = Appointment::with([
             'patient',
             'prescription',
-            'vitalSign'
+            'vitalSign',
+            'approvedBy',
         ])
             ->where('doctor_id', $doctor->id)
             ->whereDate(
