@@ -971,6 +971,103 @@
                 </table>
             </div>
         </div>
+
+        {{-- Forwarded to Doctor Queue --}}
+        <div class="queue-table-card" style="margin-top: 24px;">
+            <div class="queue-table-header">
+                <div>
+                    <h2 style="margin:0; font-size:18px; font-weight:800; color:#182236; display: flex; align-items: center; gap: 8px;">
+                        <span>Checked-in &amp; Forwarded to Doctor</span>
+                        <span style="background: #e0f2fe; color: #0284c7; font-size: 12px; padding: 3px 9px; border-radius: 999px; font-weight: 700;">{{ $approvedCount ?? $approvedAppointments->count() }} Processed</span>
+                    </h2>
+                    <p style="margin:4px 0 0; font-size:12px; color:#7b8798;">Patients with documented vitals active and ready for clinical consultation with the physician.</p>
+                </div>
+            </div>
+
+            <div style="overflow-x: auto;">
+                <table class="queue-table">
+                    <thead>
+                        <tr>
+                            <th>Token / Doctor</th>
+                            <th>Patient Info</th>
+                            <th>Recorded Vitals</th>
+                            <th>Clinical Notes</th>
+                            <th>Triage Approval</th>
+                            <th style="text-align: right;">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse($approvedAppointments as $appointment)
+                            <tr>
+                                <td>
+                                    <span style="font-weight: 800; color: #0a9368; font-size: 15px;">#{{ $appointment->token_number ?? '—' }}</span>
+                                    <div style="font-size: 12px; font-weight: 600; color: #334155; margin-top: 2px;">
+                                        {{ $appointment->doctor->user->name ?? 'Doctor On Duty' }}
+                                    </div>
+                                    <div style="font-size: 11px; color: #7b8798;">{{ $appointment->doctor->specialization ?? '' }}</div>
+                                </td>
+                                <td>
+                                    <span style="font-weight: 700; color: #182236; font-size: 14px;">{{ $appointment->patient->name ?? 'Walk-in Patient' }}</span>
+                                    <div style="font-size: 11px; color: #7b8798;">Ref: {{ $appointment->appointment_number }}</div>
+                                    <div style="font-size: 11px; color: #64748b; margin-top: 2px;">{{ $appointment->appointment_date ? \Carbon\Carbon::parse($appointment->appointment_date)->format('M d, Y') : '' }}</div>
+                                </td>
+                                <td>
+                                    <div style="display: flex; flex-wrap: wrap; gap: 6px; max-width: 280px;">
+                                        @if($appointment->blood_pressure)
+                                            <span style="background: #f1f5f9; color: #334155; padding: 2px 7px; border-radius: 6px; font-size: 11px; font-weight: 600;">
+                                                BP: <strong>{{ $appointment->blood_pressure }}</strong>
+                                            </span>
+                                        @endif
+                                        @if($appointment->temperature)
+                                            <span style="background: #f1f5f9; color: #334155; padding: 2px 7px; border-radius: 6px; font-size: 11px; font-weight: 600;">
+                                                Temp: <strong>{{ $appointment->temperature }}</strong>
+                                            </span>
+                                        @endif
+                                        @if($appointment->weight)
+                                            <span style="background: #f1f5f9; color: #334155; padding: 2px 7px; border-radius: 6px; font-size: 11px; font-weight: 600;">
+                                                Weight: <strong>{{ $appointment->weight }}</strong>
+                                            </span>
+                                        @endif
+                                        @if($appointment->pulse_rate)
+                                            <span style="background: #f1f5f9; color: #334155; padding: 2px 7px; border-radius: 6px; font-size: 11px; font-weight: 600;">
+                                                Pulse: <strong>{{ $appointment->pulse_rate }}</strong>
+                                            </span>
+                                        @endif
+                                        @if(!$appointment->blood_pressure && !$appointment->temperature && !$appointment->weight && !$appointment->pulse_rate)
+                                            <span style="color: #94a3b8; font-size: 12px; font-style: italic;">No vitals recorded</span>
+                                        @endif
+                                    </div>
+                                </td>
+                                <td style="max-width: 220px;">
+                                    <div style="font-size: 12px; color: #475569; line-height: 1.4; word-break: break-word;">
+                                        {{ $appointment->nurse_notes ?: '—' }}
+                                    </div>
+                                </td>
+                                <td>
+                                    <div style="font-size: 12px; font-weight: 700; color: #0f172a;">
+                                        {{ $appointment->approvedBy->name ?? 'Staff Nurse' }}
+                                    </div>
+                                    <div style="font-size: 11px; color: #7b8798;">
+                                        {{ $appointment->nurse_approved_at ? $appointment->nurse_approved_at->format('M d, h:i A') : '—' }}
+                                    </div>
+                                </td>
+                                <td style="text-align: right;">
+                                    <span class="status-badge" style="background:#ecfdf5; color:#065f46; border: 1px solid #a7f3d0;">
+                                        ✓ Ready for Doctor
+                                    </span>
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="6" style="text-align: center; padding: 40px 20px; color: #94a3b8; font-size: 13px;">
+                                    No checked-in patients forwarded to doctors yet.
+                                </td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+        </div>
     </div>
 
     <!-- Interactive Alpine.js Vitals Entry & Acceptance Modal -->
