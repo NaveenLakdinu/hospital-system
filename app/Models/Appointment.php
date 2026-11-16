@@ -5,6 +5,8 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Appointment extends Model
 {
@@ -46,15 +48,28 @@ class Appointment extends Model
         return $this->belongsTo(Doctor::class, 'doctor_id');
     }
 
-    public function prescription()
-{
-    return $this->hasOne(Prescription::class, 'appointment_id');
-}
-public function vitalSign()
-{
-    return $this->hasOne(
-        VitalSign::class
-    );
-}
+    /**
+     * Get the prescription associated with this appointment.
+     */
+    public function prescription(): HasOne
+    {
+        return $this->hasOne(Prescription::class, 'appointment_id');
+    }
+
+    /**
+     * Get all prescriptions issued for this appointment.
+     */
+    public function prescriptions(): HasMany
+    {
+        return $this->hasMany(Prescription::class, 'appointment_id');
+    }
+
+    /**
+     * Get the recorded vital signs for this appointment.
+     */
+    public function vitalSign(): HasOne
+    {
+        return $this->hasOne(VitalSign::class);
+    }
 
 }
