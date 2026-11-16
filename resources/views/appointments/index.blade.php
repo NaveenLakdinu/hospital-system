@@ -229,6 +229,13 @@
                     'Pending'   => 'bg-amber-500',
                     default     => 'bg-slate-400',
                 };
+                $statusLabel = match($appointment->status) {
+                    'Pending'   => 'Pending Nurse Check-in',
+                    'Confirmed' => ($appointment->isNurseApproved() ? 'Checked-in · Ready for Doctor' : 'Confirmed'),
+                    'Completed' => 'Completed',
+                    'Cancelled' => 'Cancelled',
+                    default     => $appointment->status,
+                };
             @endphp
 
             {{-- ── Appointment Card — hover matches doctors/index exactly ── --}}
@@ -257,7 +264,7 @@
                     {{-- Right: Status badge --}}
                     <span class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-xs font-semibold {{ $statusStyles }}">
                         <span class="w-1.5 h-1.5 rounded-full {{ $statusDot }}"></span>
-                        {{ $appointment->status }}
+                        {{ $statusLabel }}
                     </span>
                 </div>
 
