@@ -832,36 +832,36 @@
 
     </div>
 
-    {{-- Today's Appointments Queue & Status Summary --}}
+    {{-- Triage KPI Summary Cards --}}
     <div class="queue-section">
         <div class="stats-grid">
-            <div class="stat-card">
-                <div class="stat-icon" style="background:#e8faf4; color:#0a9368;">
-                    📋
-                </div>
-                <div>
-                    <div class="stat-val">{{ $totalToday ?? (isset($todayAppointments) ? $todayAppointments->count() : 0) }}</div>
-                    <div class="stat-lbl">Today's Appointments</div>
-                </div>
-            </div>
-
             <div class="stat-card">
                 <div class="stat-icon" style="background:#fef3c7; color:#d97706;">
                     ⏳
                 </div>
                 <div>
-                    <div class="stat-val">{{ $waitingCount ?? 0 }}</div>
-                    <div class="stat-lbl">Waiting Queue</div>
+                    <div class="stat-val">{{ $pendingCount ?? 0 }}</div>
+                    <div class="stat-lbl">Awaiting Check-in</div>
                 </div>
             </div>
 
             <div class="stat-card">
                 <div class="stat-icon" style="background:#e0f2fe; color:#0284c7;">
-                    ✅
+                    🩺
                 </div>
                 <div>
-                    <div class="stat-val">{{ $completedCount ?? 0 }}</div>
-                    <div class="stat-lbl">Completed / Processed</div>
+                    <div class="stat-val">{{ $approvedCount ?? 0 }}</div>
+                    <div class="stat-lbl">Forwarded to Doctor</div>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon" style="background:#e8faf4; color:#0a9368;">
+                    📋
+                </div>
+                <div>
+                    <div class="stat-val">{{ $totalToday ?? 0 }}</div>
+                    <div class="stat-lbl">Total Today</div>
                 </div>
             </div>
         </div>
