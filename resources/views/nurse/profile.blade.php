@@ -5,7 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Nurse Profile</title>
 
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+
     <style>
+        [x-cloak] { display: none !important; }
         * { box-sizing: border-box; }
 
         :root {
@@ -608,7 +611,7 @@
     $user = $nurse;
 @endphp
 
-<div class="page">
+<div class="page" x-data="triageModal()">
 
    <div class="profile-topbar">
 
@@ -938,18 +941,19 @@
                                 <td style="text-align: right;">
                                     <button
                                         type="button"
-                                        class="action-link triage-open-btn"
+                                        class="action-link"
                                         style="border: none; cursor: pointer; background: #0a9368; color: #ffffff;"
-                                        data-appointment-id="{{ $appointment->id }}"
-                                        data-token="{{ $appointment->token_number ?? '' }}"
-                                        data-patient="{{ $appointment->patient->name ?? 'Patient' }}"
-                                        data-doctor="{{ $appointment->doctor->user->name ?? 'Doctor' }}"
-                                        data-bp="{{ $appointment->blood_pressure ?? '' }}"
-                                        data-temp="{{ $appointment->temperature ?? '' }}"
-                                        data-weight="{{ $appointment->weight ?? '' }}"
-                                        data-pulse="{{ $appointment->pulse_rate ?? '' }}"
-                                        data-notes="{{ $appointment->nurse_notes ?? '' }}"
-                                        onclick="window.openTriageModal && window.openTriageModal(this)"
+                                        @click="openModal({
+                                            id: {{ $appointment->id }},
+                                            token: '{{ $appointment->token_number ?? '' }}',
+                                            patient: '{{ addslashes($appointment->patient->name ?? 'Walk-in Patient') }}',
+                                            doctor: '{{ addslashes($appointment->doctor->user->name ?? 'Doctor') }}',
+                                            bp: '{{ addslashes($appointment->blood_pressure ?? '') }}',
+                                            temp: '{{ addslashes($appointment->temperature ?? '') }}',
+                                            weight: '{{ addslashes($appointment->weight ?? '') }}',
+                                            pulse: '{{ addslashes($appointment->pulse_rate ?? '') }}',
+                                            notes: '{{ addslashes(preg_replace('/\s+/', ' ', $appointment->nurse_notes ?? '')) }}'
+                                        })"
                                     >
                                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
                                         Enter Vitals &amp; Accept
@@ -969,6 +973,161 @@
         </div>
     </div>
 
+    <!-- Interactive Alpine.js Vitals Entry & Acceptance Modal -->
+    <div
+        x-show="isOpen"
+        x-cloak
+        style="position: fixed; inset: 0; z-index: 9999; display: flex; align-items: center; justify-content: center; background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(4px); padding: 16px;"
+        @keydown.escape.window="closeModal()"
+    >
+        <div
+            @click.outside="closeModal()"
+            style="background: #ffffff; width: 100%; max-width: 580px; border-radius: 24px; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25); border: 1px solid #e2e8f0; overflow: hidden;"
+        >
+            <!-- Modal Header -->
+            <div style="background: linear-gradient(135deg, #0a9368 0%, #087553 100%); color: #ffffff; padding: 20px 24px; display: flex; align-items: center; justify-content: space-between;">
+                <div>
+                    <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; opacity: 0.9;">Pre-Consultation Nurse Triage</div>
+                    <h3 style="margin: 4px 0 0; font-size: 19px; font-weight: 800;">Record Vitals &amp; Accept Patient</h3>
+                </div>
+                <button
+                    type="button"
+                    @click="closeModal()"
+                    style="background: rgba(255,255,255,0.15); border: none; color: #ffffff; width: 32px; height: 32px; border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 18px;"
+                >
+                    &times;
+                </button>
+            </div>
+
+            <!-- Patient / Doctor Bar -->
+            <div style="background: #f8fafc; border-bottom: 1px solid #edf2f7; padding: 12px 24px; display: flex; justify-content: space-between; align-items: center; font-size: 13px;">
+                <div>
+                    <span style="color: #64748b;">Patient:</span>
+                    <strong style="color: #0f172a; margin-left: 4px;" x-text="patient"></strong>
+                    <span style="margin-left: 6px; background: #ecfdf5; color: #047857; font-weight: 700; padding: 2px 8px; border-radius: 999px; font-size: 11px;" x-text="'#' + token"></span>
+                </div>
+                <div>
+                    <span style="color: #64748b;">Doctor:</span>
+                    <strong style="color: #0f172a; margin-left: 4px;" x-text="doctor"></strong>
+                </div>
+            </div>
+
+            <!-- Modal Form -->
+            <form
+                :action="'{{ url('/nurse/appointments') }}/' + appointmentId + '/approve'"
+                method="POST"
+                style="padding: 24px;"
+            >
+                @csrf
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px;">
+                    <div>
+                        <label style="display: block; font-size: 12px; font-weight: 700; color: #475569; margin-bottom: 6px;">Blood Pressure (mmHg)</label>
+                        <input
+                            type="text"
+                            name="blood_pressure"
+                            x-model="bp"
+                            placeholder="e.g. 120/80"
+                            style="width: 100%; padding: 10px 14px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 14px; outline: none; box-sizing: border-box;"
+                        >
+                    </div>
+                    <div>
+                        <label style="display: block; font-size: 12px; font-weight: 700; color: #475569; margin-bottom: 6px;">Temperature (°C or °F)</label>
+                        <input
+                            type="text"
+                            name="temperature"
+                            x-model="temperature"
+                            placeholder="e.g. 36.8 °C or 98.4 °F"
+                            style="width: 100%; padding: 10px 14px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 14px; outline: none; box-sizing: border-box;"
+                        >
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px;">
+                    <div>
+                        <label style="display: block; font-size: 12px; font-weight: 700; color: #475569; margin-bottom: 6px;">Weight (kg)</label>
+                        <input
+                            type="text"
+                            name="weight"
+                            x-model="weight"
+                            placeholder="e.g. 68.5 kg"
+                            style="width: 100%; padding: 10px 14px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 14px; outline: none; box-sizing: border-box;"
+                        >
+                    </div>
+                    <div>
+                        <label style="display: block; font-size: 12px; font-weight: 700; color: #475569; margin-bottom: 6px;">Pulse Rate (bpm)</label>
+                        <input
+                            type="text"
+                            name="pulse_rate"
+                            x-model="pulse"
+                            placeholder="e.g. 74 bpm"
+                            style="width: 100%; padding: 10px 14px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 14px; outline: none; box-sizing: border-box;"
+                        >
+                    </div>
+                </div>
+
+                <div style="margin-bottom: 20px;">
+                    <label style="display: block; font-size: 12px; font-weight: 700; color: #475569; margin-bottom: 6px;">Nurse Triage &amp; Clinical Notes</label>
+                    <textarea
+                        name="nurse_notes"
+                        x-model="notes"
+                        rows="3"
+                        placeholder="Patient alert, seated, no acute distress. Chief complaints verified..."
+                        style="width: 100%; padding: 10px 14px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 13px; outline: none; box-sizing: border-box; resize: vertical;"
+                    ></textarea>
+                </div>
+
+                <div style="display: flex; align-items: center; justify-content: flex-end; gap: 12px;">
+                    <button
+                        type="button"
+                        @click="closeModal()"
+                        style="padding: 10px 18px; background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 13px; font-weight: 700; cursor: pointer;"
+                    >
+                        Cancel
+                    </button>
+                    <button
+                        type="submit"
+                        style="padding: 10px 22px; background: #0a9368; color: #ffffff; border: none; border-radius: 10px; font-size: 13px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 4px 12px rgba(10, 147, 104, 0.25);"
+                    >
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                        Accept &amp; Forward to Doctor
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
 </div>
+
+<script>
+function triageModal() {
+    return {
+        isOpen: false,
+        appointmentId: null,
+        token: '',
+        patient: '',
+        doctor: '',
+        bp: '',
+        temperature: '',
+        weight: '',
+        pulse: '',
+        notes: '',
+        openModal(data) {
+            this.appointmentId = data.id;
+            this.token = data.token;
+            this.patient = data.patient;
+            this.doctor = data.doctor;
+            this.bp = data.bp || '';
+            this.temperature = data.temp || '';
+            this.weight = data.weight || '';
+            this.pulse = data.pulse || '';
+            this.notes = data.notes || '';
+            this.isOpen = true;
+        },
+        closeModal() {
+            this.isOpen = false;
+        }
+    };
+}
+</script>
 </body>
 </html>
