@@ -95,4 +95,21 @@ class Appointment extends Model
         return $this->hasOne(VitalSign::class);
     }
 
+    /**
+     * Scope a query to only include appointments awaiting nurse check-in.
+     */
+    public function scopePendingNurse($query)
+    {
+        return $query->where('status', 'Pending')
+                     ->whereNull('nurse_approved_at');
+    }
+
+    /**
+     * Scope a query to only include appointments approved by nurse and ready for doctor.
+     */
+    public function scopeReadyForDoctor($query)
+    {
+        return $query->whereNotNull('nurse_approved_at')
+                     ->whereIn('status', ['Confirmed', 'In Progress', 'In Consultation']);
+    }
 }
