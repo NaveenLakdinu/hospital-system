@@ -33,11 +33,11 @@ class Appointment extends Model
     ];
 
     protected $casts = [
-    'appointment_date' => 'date',
-    'is_walk_in' => 'boolean',
-    'consultation_started_at' => 'datetime',
-
-];
+        'appointment_date' => 'date',
+        'is_walk_in' => 'boolean',
+        'consultation_started_at' => 'datetime',
+        'nurse_approved_at' => 'datetime',
+    ];
 
     /**
      * Get the patient (User) who booked the appointment.
