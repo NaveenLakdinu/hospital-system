@@ -56,6 +56,22 @@ class Appointment extends Model
     }
 
     /**
+     * Get the nurse/staff user who checked in and approved this appointment.
+     */
+    public function approvedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'approved_by');
+    }
+
+    /**
+     * Determine if this appointment has been verified and approved by a nurse.
+     */
+    public function isNurseApproved(): bool
+    {
+        return !is_null($this->nurse_approved_at);
+    }
+
+    /**
      * Get the prescription associated with this appointment.
      */
     public function prescription(): HasOne
