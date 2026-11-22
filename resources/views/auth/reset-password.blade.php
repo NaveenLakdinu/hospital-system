@@ -49,7 +49,31 @@
                 <p class="text-sm text-slate-500 mt-1">Choose a secure password for your account</p>
             </div>
 
-            <form method="POST" action="{{ route('password.store') }}" x-data="{ showPass: false, showConfirm: false }" class="space-y-5">
+            <form method="POST"
+                  action="{{ route('password.store') }}"
+                  x-data="{
+                      showPass: false,
+                      showConfirm: false,
+                      password: '',
+                      confirmation: '',
+                      get hasLength() { return this.password.length >= 8; },
+                      get hasMixed() { return /[a-z]/.test(this.password) && /[A-Z]/.test(this.password); },
+                      get hasNumber() { return /[0-9]/.test(this.password); },
+                      get strength() {
+                          let score = 0;
+                          if (this.hasLength) score++;
+                          if (this.hasMixed) score++;
+                          if (this.hasNumber) score++;
+                          return score;
+                      },
+                      get isMatch() {
+                          return this.confirmation.length > 0 && this.password === this.confirmation;
+                      },
+                      get isMismatch() {
+                          return this.confirmation.length > 0 && this.password !== this.confirmation;
+                      }
+                  }"
+                  class="space-y-5">
                 @csrf
 
                 <!-- Password Reset Token -->
@@ -99,6 +123,7 @@
                         <input id="password"
                                :type="showPass ? 'text' : 'password'"
                                name="password"
+                               x-model="password"
                                required
                                autocomplete="new-password"
                                placeholder="Minimum 8 characters"
@@ -120,6 +145,41 @@
                             </template>
                         </button>
                     </div>
+
+                    <!-- Password Strength Meter -->
+                    <div x-show="password.length > 0" x-cloak class="mt-2 space-y-2">
+                        <div class="flex items-center justify-between text-[11px] font-semibold text-slate-500">
+                            <span>Password Strength:</span>
+                            <span :class="{
+                                'text-rose-600': strength === 1,
+                                'text-amber-600': strength === 2,
+                                'text-emerald-600': strength === 3
+                            }" x-text="strength === 3 ? 'Strong' : (strength === 2 ? 'Medium' : 'Weak')"></span>
+                        </div>
+                        <div class="grid grid-cols-3 gap-1.5 h-1.5">
+                            <div class="rounded-full transition-colors duration-300"
+                                 :class="strength >= 1 ? (strength === 1 ? 'bg-rose-500' : (strength === 2 ? 'bg-amber-500' : 'bg-emerald-500')) : 'bg-slate-200'"></div>
+                            <div class="rounded-full transition-colors duration-300"
+                                 :class="strength >= 2 ? (strength === 2 ? 'bg-amber-500' : 'bg-emerald-500') : 'bg-slate-200'"></div>
+                            <div class="rounded-full transition-colors duration-300"
+                                 :class="strength === 3 ? 'bg-emerald-500' : 'bg-slate-200'"></div>
+                        </div>
+                        <div class="flex flex-wrap gap-2 text-[10px] text-slate-500 pt-1">
+                            <span class="inline-flex items-center gap-1" :class="hasLength ? 'text-emerald-600 font-semibold' : 'text-slate-400'">
+                                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                                8+ characters
+                            </span>
+                            <span class="inline-flex items-center gap-1" :class="hasMixed ? 'text-emerald-600 font-semibold' : 'text-slate-400'">
+                                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                                Upper & lowercase
+                            </span>
+                            <span class="inline-flex items-center gap-1" :class="hasNumber ? 'text-emerald-600 font-semibold' : 'text-slate-400'">
+                                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                                Number (0-9)
+                            </span>
+                        </div>
+                    </div>
+
                     @error('password')
                         <div class="flex items-center gap-1.5 mt-1.5 text-xs text-rose-600 font-medium">
                             <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -144,6 +204,7 @@
                         <input id="password_confirmation"
                                :type="showConfirm ? 'text' : 'password'"
                                name="password_confirmation"
+                               x-model="confirmation"
                                required
                                autocomplete="new-password"
                                placeholder="Re-enter new password"
@@ -165,6 +226,23 @@
                             </template>
                         </button>
                     </div>
+
+                    <!-- Live Password Match Indicator -->
+                    <div x-show="confirmation.length > 0" x-cloak class="mt-2 text-xs">
+                        <template x-if="isMatch">
+                            <span class="inline-flex items-center gap-1 text-emerald-600 font-medium">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                                Passwords match
+                            </span>
+                        </template>
+                        <template x-if="isMismatch">
+                            <span class="inline-flex items-center gap-1 text-rose-500 font-medium">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                                Passwords do not match
+                            </span>
+                        </template>
+                    </div>
+
                     @error('password_confirmation')
                         <div class="flex items-center gap-1.5 mt-1.5 text-xs text-rose-600 font-medium">
                             <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
