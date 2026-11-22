@@ -111,8 +111,8 @@ return [
     */
 
     'from' => [
-        'address' => env('MAIL_FROM_ADDRESS', 'hello@example.com'),
-        'name' => env('MAIL_FROM_NAME', env('APP_NAME', 'Laravel')),
+        'address' => env('MAIL_FROM_ADDRESS', 'noreply@familycare.lk'),
+        'name' => env('MAIL_FROM_NAME', env('APP_NAME', 'MediCare24 - Family Care Medical Center')),
     ],
 
 ];
