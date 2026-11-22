@@ -31,10 +31,20 @@ class NewPasswordController extends Controller
      */
     public function store(Request $request): RedirectResponse
     {
+        $request->merge([
+            'email' => strtolower(trim((string) $request->input('email'))),
+        ]);
+
         $request->validate([
             'token' => ['required'],
             'email' => ['required', 'email'],
-            'password' => ['required', 'confirmed', Rules\Password::defaults()],
+            'password' => ['required', 'confirmed', Rules\Password::min(8)->mixedCase()->numbers()],
+        ], [
+            'password.required' => 'Please enter a new password.',
+            'password.confirmed' => 'The password confirmation does not match.',
+            'password.min' => 'The password must be at least 8 characters long.',
+            'email.required' => 'Please specify the email address.',
+            'email.email' => 'Please specify a valid email address.',
         ]);
 
         // Here we will attempt to reset the user's password. If it is successful we
