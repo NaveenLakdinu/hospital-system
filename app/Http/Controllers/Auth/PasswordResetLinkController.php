@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
@@ -32,6 +33,9 @@ class PasswordResetLinkController extends Controller
 
         $request->validate([
             'email' => ['required', 'email'],
+        ], [
+            'email.required' => 'Please provide the email address associated with your MediCare24 account.',
+            'email.email' => 'Please enter a valid email address.',
         ]);
 
         // We will send the password reset link to this user. Once we have attempted
@@ -40,6 +44,8 @@ class PasswordResetLinkController extends Controller
         $status = Password::sendResetLink(
             $request->only('email')
         );
+
+        Log::info("Password reset link requested for [{$request->email}]. Result: [{$status}]");
 
         return $status == Password::RESET_LINK_SENT
                     ? back()->with('status', __($status))
