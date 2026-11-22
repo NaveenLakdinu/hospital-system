@@ -52,6 +52,7 @@
             <form method="POST"
                   action="{{ route('password.store') }}"
                   x-data="{
+                      submitting: false,
                       showPass: false,
                       showConfirm: false,
                       password: '',
@@ -73,6 +74,7 @@
                           return this.confirmation.length > 0 && this.password !== this.confirmation;
                       }
                   }"
+                  @submit="submitting = true"
                   class="space-y-5">
                 @csrf
 
@@ -253,10 +255,39 @@
                     @enderror
                 </div>
 
-                <div class="flex items-center justify-end mt-4">
-                    <button type="submit" class="inline-flex items-center px-4 py-2 bg-emerald-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-emerald-700">
-                        {{ __('Reset Password') }}
+                <!-- Action Button -->
+                <div class="pt-2">
+                    <button type="submit"
+                            :disabled="submitting"
+                            class="w-full py-3.5 px-4 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-semibold text-sm rounded-xl shadow-lg shadow-emerald-600/25 hover:shadow-emerald-600/35 focus:ring-4 focus:ring-emerald-500/20 transition-all duration-200 flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed">
+                        <template x-if="submitting">
+                            <span class="inline-flex items-center gap-2">
+                                <svg class="animate-spin w-4 h-4 text-white" fill="none" viewBox="0 0 24 24">
+                                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+                                </svg>
+                                <span>Updating Password...</span>
+                            </span>
+                        </template>
+                        <template x-if="!submitting">
+                            <span class="inline-flex items-center gap-2">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                                </svg>
+                                <span>Reset Password</span>
+                            </span>
+                        </template>
                     </button>
+                </div>
+
+                <!-- Back to Sign In Link -->
+                <div class="pt-2 text-center">
+                    <a href="{{ route('login') }}" class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-emerald-600 transition-colors">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+                        </svg>
+                        <span>Back to Sign In</span>
+                    </a>
                 </div>
             </form>
         </div>
