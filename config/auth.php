@@ -96,7 +96,9 @@ return [
         'users' => [
             'provider' => 'users',
             'table' => env('AUTH_PASSWORD_RESET_TOKEN_TABLE', 'password_reset_tokens'),
+            // FR-03: Reset tokens expire after 60 minutes for clinical system security
             'expire' => 60,
+            // FR-03: Minimum 60 seconds throttle delay before requesting another reset token
             'throttle' => 60,
         ],
     ],
