@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Notifications\CustomResetPasswordNotification;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
 
@@ -88,17 +89,93 @@ class PasswordResetTest extends TestCase
 
         $this->post('/forgot-password', ['email' => $user->email]);
 
-        Notification::assertSentTo($user, ResetPassword::class, function ($notification) use ($user) {
+        Notification::assertSentTo($user, CustomResetPasswordNotification::class, function ($notification) use ($user) {
             $response = $this->post('/reset-password', [
                 'token' => $notification->token,
                 'email' => $user->email,
-                'password' => 'password',
-                'password_confirmation' => 'password',
+                'password' => 'MediCare123',
+                'password_confirmation' => 'MediCare123',
             ]);
 
             $response
                 ->assertSessionHasNoErrors()
                 ->assertRedirect(route('login'));
+
+            $this->assertTrue(Hash::check('MediCare123', $user->fresh()->password));
+
+            return true;
+        });
+    }
+
+    public function test_password_reset_fails_with_invalid_token(): void
+    {
+        $user = User::factory()->create();
+
+        $response = $this->post('/reset-password', [
+            'token' => 'invalid-token-string',
+            'email' => $user->email,
+            'password' => 'MediCare123',
+            'password_confirmation' => 'MediCare123',
+        ]);
+
+        $response->assertSessionHasErrors('email');
+    }
+
+    public function test_password_reset_fails_with_weak_password(): void
+    {
+        Notification::fake();
+        $user = User::factory()->create();
+
+        $this->post('/forgot-password', ['email' => $user->email]);
+
+        Notification::assertSentTo($user, CustomResetPasswordNotification::class, function ($notification) use ($user) {
+            // Fails min 8 characters
+            $response = $this->post('/reset-password', [
+                'token' => $notification->token,
+                'email' => $user->email,
+                'password' => 'Med1',
+                'password_confirmation' => 'Med1',
+            ]);
+            $response->assertSessionHasErrors('password');
+
+            // Fails mixed case (all lowercase)
+            $responseMixed = $this->post('/reset-password', [
+                'token' => $notification->token,
+                'email' => $user->email,
+                'password' => 'medicare123',
+                'password_confirmation' => 'medicare123',
+            ]);
+            $responseMixed->assertSessionHasErrors('password');
+
+            // Fails numbers
+            $responseNum = $this->post('/reset-password', [
+                'token' => $notification->token,
+                'email' => $user->email,
+                'password' => 'MediCareSecret',
+                'password_confirmation' => 'MediCareSecret',
+            ]);
+            $responseNum->assertSessionHasErrors('password');
+
+            return true;
+        });
+    }
+
+    public function test_password_reset_fails_with_mismatched_confirmation(): void
+    {
+        Notification::fake();
+        $user = User::factory()->create();
+
+        $this->post('/forgot-password', ['email' => $user->email]);
+
+        Notification::assertSentTo($user, CustomResetPasswordNotification::class, function ($notification) use ($user) {
+            $response = $this->post('/reset-password', [
+                'token' => $notification->token,
+                'email' => $user->email,
+                'password' => 'MediCare123',
+                'password_confirmation' => 'Different123',
+            ]);
+
+            $response->assertSessionHasErrors('password');
 
             return true;
         });
