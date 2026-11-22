@@ -48,6 +48,33 @@
         .body-content {
             padding: 36px 32px;
         }
+        .greeting {
+            font-size: 18px;
+            font-weight: 600;
+            color: #0f172a;
+            margin-bottom: 16px;
+        }
+        .lead-text {
+            font-size: 15px;
+            line-height: 1.6;
+            color: #334155;
+            margin-bottom: 24px;
+        }
+        .btn-container {
+            text-align: center;
+            margin: 32px 0;
+        }
+        .btn-primary {
+            display: inline-block;
+            background: linear-gradient(135deg, #059669 0%, #0d9488 100%);
+            color: #ffffff !important;
+            font-size: 15px;
+            font-weight: 600;
+            text-decoration: none;
+            padding: 14px 36px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px -1px rgba(5, 150, 105, 0.25);
+        }
     </style>
 </head>
 <body>
@@ -61,7 +88,18 @@
 
             <!-- Content Area -->
             <div class="body-content">
-                <!-- Content will be added here -->
+                <div class="greeting">
+                    Hello {{ $user->name ?? 'Valued User' }},
+                </div>
+                <p class="lead-text">
+                    You are receiving this email because we received a password reset request for your <strong>MediCare24</strong> account at Family Care Medical Center & Pharmacy.
+                </p>
+                <p class="lead-text">
+                    Click the button below to choose a new password. For clinical account security, please choose a strong password containing a mixture of uppercase, lowercase, and numbers.
+                </p>
+                <div class="btn-container">
+                    <a href="{{ $url }}" class="btn-primary" target="_blank" rel="noopener noreferrer">Reset Password</a>
+                </div>
             </div>
         </div>
     </div>
