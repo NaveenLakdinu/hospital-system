@@ -63,11 +63,34 @@
 
             <form method="POST" action="{{ route('password.email') }}">
                 @csrf
-                <div>
-                    <label for="email" class="block font-medium text-sm text-gray-700">{{ __('Email') }}</label>
-                    <input id="email" class="block mt-1 w-full border-gray-300 rounded-md shadow-sm" type="email" name="email" value="{{ old('email') }}" required autofocus />
+
+                <!-- Email Input -->
+                <div class="space-y-1.5">
+                    <label for="email" class="block text-xs font-semibold text-slate-700 tracking-wide uppercase">
+                        Email Address
+                    </label>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                            </svg>
+                        </div>
+                        <input id="email"
+                               type="email"
+                               name="email"
+                               value="{{ old('email') }}"
+                               placeholder="e.g. doctor@familycare.lk"
+                               required
+                               autofocus
+                               class="w-full pl-11 pr-4 py-3 bg-slate-50/70 border @error('email') border-rose-300 bg-rose-50/30 text-rose-900 focus:border-rose-500 focus:ring-rose-500/20 @else border-slate-200 focus:border-emerald-500 focus:bg-white focus:ring-emerald-500/20 @enderror rounded-xl text-sm placeholder:text-slate-400 transition-all focus:outline-none focus:ring-4 shadow-sm" />
+                    </div>
                     @error('email')
-                        <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
+                        <div class="flex items-center gap-1.5 mt-1.5 text-xs text-rose-600 font-medium">
+                            <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                            <span>{{ $message }}</span>
+                        </div>
                     @enderror
                 </div>
 
