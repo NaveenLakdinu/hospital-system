@@ -42,13 +42,22 @@
                     </svg>
                 </div>
                 <h1 class="font-display font-bold text-2xl text-slate-800">Forgot Password?</h1>
-                <p class="text-sm text-slate-500 mt-1">Reset your account access securely</p>
+                <p class="text-sm text-slate-500 mt-2 leading-relaxed">
+                    Enter the email address associated with your MediCare24 account. We'll send you a secure link to reset your password.
+                </p>
             </div>
 
-            <!-- Session Status -->
+            <!-- Session Status Banner -->
             @if (session('status'))
-                <div class="mb-4 p-4 text-sm text-green-700 bg-green-100 rounded-lg">
-                    {{ session('status') }}
+                <div class="mb-6 p-4 rounded-xl bg-emerald-50 border border-emerald-200/80 text-emerald-800 flex items-start gap-3 shadow-sm" role="alert">
+                    <div class="text-emerald-600 mt-0.5 flex-shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                    </div>
+                    <div class="text-xs sm:text-sm font-medium leading-relaxed">
+                        {{ session('status') }}
+                    </div>
                 </div>
             @endif
 
