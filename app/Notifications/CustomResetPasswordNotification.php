@@ -24,4 +24,18 @@ class CustomResetPasswordNotification extends ResetPassword
         parent::__construct($token);
         $this->token = $token;
     }
+
+    /**
+     * Get the reset URL for the given notifiable.
+     *
+     * @param  mixed  $notifiable
+     * @return string
+     */
+    protected function resetUrl($notifiable)
+    {
+        return url(route('password.reset', [
+            'token' => $this->token,
+            'email' => $notifiable->getEmailForPasswordReset(),
+        ], false));
+    }
 }
