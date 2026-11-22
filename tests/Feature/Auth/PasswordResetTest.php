@@ -17,6 +17,8 @@ class PasswordResetTest extends TestCase
         $response = $this->get('/forgot-password');
 
         $response->assertStatus(200);
+        $response->assertSee('MediCare24');
+        $response->assertSee('Forgot Password?');
     }
 
     public function test_reset_password_link_can_be_requested(): void
@@ -42,6 +44,8 @@ class PasswordResetTest extends TestCase
             $response = $this->get('/reset-password/'.$notification->token);
 
             $response->assertStatus(200);
+            $response->assertSee('MediCare24');
+            $response->assertSee('Set New Password');
 
             return true;
         });
