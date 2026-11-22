@@ -22,15 +22,25 @@ Route::middleware('guest')->group(function () {
 
     Route::post('login', [AuthenticatedSessionController::class, 'store']);
 
+    /*
+    |--------------------------------------------------------------------------
+    | FR-03: Password Recovery / Reset Routes (MediCare24)
+    |--------------------------------------------------------------------------
+    */
+    // Request reset link form
     Route::get('forgot-password', [PasswordResetLinkController::class, 'create'])
         ->name('password.request');
 
+    // Send reset link email (rate limited to 6 requests per minute)
     Route::post('forgot-password', [PasswordResetLinkController::class, 'store'])
+        ->middleware('throttle:6,1')
         ->name('password.email');
 
+    // Reset password token form
     Route::get('reset-password/{token}', [NewPasswordController::class, 'create'])
         ->name('password.reset');
 
+    // Store new password
     Route::post('reset-password', [NewPasswordController::class, 'store'])
         ->name('password.store');
 });
