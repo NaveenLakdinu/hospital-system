@@ -36,4 +36,20 @@ class CustomResetPasswordNotificationTest extends TestCase
         $this->assertStringContainsString($token, $rendered);
         $this->assertStringContainsString(urlencode('dr.perera@familycare.lk'), $rendered);
     }
+
+    public function test_reset_url_generates_absolute_url_with_token_and_email(): void
+    {
+        $token = 'sample-test-token-789';
+        $user = new User([
+            'name' => 'Dr. Perera',
+            'email' => 'dr.perera@familycare.lk',
+        ]);
+
+        $notification = new CustomResetPasswordNotification($token);
+        $url = $notification->resetUrl($user);
+
+        $this->assertStringStartsWith('http', $url);
+        $this->assertStringContainsString('/reset-password/'.$token, $url);
+        $this->assertStringContainsString('email='.urlencode('dr.perera@familycare.lk'), $url);
+    }
 }
