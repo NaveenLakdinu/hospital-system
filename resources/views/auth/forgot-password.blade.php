@@ -47,6 +47,18 @@
                 </p>
             </div>
 
+            @if (app()->environment('local') && config('mail.default') === 'log')
+                <!-- Local Dev Info Banner -->
+                <div class="mb-5 p-3 rounded-xl bg-amber-50/90 border border-amber-200/80 text-amber-800 text-xs flex items-start gap-2.5 shadow-sm">
+                    <svg class="w-4 h-4 text-amber-600 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    <div class="leading-relaxed">
+                        <span class="font-semibold">Local Dev Mode:</span> Mailer is set to <code class="px-1 py-0.5 bg-amber-100 rounded text-[11px] font-mono font-semibold">log</code>. Password reset emails are written directly to <code class="px-1 py-0.5 bg-amber-100 rounded text-[11px] font-mono font-semibold">storage/logs/laravel.log</code>.
+                    </div>
+                </div>
+            @endif
+
             <!-- Session Status Banner -->
             @if (session('status'))
                 <div class="mb-6 p-4 rounded-xl bg-emerald-50 border border-emerald-200/80 text-emerald-800 flex items-start gap-3 shadow-sm" role="alert">
