@@ -5,6 +5,8 @@ namespace App\Console\Commands;
 use App\Models\User;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Password;
+use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
+use Throwable;
 
 class TestPasswordResetCommand extends Command
 {
@@ -41,6 +43,15 @@ class TestPasswordResetCommand extends Command
             ]
         );
 
+        $mailer = config('mail.default');
+        if ($mailer === 'smtp') {
+            $this->comment("Active Mailer: [smtp] — Attempting real email delivery via ".config('mail.mailers.smtp.host').':'.config('mail.mailers.smtp.port'));
+        } elseif ($mailer === 'log') {
+            $this->comment('Active Mailer: [log] — Email content will be written to storage/logs/laravel.log');
+        } else {
+            $this->comment("Active Mailer: [{$mailer}]");
+        }
+
         $user = User::where('email', $email)->first();
 
         if (! $user) {
@@ -52,7 +63,20 @@ class TestPasswordResetCommand extends Command
         $this->info("User found: {$user->name} (Role: {$user->role}, ID: {$user->id})");
 
         $token = Password::broker()->createToken($user);
-        $user->sendPasswordResetNotification($token);
+
+        try {
+            $user->sendPasswordResetNotification($token);
+            $this->info('Reset notification dispatched successfully.');
+        } catch (TransportExceptionInterface $e) {
+            $this->error('Failed to dispatch reset notification via SMTP: '.$e->getMessage());
+            $this->warn('Tip: If using Gmail SMTP, verify MAIL_USERNAME, 16-character App Password in MAIL_PASSWORD, and MAIL_PORT=587 in .env.');
+
+            return self::FAILURE;
+        } catch (Throwable $e) {
+            $this->error('Failed to dispatch reset notification: '.$e->getMessage());
+
+            return self::FAILURE;
+        }
 
         $resetUrl = url(route('password.reset', [
             'token' => $token,
@@ -60,7 +84,6 @@ class TestPasswordResetCommand extends Command
         ], false));
 
         $this->info("Reset token generated: {$token}");
-        $this->info('Reset notification dispatched successfully.');
         $this->line('');
         $this->info('Password Reset Link:');
         $this->line($resetUrl);
