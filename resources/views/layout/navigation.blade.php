@@ -33,7 +33,7 @@
             <li><a href="#" class="text-sm transition-colors no-underline {{ $navActive(['lab.*', 'lab-tests.*']) }}">Lab Tests</a></li>
             <li><a href="#" class="text-sm transition-colors no-underline {{ $navActive(['services.surgeries', 'surgeries']) }}">Surgeries</a></li>
             <li>
-                <a href="#" class="inline-flex items-center gap-1.5 text-sm transition-colors no-underline {{ $navActive(['chatbot.*', 'chatbot']) }}">
+                <a href="{{ Route::has('chatbot.index') ? route('chatbot.index') : url('/chatbot') }}" class="inline-flex items-center gap-1.5 text-sm transition-colors no-underline {{ $navActive(['chatbot.*', 'chatbot']) }}">
                     AI Chat Bot
                     <span class="relative inline-flex items-center">
                         <span class="absolute inline-flex h-full w-full rounded-full bg-sky-300 opacity-60 animate-ping"></span>
