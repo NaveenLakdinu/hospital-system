@@ -4,6 +4,7 @@ namespace App\Notifications;
 
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Notifications\Messages\MailMessage;
+use Illuminate\Support\Facades\Log;
 
 /**
  * Custom password reset notification.
@@ -19,6 +20,13 @@ class CustomResetPasswordNotification extends ResetPassword
      * @var string
      */
     public $token;
+
+    /**
+     * The generated reset URL.
+     *
+     * @var string|null
+     */
+    public ?string $resetUrl = null;
 
     /**
      * Create a notification instance.
@@ -47,6 +55,25 @@ class CustomResetPasswordNotification extends ResetPassword
     }
 
     /**
+     * Get or generate the reset URL.
+     *
+     * @param  mixed  $notifiable
+     * @return string|null
+     */
+    public function getResetUrl($notifiable = null): ?string
+    {
+        if ($this->resetUrl !== null) {
+            return $this->resetUrl;
+        }
+
+        if ($notifiable !== null) {
+            return $this->resetUrl = $this->resetUrl($notifiable);
+        }
+
+        return null;
+    }
+
+    /**
      * Build the mail representation of the notification.
      *
      * @param  mixed  $notifiable
@@ -54,13 +81,17 @@ class CustomResetPasswordNotification extends ResetPassword
      */
     public function toMail($notifiable)
     {
-        $url = $this->resetUrl($notifiable);
+        $this->resetUrl = $this->resetUrl($notifiable);
         $expireMinutes = config('auth.passwords.'.config('auth.defaults.passwords').'.expire', 60);
+
+        if (config('mail.default') === 'log') {
+            Log::info("Password reset link for {$notifiable->getEmailForPasswordReset()}: {$this->resetUrl}");
+        }
 
         return (new MailMessage)
             ->subject('Reset Your MediCare24 Password')
             ->view('emails.password-reset', [
-                'url' => $url,
+                'url' => $this->resetUrl,
                 'user' => $notifiable,
                 'expireMinutes' => $expireMinutes,
             ]);
