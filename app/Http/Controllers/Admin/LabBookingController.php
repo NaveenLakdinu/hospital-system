@@ -94,4 +94,15 @@ class LabBookingController extends Controller
 
         return back()->with('success', "Lab test booking #{$labBooking->reference_no} updated to {$normalizedStatus}.");
     }
+
+    /**
+     * Remove or cancel a lab test booking.
+     */
+    public function destroy(LabTestBooking $labBooking): RedirectResponse
+    {
+        $ref = $labBooking->reference_no;
+        $labBooking->delete();
+
+        return back()->with('success', "Lab test booking #{$ref} has been removed successfully.");
+    }
 }
