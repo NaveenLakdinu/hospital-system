@@ -107,4 +107,48 @@ class LabBookingManagementTest extends TestCase
         $dateResponse->assertSee('LAB-SEARCH-BBB');
         $dateResponse->assertDontSee('LAB-SEARCH-AAA');
     }
+
+    public function test_admin_can_update_booking_status_and_staff_notes(): void
+    {
+        $booking = LabTestBooking::create([
+            'user_id' => $this->patient->id,
+            'reference_no' => 'LAB-STATUS-101',
+            'test_name' => 'Fasting Blood Sugar',
+            'category' => 'Biochemistry',
+            'booking_date' => now()->toDateString(),
+            'status' => 'Pending',
+        ]);
+
+        $this->assertNull($booking->completed_at);
+        $this->assertNull($booking->staff_notes);
+
+        $response = $this->actingAs($this->admin)->patch("/admin/lab-bookings/{$booking->id}/status", [
+            'status' => 'Completed',
+            'staff_notes' => 'Patient glucose level within normal fasting range: 88 mg/dL.',
+        ]);
+
+        $response->assertSessionHas('success');
+
+        $booking->refresh();
+        $this->assertEquals(LabTestBooking::STATUS_COMPLETED, $booking->status);
+        $this->assertNotNull($booking->completed_at);
+        $this->assertEquals('Patient glucose level within normal fasting range: 88 mg/dL.', $booking->staff_notes);
+    }
+
+    public function test_admin_can_delete_lab_booking(): void
+    {
+        $booking = LabTestBooking::create([
+            'user_id' => $this->patient->id,
+            'reference_no' => 'LAB-DEL-101',
+            'test_name' => 'Urine Full Report',
+            'category' => 'Urinalysis',
+            'booking_date' => now()->toDateString(),
+            'status' => 'Pending',
+        ]);
+
+        $response = $this->actingAs($this->admin)->delete("/admin/lab-bookings/{$booking->id}");
+
+        $response->assertSessionHas('success');
+        $this->assertDatabaseMissing('lab_test_bookings', ['id' => $booking->id]);
+    }
 }
