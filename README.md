@@ -82,6 +82,27 @@ MAIL_FROM_NAME="MediCare24 - Family Care Medical Center"
 5. Enter a new strong password (minimum 8 characters, uppercase and lowercase letters, and at least one number).
 6. Submit the form to reset your credentials and redirect to `/login`.
 
+### Troubleshooting & Diagnostics for FR-03
+If password reset emails are not appearing in `storage/logs/laravel.log`:
+1. **Verify Environment Settings**:
+   Ensure `.env` contains:
+   ```env
+   QUEUE_CONNECTION=sync
+   MAIL_MAILER=log
+   ```
+   If `QUEUE_CONNECTION=database` was active, notifications might be pending in the `jobs` table instead of dispatching immediately.
+2. **Clear Configuration Cache**:
+   ```bash
+   php artisan config:clear
+   php artisan cache:clear
+   ```
+3. **Run Developer Diagnostic Command**:
+   Use the built-in diagnostic tool to test email dispatch and generate a reset link directly in your terminal:
+   ```bash
+   php artisan auth:test-reset doctor@familycare.lk
+   ```
+   This command inspects mail/queue configurations, validates user existence, triggers `sendPasswordResetNotification()`, and displays the exact reset link in the console.
+
 ---
 
 ## 📄 Documentation

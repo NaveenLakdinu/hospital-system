@@ -228,8 +228,28 @@ flowchart TD
   * `throttle:6,1` middleware prevents brute-force email spamming.
   * Token expiration configured to 60 minutes in `config/auth.php`.
 * **Local Development & Mail Logging:**
-  * Uses `MAIL_MAILER=log`. All outgoing password reset emails are recorded in `storage/logs/laravel.log`.
+  * Uses `MAIL_MAILER=log` and `QUEUE_CONNECTION=sync`. All outgoing password reset emails are recorded synchronously in `storage/logs/laravel.log`.
   * Developers can retrieve the generated token and reset link without configuring third-party SMTP servers.
+
+### FR-03 Troubleshooting & Diagnostics
+When diagnosing password reset delivery issues:
+1. **Queue Connection (`QUEUE_CONNECTION=sync`):** `CustomResetPasswordNotification` does not implement `ShouldQueue`, ensuring immediate dispatch without needing `php artisan queue:work`.
+2. **Mail Driver (`MAIL_MAILER=log`):** In local development, ensure `MAIL_MAILER=log` is set so email contents and reset links write to `storage/logs/laravel.log`.
+3. **Clear Cached Configuration:**
+   ```bash
+   php artisan config:clear
+   php artisan cache:clear
+   ```
+4. **Artisan Diagnostic Command:**
+   Run the dedicated diagnostic command to test token generation and email dispatch for any user:
+   ```bash
+   php artisan auth:test-reset {email}
+   ```
+   Example:
+   ```bash
+   php artisan auth:test-reset doctor@familycare.lk
+   ```
+   This displays a diagnostic table verifying `APP_URL`, `MAIL_MAILER`, and `QUEUE_CONNECTION`, dispatches the notification, and displays the direct absolute reset URL.
 
 ---
 
