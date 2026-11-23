@@ -45,7 +45,7 @@
 
         {{-- Right utilities (desktop) --}}
         <div class="hidden md:flex items-center gap-6 shrink-0">
-            <a href="#" class="hidden lg:inline text-xs font-medium text-slate-400 hover:text-slate-600 transition-colors no-underline">For Providers</a>
+            <a href="{{ route('pages.providers') }}" class="hidden lg:inline text-xs font-medium text-slate-400 hover:text-slate-600 transition-colors no-underline {{ request()->routeIs('pages.providers') ? 'text-emerald-600 font-semibold' : '' }}">For Providers</a>
             <a href="#" class="hidden lg:inline text-xs font-medium text-slate-400 hover:text-slate-600 transition-colors no-underline">Security &amp; Help</a>
 
             {{-- LOGGED OUT (GUEST) --}}

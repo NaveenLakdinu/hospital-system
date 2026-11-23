@@ -67,6 +67,7 @@ Route::middleware(['auth'])->group(function () {
 Route::get('/doctors', [DoctorController::class, 'index'])->name('doctors.index');
 Route::get('/video-consult', fn() => view('services.video-consult'))->name('services.video-consult');
 Route::get('/surgeries', fn() => view('services.surgeries'))->name('services.surgeries');
+Route::get('/providers', fn() => view('pages.providers'))->name('pages.providers');
 
 
 /*
