@@ -4,6 +4,7 @@ namespace App\Console\Commands;
 
 use App\Models\User;
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\Password;
 
 class TestPasswordResetCommand extends Command
 {
@@ -49,6 +50,20 @@ class TestPasswordResetCommand extends Command
         }
 
         $this->info("User found: {$user->name} (Role: {$user->role}, ID: {$user->id})");
+
+        $token = Password::broker()->createToken($user);
+        $user->sendPasswordResetNotification($token);
+
+        $resetUrl = url(route('password.reset', [
+            'token' => $token,
+            'email' => $user->getEmailForPasswordReset(),
+        ], false));
+
+        $this->info("Reset token generated: {$token}");
+        $this->info('Reset notification dispatched successfully.');
+        $this->line('');
+        $this->info('Password Reset Link:');
+        $this->line($resetUrl);
 
         return self::SUCCESS;
     }
