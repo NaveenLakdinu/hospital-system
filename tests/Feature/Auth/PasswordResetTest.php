@@ -212,4 +212,47 @@ class PasswordResetTest extends TestCase
             return true;
         });
     }
+
+    public function test_user_can_request_reset_link_reset_password_and_login_successfully(): void
+    {
+        Notification::fake();
+
+        $user = User::factory()->create([
+            'email' => 'doctor@familycare.lk',
+            'password' => Hash::make('OldPassword123'),
+        ]);
+
+        $response = $this->post('/forgot-password', [
+            'email' => 'doctor@familycare.lk',
+        ]);
+        $response->assertSessionHas('status');
+
+        $resetToken = null;
+        Notification::assertSentTo($user, CustomResetPasswordNotification::class, function ($notification) use (&$resetToken) {
+            $resetToken = $notification->token;
+
+            return true;
+        });
+
+        $this->assertNotNull($resetToken);
+
+        $resetResponse = $this->post('/reset-password', [
+            'token' => $resetToken,
+            'email' => 'doctor@familycare.lk',
+            'password' => 'NewStrongPass123',
+            'password_confirmation' => 'NewStrongPass123',
+        ]);
+
+        $resetResponse->assertSessionHasNoErrors();
+        $resetResponse->assertRedirect(route('login'));
+
+        $this->assertTrue(Hash::check('NewStrongPass123', $user->fresh()->password));
+
+        $loginResponse = $this->post('/login', [
+            'email' => 'doctor@familycare.lk',
+            'password' => 'NewStrongPass123',
+        ]);
+
+        $this->assertAuthenticatedAs($user);
+    }
 }
