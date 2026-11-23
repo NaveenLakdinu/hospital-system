@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\LabTestBooking;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -63,5 +64,34 @@ class LabBookingController extends Controller
             'confirmedCount',
             'cancelledCount'
         ));
+    }
+
+    /**
+     * Update the status and staff notes of a lab test booking.
+     */
+    public function updateStatus(Request $request, LabTestBooking $labBooking): RedirectResponse
+    {
+        $validated = $request->validate([
+            'status' => ['required', 'string'],
+            'staff_notes' => ['nullable', 'string', 'max:1000'],
+        ]);
+
+        $normalizedStatus = LabTestBooking::normalizeStatus($validated['status']);
+
+        $attributes = [
+            'status' => $normalizedStatus,
+        ];
+
+        if (array_key_exists('staff_notes', $validated)) {
+            $attributes['staff_notes'] = $validated['staff_notes'];
+        }
+
+        if ($normalizedStatus === LabTestBooking::STATUS_COMPLETED) {
+            $attributes['completed_at'] = now();
+        }
+
+        $labBooking->update($attributes);
+
+        return back()->with('success', "Lab test booking #{$labBooking->reference_no} updated to {$normalizedStatus}.");
     }
 }
