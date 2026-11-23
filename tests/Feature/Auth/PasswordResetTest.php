@@ -35,6 +35,22 @@ class PasswordResetTest extends TestCase
         Notification::assertSentTo($user, CustomResetPasswordNotification::class);
     }
 
+    public function test_password_reset_notification_dispatches_synchronously(): void
+    {
+        Notification::fake();
+
+        $user = User::factory()->create();
+
+        $response = $this->post('/forgot-password', ['email' => $user->email]);
+
+        $response->assertSessionHas('status');
+        Notification::assertSentTo($user, CustomResetPasswordNotification::class, function ($notification) {
+            $this->assertNotInstanceOf(\Illuminate\Contracts\Queue\ShouldQueue::class, $notification);
+
+            return true;
+        });
+    }
+
     public function test_reset_password_link_dispatches_with_normalized_email(): void
     {
         Notification::fake();
