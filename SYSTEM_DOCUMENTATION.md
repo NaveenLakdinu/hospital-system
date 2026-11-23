@@ -272,6 +272,29 @@ When diagnosing password reset delivery issues:
 
 ---
 
+## 🧪 Clinical Pathology & Lab Test Bookings Workflow
+
+The laboratory booking subsystem unifies diagnostic workflows across patients, triage nurses, and administrators:
+
+```mermaid
+flowchart TD
+    A["Patient selects lab test\n(/lab-tests)"] --> B["System creates LabTestBooking\n(Reference: LAB-XXXXXX, Status: Pending/Confirmed)"]
+    B --> C["Nurse reviews queue\n(/nurse/lab-bookings)"]
+    C --> D["Patient arrives at clinic\nNurse collects specimen"]
+    D --> E["Nurse marks 'Sample Collected'\n(Staff notes attached)"]
+    E --> F["Pathology analyzer processes specimen"]
+    F --> G["Nurse / Staff marks 'Completed'\n(completed_at = now())"]
+    G --> H["Patient views results & notes\n(/my-lab-bookings)"]
+    C -. Oversight .-> I["Admin Central Monitor\n(/admin/lab-bookings)"]
+```
+
+### Key Capabilities:
+* **Patient Experience:** Immediate reference generation, multi-category test selection, booking cancellation (prior to sample collection), and real-time status and clinical remarks tracking.
+* **Nurse Operations:** Filter tabs (`All`, `Pending`, `Sample Collected`, `Completed`), fast one-click status buttons, and inline specimen collection notes.
+* **Admin Management:** KPI summary cards, patient/test search, date and status filters, status overrides, and safe record deletion.
+
+---
+
 ## 🧪 Testing & Quality Assurance
 
 The codebase includes an automated test suite covering access control, role authorization, onboarding, triage workflows, and system settings:
@@ -288,6 +311,8 @@ php artisan test
 * `Tests\Feature\Admin\PharmacistOnboardingTest` — Pharmacist onboarding and inventory management privileges.
 * `Tests\Feature\Admin\ClinicSettingsTest` — System toggles, specialty management, and room configurations.
 * `Tests\Feature\Admin\PatientManagementTest` — Patient directory browsing and record deletion.
+* `Tests\Feature\Admin\LabBookingManagementTest` — Admin search, filtering, status transitions, completed_at timestamps, and deletion.
+* `Tests\Feature\Nurse\NurseLabBookingTest` — Nurse lab queue operations, specimen collection transitions, and role authorization.
 * `Tests\Feature\Admin\AdminProfileTest` — Admin credential updates, avatar upload, and security validations.
 * `Tests\Feature\HealthConcernRoutesTest` — Access to patient health education resources.
 * `Tests\Feature\Auth\*` — Authentication, registration, password confirmation, reset, and update.

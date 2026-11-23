@@ -9,8 +9,8 @@ For the in-depth architectural and operational manual, please review [SYSTEM_DOC
 ## 🌟 Key Highlights
 
 - **5 Distinct User Portals**:
-  - 🛡️ **Admin Portal**: Staff provisioning (Doctors, Nurses, Pharmacists), Clinic Settings, Specialties, Rooms, live appointment tracking, and CSV reports.
-  - 🩺 **Nurse Triage Portal**: Patient check-in, walk-in registration, vital signs capture (BP, Pulse, Temp, SpO2, BMI), and consultation approval.
+  - 🛡️ **Admin Portal**: Staff provisioning (Doctors, Nurses, Pharmacists), Clinic Settings, Specialties, Rooms, live appointment tracking, Lab Test Bookings management, and CSV reports.
+  - 🩺 **Nurse Triage Portal**: Patient check-in, walk-in registration, vital signs capture (BP, Pulse, Temp, SpO2, BMI), consultation approval, and Lab specimen collection station.
   - 👨‍⚕️ **Doctor Portal**: Triage-guarded queue, live consultation manager, diagnosis logs, digital prescriptions, and historical records.
   - 💊 **Pharmacist Portal**: Drug catalog & inventory tracking, batch expiry management, and direct digital prescription dispensing.
   - 🧑‍🤝‍🧑 **Patient Portal**: Doctor search, automated token generation, lab test booking, interactive health guides, and AI assistant chatbot.
@@ -127,6 +127,25 @@ If password reset emails are not appearing in `storage/logs/laravel.log`:
    php artisan auth:test-reset doctor@familycare.lk
    ```
    This command inspects mail/queue configurations, validates user existence, triggers `sendPasswordResetNotification()`, and displays the exact reset link in the console.
+
+---
+
+## 🧪 Lab Test Bookings Management Workflow
+
+The system provides an audited, end-to-end clinical pathology workflow:
+
+1. **Patient Booking (`/lab-tests` & `/my-lab-bookings`)**:
+   - Patients explore clinical tests (Hematology, Biochemistry, Urinalysis, Renal), pick preferred dates, and generate an immediate reference code (e.g. `LAB-DEMO-001`).
+   - Patients view real-time status badges (`Pending`, `Confirmed`, `Sample Collected`, `Completed`, `Cancelled`) and clinical staff notes once processed.
+2. **Nurse Specimen Collection & Triage (`/nurse/lab-bookings`)**:
+   - Triage nurses monitor the daily collection queue with status filter tabs (`All`, `Pending`, `Sample Collected`, `Completed`) and search.
+   - Quick one-click status transitions to `Sample Collected` when specimens are drawn, and to `Completed` when laboratory analysis concludes.
+   - Clinical remarks and collection notes can be attached to any booking.
+3. **Admin Monitoring & Oversight (`/admin/lab-bookings`)**:
+   - Administrative oversight with high-level KPI cards (Total, Pending, Sample Collected, Completed).
+   - Search across patients and tests, date filtering, status overrides, and record archiving.
+
+---
 
 ---
 
