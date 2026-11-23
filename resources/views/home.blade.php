@@ -254,8 +254,7 @@
             </a>
 
             {{-- Card 3: Lab Tests — amber (unchanged, harmonizes with emerald/sky palette) --}}
-            <a href="{{ auth()->check() ? url('/appointments') : '#' }}"
-               @guest @click.prevent="showAuthModal = true" @endguest
+            <a href="{{ route('lab-tests.index') }}"
                class="group bg-white rounded-2xl border border-slate-100 p-5 sm:p-6 hover:-translate-y-1.5 hover:shadow-xl hover:border-emerald-200 transition-all duration-300">
                 <span class="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center mb-4 group-hover:bg-amber-100 transition-colors">
                     <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M9 3h6M10 3v6.5L4.5 18a1.8 1.8 0 001.5 2.8h12a1.8 1.8 0 001.5-2.8L14 9.5V3"/></svg>
