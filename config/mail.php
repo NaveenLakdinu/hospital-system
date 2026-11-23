@@ -14,6 +14,11 @@ return [
     |
     */
 
+    /*
+    | In local development, setting MAIL_MAILER=log writes all outgoing emails
+    | directly to the configured log channel (e.g. storage/logs/laravel.log).
+    | When combined with QUEUE_CONNECTION=sync, email delivery occurs synchronously.
+    */
     'default' => env('MAIL_MAILER', 'log'),
 
     /*
