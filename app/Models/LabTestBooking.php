@@ -34,10 +34,13 @@ class LabTestBooking extends Model
         'category',
         'booking_date',
         'status',
+        'staff_notes',
+        'completed_at',
     ];
 
     protected $casts = [
         'booking_date' => 'date',
+        'completed_at' => 'datetime',
     ];
 
     /**
