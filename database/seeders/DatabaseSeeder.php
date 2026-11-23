@@ -131,5 +131,8 @@ class DatabaseSeeder extends Seeder
 
         // 7. Clinic Settings, Specialties & Rooms
         $this->call(ClinicSettingsSeeder::class);
+
+        // 8. Demo Lab Test Bookings
+        $this->call(LabTestBookingSeeder::class);
     }
 }
