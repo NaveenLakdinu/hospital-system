@@ -32,6 +32,7 @@ use App\Http\Controllers\Nurse\WalkInController;
 // Pharmacy
 use App\Http\Controllers\PharmacyController;
 
+
 /*
 |--------------------------------------------------------------------------
 | Public Pages
@@ -137,14 +138,50 @@ Route::middleware(['auth', 'role:nurse'])->group(function () {
 |--------------------------------------------------------------------------
 */
 
-Route::middleware(['auth', 'role:pharmacist'])->prefix('pharmacist')->name('pharmacist.')->group(function () {
+Route::middleware(['auth', 'role:pharmacist'])
+    ->prefix('pharmacist')
+    ->name('pharmacist.')
+    ->group(function () {
 
-    Route::get('/dashboard',    [PharmacyController::class, 'dashboard'])->name('dashboard');
-    Route::get('/medicines',    [PharmacyController::class, 'inventory'])->name('medicines.index');
-    Route::post('/medicines',   [PharmacyController::class, 'storeMedicine'])->name('medicines.store');
-    Route::get('/prescriptions', [PharmacyController::class, 'receivedNotes'])->name('prescriptions.index');
-    Route::patch('/prescriptions/{id}/dispense', [PharmacyController::class, 'issueMedicineNote'])->name('prescriptions.dispense');
-});
+        // Dashboard
+        Route::get(
+            '/dashboard',
+            [PharmacyController::class, 'dashboard']
+        )->name('dashboard');
+
+
+        // Pharmacy Profile Update
+        Route::match(
+            ['post', 'put'],
+            '/profile',
+            [PharmacyController::class, 'updateProfile']
+        )->name('profile.update');
+
+
+        // Medicine Inventory
+        Route::get(
+            '/medicines',
+            [PharmacyController::class, 'inventory']
+        )->name('medicines.index');
+
+        Route::post(
+            '/medicines',
+            [PharmacyController::class, 'storeMedicine']
+        )->name('medicines.store');
+
+
+        // Prescriptions
+        Route::get(
+            '/prescriptions',
+            [PharmacyController::class, 'receivedNotes']
+        )->name('prescriptions.index');
+
+        Route::patch(
+            '/prescriptions/{id}/dispense',
+            [PharmacyController::class, 'issueMedicineNote']
+        )->name('prescriptions.dispense');
+
+    });
 
 /*
 |--------------------------------------------------------------------------

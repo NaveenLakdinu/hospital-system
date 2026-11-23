@@ -184,4 +184,6 @@ class PharmacyController extends Controller
 
         return view('pharmacy.reports', compact('totalMedicines', 'lowStockCount', 'totalIssued', 'pendingNotes'));
     }
+
+    
 }

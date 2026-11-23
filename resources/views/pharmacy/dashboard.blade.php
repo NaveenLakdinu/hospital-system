@@ -16,7 +16,12 @@
                 </div>
             </div>
 
-            <form action="{{ route('pharmacy.profile.update') }}" method="POST" enctype="multipart/form-data">
+           <form
+    method="POST"
+    action="{{ route('pharmacist.profile.update') }}"
+>
+    @csrf
+    @method('PUT')
                 @csrf
                 <div class="row g-3 align-items-center">
                     <div class="col-md-3 text-center">
@@ -58,7 +63,7 @@
                                 <button type="submit" class="btn btn-teal rounded-3 px-4">
                                     <i class="bi bi-check2-square me-1"></i> Update Profile
                                 </button>
-                                <a href="{{ route('pharmacy.dashboard') }}" class="btn btn-light border rounded-3 px-4">
+                                <a href="{{ route('pharmacist.dashboard') }}" class="btn btn-light border rounded-3 px-4">
                                     <i class="bi bi-x-lg me-1"></i> Cancel
                                 </a>
                             </div>
