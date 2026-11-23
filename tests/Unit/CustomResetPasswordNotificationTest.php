@@ -52,4 +52,30 @@ class CustomResetPasswordNotificationTest extends TestCase
         $this->assertStringContainsString('/reset-password/'.$token, $url);
         $this->assertStringContainsString('email='.urlencode('dr.perera@familycare.lk'), $url);
     }
+
+    public function test_html_and_plain_text_views_render_cleanly_without_errors(): void
+    {
+        $token = 'view-render-token-456';
+        $user = new User([
+            'name' => 'Nurse Kamal',
+            'email' => 'kamal@familycare.lk',
+        ]);
+
+        $notification = new CustomResetPasswordNotification($token);
+        $mail = $notification->toMail($user);
+
+        // 1. Verify HTML rendering
+        $htmlOutput = (string) $mail->render();
+        $this->assertNotEmpty($htmlOutput);
+        $this->assertStringContainsString('Nurse Kamal', $htmlOutput);
+        $this->assertStringContainsString('/reset-password/'.$token, $htmlOutput);
+
+        // 2. Verify plain-text view rendering
+        $this->assertEquals('emails.password-reset-text', $mail->textView);
+        $textOutput = view($mail->textView, $mail->viewData)->render();
+        $this->assertNotEmpty($textOutput);
+        $this->assertStringContainsString('Nurse Kamal', $textOutput);
+        $this->assertStringContainsString('/reset-password/'.$token, $textOutput);
+        $this->assertStringContainsString('This password reset link will expire in 60 minutes.', $textOutput);
+    }
 }
