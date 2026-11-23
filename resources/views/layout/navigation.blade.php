@@ -1,6 +1,15 @@
 {{-- ============================================================ --}}
 {{-- MediCare24 STICKY NAVIGATION                                 --}}
 {{-- ============================================================ --}}
+@php
+    $navActive = fn ($patterns) => request()->routeIs($patterns)
+        ? 'text-emerald-600 font-semibold border-b-2 border-emerald-600 pb-0.5'
+        : 'text-slate-700 hover:text-emerald-600 font-medium';
+
+    $mobileNavActive = fn ($patterns) => request()->routeIs($patterns)
+        ? 'text-emerald-600 font-bold bg-emerald-50 px-3 py-2 rounded-lg'
+        : 'text-slate-700 hover:text-emerald-600 font-medium px-3 py-2';
+@endphp
 <header class="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-slate-100 medicare-nav-header">
     <nav class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between gap-8">
 
@@ -19,12 +28,12 @@
 
         {{-- Main links (desktop) --}}
         <ul class="hidden md:flex items-center gap-8 flex-1">
-            <li><a href="{{ route('doctors.index') }}" class="text-sm font-medium text-slate-700 hover:text-emerald-600 transition-colors no-underline">Find Doctors</a></li>
-            <li><a href="#" class="text-sm font-medium text-slate-700 hover:text-emerald-600 transition-colors no-underline">Video Consult</a></li>
-            <li><a href="#" class="text-sm font-medium text-slate-700 hover:text-emerald-600 transition-colors no-underline">Lab Tests</a></li>
-            <li><a href="#" class="text-sm font-medium text-slate-700 hover:text-emerald-600 transition-colors no-underline">Surgeries</a></li>
+            <li><a href="{{ route('doctors.index') }}" class="text-sm transition-colors no-underline {{ $navActive('doctors.*') }}">Find Doctors</a></li>
+            <li><a href="#" class="text-sm transition-colors no-underline {{ $navActive(['services.video-consult', 'video-consult']) }}">Video Consult</a></li>
+            <li><a href="#" class="text-sm transition-colors no-underline {{ $navActive(['lab.*', 'lab-tests.*']) }}">Lab Tests</a></li>
+            <li><a href="#" class="text-sm transition-colors no-underline {{ $navActive(['services.surgeries', 'surgeries']) }}">Surgeries</a></li>
             <li>
-                <a href="#" class="inline-flex items-center gap-1.5 text-sm font-medium text-slate-700 hover:text-emerald-600 transition-colors no-underline">
+                <a href="#" class="inline-flex items-center gap-1.5 text-sm transition-colors no-underline {{ $navActive(['chatbot.*', 'chatbot']) }}">
                     AI Chat Bot
                     <span class="relative inline-flex items-center">
                         <span class="absolute inline-flex h-full w-full rounded-full bg-sky-300 opacity-60 animate-ping"></span>
