@@ -61,8 +61,8 @@
                 </div>
             @endif
 
-            <!-- Dismissible Error Alert Banner -->
-            @if ($errors->has('email'))
+            <!-- Non-field / General Error Alert Banner -->
+            @if (session('error') || ($errors->any() && ! $errors->has('email')))
                 <div x-data="{ show: true }" x-show="show" class="mb-6 p-4 rounded-xl bg-rose-50 border border-rose-200/80 text-rose-800 flex items-start justify-between gap-3 shadow-sm" role="alert">
                     <div class="flex items-start gap-3">
                         <div class="text-rose-600 mt-0.5 flex-shrink-0">
@@ -71,7 +71,7 @@
                             </svg>
                         </div>
                         <div class="text-xs sm:text-sm font-medium leading-relaxed">
-                            {{ $errors->first('email') }}
+                            {{ session('error') ?? $errors->first() }}
                         </div>
                     </div>
                     <button type="button" @click="show = false" class="text-rose-400 hover:text-rose-600 focus:outline-none flex-shrink-0" aria-label="Dismiss alert">
