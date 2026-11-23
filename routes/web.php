@@ -29,6 +29,7 @@ use App\Http\Controllers\Admin\ProfileController as AdminProfileController;
 use App\Http\Controllers\Admin\SettingController as AdminSettingController;
 use App\Http\Controllers\Admin\SpecialtyController as AdminSpecialtyController;
 use App\Http\Controllers\Admin\RoomController as AdminRoomController;
+use App\Http\Controllers\Admin\LabBookingController as AdminLabBookingController;
 
 // Nurse Portal
 use App\Http\Controllers\Nurse\DashboardController as NurseDashboardController;
@@ -141,6 +142,11 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::post('/rooms',               [AdminRoomController::class, 'store'])->name('rooms.store');
     Route::patch('/rooms/{room}/toggle', [AdminRoomController::class, 'toggle'])->name('rooms.toggle');
     Route::delete('/rooms/{room}',       [AdminRoomController::class, 'destroy'])->name('rooms.destroy');
+
+    // Lab Test Bookings Management
+    Route::get('/lab-bookings',                        [AdminLabBookingController::class, 'index'])->name('lab-bookings.index');
+    Route::patch('/lab-bookings/{labBooking}/status',  [AdminLabBookingController::class, 'updateStatus'])->name('lab-bookings.update-status');
+    Route::delete('/lab-bookings/{labBooking}',        [AdminLabBookingController::class, 'destroy'])->name('lab-bookings.destroy');
 });
 
 /*
