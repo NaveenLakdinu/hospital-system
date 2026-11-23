@@ -213,6 +213,8 @@
     $doctorCreateUrl = Route::has('admin.doctors.create')     ? route('admin.doctors.create')     : url('/admin/doctors/create');
     $patientsUrl     = Route::has('admin.patients.index')     ? route('admin.patients.index')     : url('/admin/patients');
     $appointmentsUrl = Route::has('admin.appointments.index') ? route('admin.appointments.index') : url('/admin/appointments');
+    $labBookingsUrl  = Route::has('admin.lab-bookings.index')  ? route('admin.lab-bookings.index')  : url('/admin/lab-bookings');
+    $pendingLabCount = class_exists(\App\Models\LabTestBooking::class) ? \App\Models\LabTestBooking::whereIn('status', ['Pending', 'pending'])->count() : 0;
     $settingsUrl     = route('admin.settings.index');
     $reportUrl = Route::has('admin.reports.index') ? route('admin.reports.index') : url('/admin/reports');
 
@@ -361,6 +363,25 @@
             </span>
         </a>
 
+        {{-- Lab Bookings --}}
+        @if(Route::has('admin.lab-bookings.index'))
+        <a href="{{ $labBookingsUrl }}" title="Lab Bookings"
+           class="group flex items-center gap-3 px-[9px] py-2.5 rounded-xl text-slate-500 font-medium hover:bg-slate-100/70 hover:text-slate-700 transition-all duration-150">
+            <span class="flex-shrink-0 relative w-9 h-9 rounded-lg bg-slate-100 flex items-center justify-center group-hover:bg-slate-200 group-hover:scale-105 transition-all text-sm">
+                🧪
+                @if($pendingLabCount > 0)
+                    <span class="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-amber-500 text-white text-[8px] font-bold flex items-center justify-center border-2 border-white">{{ $pendingLabCount > 9 ? '9+' : $pendingLabCount }}</span>
+                @endif
+            </span>
+            <span :class="wide ? 'opacity-100' : 'opacity-0 pointer-events-none'" class="transition-opacity duration-150 text-sm whitespace-nowrap overflow-hidden flex items-center gap-2">
+                Lab Bookings
+                @if($pendingLabCount > 0)
+                    <span class="px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-700 text-[9px] font-bold">{{ $pendingLabCount }}</span>
+                @endif
+            </span>
+        </a>
+        @endif
+
         {{-- Reports --}}
         <a href="{{ $reportUrl }}" title="Reports"
            class="group flex items-center gap-3 px-[9px] py-2.5 rounded-xl text-slate-500 font-medium hover:bg-slate-100/70 hover:text-slate-700 transition-all duration-150">
@@ -498,6 +519,13 @@
             Appointments
             @if($pendingCount > 0)<span class="ml-auto px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 text-[10px] font-bold">{{ $pendingCount }}</span>@endif
         </a>
+        @if(Route::has('admin.lab-bookings.index'))
+        <a href="{{ $labBookingsUrl }}" @click="mobileOpen=false" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 text-sm font-medium hover:bg-slate-50 transition-colors">
+            <span class="w-8 h-8 rounded-lg bg-slate-100 flex items-center justify-center text-sm">🧪</span>
+            Lab Bookings
+            @if($pendingLabCount > 0)<span class="ml-auto px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 text-[10px] font-bold">{{ $pendingLabCount }}</span>@endif
+        </a>
+        @endif
         <a href="{{ $reportUrl }}" @click="mobileOpen=false" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 text-sm font-medium hover:bg-slate-50 transition-colors">
             <span class="w-8 h-8 rounded-lg bg-slate-100 flex items-center justify-center"><svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg></span>
             Reports
@@ -913,6 +941,26 @@
                         </div>
                         <svg class="tile-arrow w-4 h-4 text-slate-400 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
                     </a>
+
+                    {{-- Lab Bookings Management --}}
+                    @if(Route::has('admin.lab-bookings.index'))
+                    <a href="{{ $labBookingsUrl }}"
+                       class="action-tile group flex items-center gap-3.5 p-3.5 rounded-xl bg-slate-50/80 border border-slate-200/60 hover:border-purple-400/60 hover:bg-purple-50/50 hover:shadow-md hover:shadow-purple-500/10 transition-all">
+                        <span class="w-10 h-10 rounded-xl bg-purple-500 flex items-center justify-center flex-shrink-0 shadow-md shadow-purple-500/28 group-hover:scale-105 transition-transform text-white text-base">
+                            🧪
+                        </span>
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-center justify-between">
+                                <p class="text-[13px] font-semibold text-slate-700 group-hover:text-purple-700 transition-colors">Lab Bookings</p>
+                                @if($pendingLabCount > 0)
+                                    <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">{{ $pendingLabCount }} pending</span>
+                                @endif
+                            </div>
+                            <p class="text-[11px] text-slate-400 truncate">Manage diagnostic bookings &amp; tests</p>
+                        </div>
+                        <svg class="tile-arrow w-4 h-4 text-slate-400 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                    </a>
+                    @endif
 
                     {{-- Clinic Settings --}}
                     <a href="{{ $settingsUrl }}"
