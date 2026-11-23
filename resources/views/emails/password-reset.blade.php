@@ -129,7 +129,7 @@
             <!-- Content Area -->
             <div class="body-content">
                 <div class="greeting">
-                    Hello {{ $user->name ?? 'Valued User' }},
+                    Hello {{ $userName ?? ($user->name ?? 'Patient') }},
                 </div>
                 <p class="lead-text">
                     You are receiving this email because we received a password reset request for your <strong>MediCare24</strong> account at Family Care Medical Center & Pharmacy.
@@ -138,7 +138,7 @@
                     Click the button below to choose a new password. For clinical account security, please choose a strong password containing a mixture of uppercase, lowercase, and numbers.
                 </p>
                 <div class="btn-container">
-                    <a href="{{ $url }}" class="btn-primary" target="_blank" rel="noopener noreferrer">Reset Password</a>
+                    <a href="{{ $url ?? '#' }}" class="btn-primary" target="_blank" rel="noopener noreferrer">Reset Password</a>
                 </div>
 
                 <div class="notice-box">
@@ -151,7 +151,7 @@
 
                 <div class="fallback-box">
                     If you're having trouble clicking the "Reset Password" button, copy and paste the URL below into your web browser:<br>
-                    <a href="{{ $url }}">{{ $url }}</a>
+                    <a href="{{ $url ?? '#' }}">{{ $url ?? '' }}</a>
                 </div>
             </div>
 
