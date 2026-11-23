@@ -192,7 +192,7 @@ sequenceDiagram
 * **Frontend:** Laravel Blade, Tailwind CSS, Vite 6.x, PostCSS
 * **Authentication:** Laravel Breeze, Laravel Socialite (OAuth2 for Google/Social logins)
 * **FR-03 Password Recovery:** Branded HTML notifications (`CustomResetPasswordNotification`), 60-min token lifetime, rate throttling, strong password enforcement, and log mailer testing
-* **Testing:** PHPUnit 11 with 97 automated feature and unit tests
+* **Testing:** PHPUnit 11 with 104 automated feature and unit tests (394 assertions)
 
 ---
 
@@ -272,6 +272,8 @@ php artisan test
 * `Tests\Feature\Admin\AdminProfileTest` — Admin credential updates, avatar upload, and security validations.
 * `Tests\Feature\HealthConcernRoutesTest` — Access to patient health education resources.
 * `Tests\Feature\Auth\*` — Authentication, registration, password confirmation, reset, and update.
+* `Tests\Feature\Console\TestPasswordResetCommandTest` — Artisan `auth:test-reset` diagnostics for existing and non-existent users.
+* `Tests\Unit\CustomResetPasswordNotificationTest` — Branded email generation, absolute URL creation, and HTML/plain-text template rendering.
 
 ---
 

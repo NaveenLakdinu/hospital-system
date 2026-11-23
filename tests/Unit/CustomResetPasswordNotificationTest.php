@@ -71,8 +71,9 @@ class CustomResetPasswordNotificationTest extends TestCase
         $this->assertStringContainsString('/reset-password/'.$token, $htmlOutput);
 
         // 2. Verify plain-text view rendering
-        $this->assertEquals('emails.password-reset-text', $mail->textView);
-        $textOutput = view($mail->textView, $mail->viewData)->render();
+        $textView = is_array($mail->view) ? ($mail->view['text'] ?? null) : null;
+        $this->assertEquals('emails.password-reset-text', $textView);
+        $textOutput = view($textView, $mail->viewData)->render();
         $this->assertNotEmpty($textOutput);
         $this->assertStringContainsString('Nurse Kamal', $textOutput);
         $this->assertStringContainsString('/reset-password/'.$token, $textOutput);
