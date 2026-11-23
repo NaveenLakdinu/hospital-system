@@ -210,9 +210,68 @@
                                     @endif
                                 </td>
 
-                                {{-- Action placeholder (wired in step 10) --}}
+                                {{-- Actions --}}
                                 <td class="px-6 py-4 align-top text-right" id="action-cell-{{ $booking->id }}">
-                                    <span class="text-xs text-slate-400">—</span>
+                                    <div x-data="{ openModal: false }" class="flex items-center justify-end gap-2">
+                                        <!-- Quick Update Button -->
+                                        <button @click="openModal = true" class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-100 transition-colors border border-emerald-200">
+                                            Update
+                                        </button>
+
+                                        <!-- Delete Form -->
+                                        <form action="{{ route('admin.lab-bookings.destroy', $booking->id) }}" method="POST" onsubmit="return confirm('Are you sure you want to delete lab booking #{{ $booking->reference_no }}?')" class="inline">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="p-1 text-rose-500 hover:text-rose-700 hover:bg-rose-50 rounded-lg transition-colors" title="Delete Booking">
+                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                                </svg>
+                                            </button>
+                                        </form>
+
+                                        <!-- Modal for Status and Staff Notes Update -->
+                                        <div x-show="openModal" style="display: none;" class="fixed inset-0 z-50 overflow-y-auto bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4" x-cloak>
+                                            <div @click.away="openModal = false" class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-100 text-left">
+                                                <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
+                                                    <div>
+                                                        <h3 class="font-display font-bold text-slate-800 text-base">Update Lab Booking</h3>
+                                                        <p class="text-xs text-slate-400 mt-0.5 font-mono">#{{ $booking->reference_no }} — {{ $booking->test_name }}</p>
+                                                    </div>
+                                                    <button type="button" @click="openModal = false" class="text-slate-400 hover:text-slate-600 text-xl font-bold">&times;</button>
+                                                </div>
+
+                                                <form action="{{ route('admin.lab-bookings.update-status', $booking->id) }}" method="POST" class="space-y-4">
+                                                    @csrf
+                                                    @method('PATCH')
+
+                                                    <div>
+                                                        <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1">Status</label>
+                                                        <select name="status" class="w-full text-xs rounded-xl border border-slate-200 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500">
+                                                            <option value="Pending" {{ $booking->status === 'Pending' ? 'selected' : '' }}>Pending</option>
+                                                            <option value="Confirmed" {{ $booking->status === 'Confirmed' ? 'selected' : '' }}>Confirmed</option>
+                                                            <option value="Sample Collected" {{ $booking->status === 'Sample Collected' ? 'selected' : '' }}>Sample Collected</option>
+                                                            <option value="Completed" {{ $booking->status === 'Completed' ? 'selected' : '' }}>Completed</option>
+                                                            <option value="Cancelled" {{ $booking->status === 'Cancelled' ? 'selected' : '' }}>Cancelled</option>
+                                                        </select>
+                                                    </div>
+
+                                                    <div>
+                                                        <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1">Staff Notes / Lab Remarks</label>
+                                                        <textarea name="staff_notes" rows="3" placeholder="Enter clinical notes, collection remarks, or result summary..." class="w-full text-xs rounded-xl border border-slate-200 p-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500">{{ old('staff_notes', $booking->staff_notes) }}</textarea>
+                                                    </div>
+
+                                                    <div class="flex items-center justify-end gap-2 pt-2">
+                                                        <button type="button" @click="openModal = false" class="px-3.5 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition-colors">
+                                                            Cancel
+                                                        </button>
+                                                        <button type="submit" class="px-4 py-2 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-sm transition-colors">
+                                                            Save Changes
+                                                        </button>
+                                                    </div>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    </div>
                                 </td>
                             </tr>
                         @empty
