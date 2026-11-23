@@ -82,7 +82,8 @@ class CustomResetPasswordNotification extends ResetPassword
     public function toMail($notifiable)
     {
         $this->resetUrl = $this->resetUrl($notifiable);
-        $expireMinutes = config('auth.passwords.'.config('auth.defaults.passwords').'.expire', 60);
+        $expireMinutes = config('auth.passwords.'.config('auth.defaults.passwords', 'users').'.expire', 60);
+        $userName = $notifiable->name ?? 'Patient';
 
         if (config('mail.default') === 'log') {
             Log::info("Password reset link for {$notifiable->getEmailForPasswordReset()}: {$this->resetUrl}");
@@ -93,6 +94,7 @@ class CustomResetPasswordNotification extends ResetPassword
             ->view('emails.password-reset', [
                 'url' => $this->resetUrl,
                 'user' => $notifiable,
+                'userName' => $userName,
                 'expireMinutes' => $expireMinutes,
             ]);
     }
