@@ -253,6 +253,50 @@
             padding: 40px 20px;
             color: var(--muted);
         }
+
+        /* Action Buttons */
+        .action-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 6px 10px;
+            border-radius: 8px;
+            font-size: 11px;
+            font-weight: 700;
+            border: 1px solid transparent;
+            cursor: pointer;
+            text-decoration: none;
+            transition: .15s ease;
+        }
+
+        .action-sample {
+            background: var(--purple-soft);
+            color: var(--purple);
+            border-color: #ddd6fe;
+        }
+        .action-sample:hover {
+            background: var(--purple);
+            color: white;
+        }
+
+        .action-complete {
+            background: var(--primary-soft);
+            color: var(--primary-dark);
+            border-color: #bbf7d0;
+        }
+        .action-complete:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        .action-notes {
+            background: #f1f5f9;
+            color: #334155;
+            border-color: #cbd5e1;
+        }
+        .action-notes:hover {
+            background: #e2e8f0;
+        }
     </style>
 </head>
 <body>
@@ -382,8 +426,46 @@
                                     @endif
                                 </td>
                                 <td style="text-align: right;" id="nurse-actions-{{ $booking->id }}">
-                                    {{-- Actions wired in step 16 --}}
-                                    <span style="color: #94a3b8; font-size: 11px;">—</span>
+                                    <div style="display: flex; gap: 6px; justify-content: flex-end; align-items: center; flex-wrap: wrap;">
+                                        @if ($booking->status === 'Pending' || $booking->status === 'Confirmed')
+                                            <form action="{{ route('nurse.lab-bookings.update-status', $booking->id) }}" method="POST" style="display: inline-block;">
+                                                @csrf
+                                                @method('PATCH')
+                                                <input type="hidden" name="status" value="Sample Collected">
+                                                <button type="submit" class="action-btn action-sample" title="Mark specimen collected">
+                                                    🩸 Sample Collected
+                                                </button>
+                                            </form>
+                                        @elseif ($booking->status === 'Sample Collected')
+                                            <form action="{{ route('nurse.lab-bookings.update-status', $booking->id) }}" method="POST" style="display: inline-block;">
+                                                @csrf
+                                                @method('PATCH')
+                                                <input type="hidden" name="status" value="Completed">
+                                                <button type="submit" class="action-btn action-complete" title="Mark test completed">
+                                                    ✅ Mark Completed
+                                                </button>
+                                            </form>
+                                        @endif
+
+                                        {{-- Add / Edit Notes --}}
+                                        <details style="display: inline-block; position: relative; text-align: left;">
+                                            <summary class="action-btn action-notes" style="list-style: none; cursor: pointer;" title="Add/Edit Staff Notes">
+                                                📝 Notes
+                                            </summary>
+                                            <div style="position: absolute; right: 0; top: 100%; margin-top: 6px; width: 280px; background: white; border: 1px solid #cbd5e1; border-radius: 12px; padding: 12px; box-shadow: 0 10px 25px rgba(0,0,0,.15); z-index: 20;">
+                                                <form action="{{ route('nurse.lab-bookings.update-status', $booking->id) }}" method="POST">
+                                                    @csrf
+                                                    @method('PATCH')
+                                                    <input type="hidden" name="status" value="{{ $booking->status }}">
+                                                    <div style="font-size: 11px; font-weight: 700; color: #334155; margin-bottom: 6px;">Notes for #{{ $booking->reference_no }}</div>
+                                                    <textarea name="staff_notes" rows="2" style="width: 100%; border: 1px solid #cbd5e1; border-radius: 8px; padding: 8px; font-size: 12px; margin-bottom: 8px; outline: none; resize: vertical;" placeholder="Enter lab or collection remarks...">{{ $booking->staff_notes }}</textarea>
+                                                    <div style="text-align: right;">
+                                                        <button type="submit" style="background: var(--primary); color: white; border: none; border-radius: 8px; padding: 6px 12px; font-size: 11px; font-weight: 700; cursor: pointer;">Save Notes</button>
+                                                    </div>
+                                                </form>
+                                            </div>
+                                        </details>
+                                    </div>
                                 </td>
                             </tr>
                         @empty
