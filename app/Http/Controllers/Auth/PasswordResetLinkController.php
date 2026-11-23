@@ -45,11 +45,15 @@ class PasswordResetLinkController extends Controller
             $request->only('email')
         );
 
-        Log::info("Password reset link requested for [{$request->email}]. Result: [{$status}]");
+        if ($status === Password::RESET_LINK_SENT) {
+            Log::info("Password reset link sent successfully to [{$request->email}].");
 
-        return $status == Password::RESET_LINK_SENT
-                    ? back()->with('status', __($status))
-                    : back()->withInput($request->only('email'))
-                        ->withErrors(['email' => __($status)]);
+            return back()->with('status', __($status));
+        }
+
+        Log::warning("Password reset link request failed for [{$request->email}]. Status: [{$status}]");
+
+        return back()->withInput($request->only('email'))
+            ->withErrors(['email' => __($status)]);
     }
 }
