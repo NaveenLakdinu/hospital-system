@@ -192,7 +192,8 @@ sequenceDiagram
 * **Frontend:** Laravel Blade, Tailwind CSS, Vite 6.x, PostCSS
 * **Authentication:** Laravel Breeze, Laravel Socialite (OAuth2 for Google/Social logins)
 * **FR-03 Password Recovery:** Branded HTML notifications (`CustomResetPasswordNotification`), 60-min token lifetime, rate throttling, strong password enforcement, and log mailer testing
-* **Testing:** PHPUnit 11 with 116 automated feature and unit tests (448 assertions)
+* **Testing:** PHPUnit 11 with 120 automated feature and unit tests (472 assertions)
+* **Navigation & Public Portals:** Full 7-destination MediCare24 navigation (Find Doctors, Video Consult, Lab Tests, Surgeries, AI Chat Bot, For Providers, Security & Help) with responsive Alpine.js drawers and active route tracking
 
 ---
 
