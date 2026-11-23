@@ -267,7 +267,8 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/my-appointments',                    [AppointmentController::class, 'myAppointments'])->name('appointments.index');
     Route::patch('/appointments/{appointment}/cancel',[AppointmentController::class, 'cancel'])->name('appointments.cancel');
 
-    Route::get('/lab-tests',              [LabTestController::class, 'index'])->name('lab.index');
+    Route::get('/lab-tests',              [LabTestController::class, 'index'])->name('lab-tests.index');
+    Route::get('/lab-tests-catalog',      [LabTestController::class, 'index'])->name('lab.index');
     Route::post('/lab-tests/book',        [LabTestController::class, 'store'])->name('lab.store');
     Route::get('/my-lab-bookings',        [LabTestController::class, 'myBookings'])->name('lab.my_bookings');
     Route::patch('/lab-tests/{id}/cancel',[LabTestController::class, 'cancel'])->name('lab.cancel');
