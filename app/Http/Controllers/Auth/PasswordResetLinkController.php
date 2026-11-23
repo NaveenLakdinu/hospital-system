@@ -27,8 +27,9 @@ class PasswordResetLinkController extends Controller
      */
     public function store(Request $request): RedirectResponse
     {
+        $email = strtolower(trim((string) $request->input('email')));
         $request->merge([
-            'email' => strtolower(trim((string) $request->input('email'))),
+            'email' => $email,
         ]);
 
         $request->validate([
@@ -42,18 +43,22 @@ class PasswordResetLinkController extends Controller
         // to send the link, we will examine the response then see the message we
         // need to show to the user. Finally, we'll send out a proper response.
         $status = Password::sendResetLink(
-            $request->only('email')
+            ['email' => $email]
         );
 
         if ($status === Password::RESET_LINK_SENT) {
-            Log::info("Password reset link sent successfully to [{$request->email}].");
+            Log::info("Password reset link sent successfully to [{$email}].");
 
             return back()->with('status', __($status));
         }
 
-        Log::warning("Password reset link request failed for [{$request->email}]. Status: [{$status}]");
+        $errorMessage = $status === Password::RESET_THROTTLED
+            ? (__($status) ?: 'Please wait before retrying.')
+            : __($status);
 
-        return back()->withInput($request->only('email'))
-            ->withErrors(['email' => __($status)]);
+        Log::warning("Password reset link request failed for [{$email}]. Status: [{$status}]");
+
+        return back()->withInput(['email' => $email])
+            ->withErrors(['email' => $errorMessage]);
     }
 }
