@@ -35,6 +35,22 @@ class PasswordResetTest extends TestCase
         Notification::assertSentTo($user, CustomResetPasswordNotification::class);
     }
 
+    public function test_case_insensitive_and_trimmed_email_reset_request(): void
+    {
+        Notification::fake();
+
+        $user = User::factory()->create([
+            'email' => 'patient@familycare.com',
+        ]);
+
+        $response = $this->post('/forgot-password', [
+            'email' => '  Patient@FamilyCare.com ',
+        ]);
+
+        $response->assertSessionHas('status');
+        Notification::assertSentTo($user, CustomResetPasswordNotification::class);
+    }
+
     public function test_password_reset_notification_dispatches_synchronously(): void
     {
         Notification::fake();
