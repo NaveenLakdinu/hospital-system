@@ -93,15 +93,15 @@
     </nav>
 
     {{-- Mobile menu panel --}}
-    <div x-show="mobileOpen" x-cloak x-transition class="md:hidden border-t border-slate-100 bg-white px-6 py-5 space-y-4">
-        <a href="{{ route('doctors.index') }}" class="block text-sm font-medium text-slate-700 hover:text-emerald-600 transition-colors no-underline">Find Doctors</a>
-        <a href="#" class="block text-sm font-medium text-slate-700 hover:text-emerald-600 transition-colors no-underline">Video Consult</a>
-        <a href="#" class="block text-sm font-medium text-slate-700 hover:text-emerald-600 transition-colors no-underline">Lab Tests</a>
-        <a href="#" class="block text-sm font-medium text-slate-700 hover:text-emerald-600 transition-colors no-underline">Surgeries</a>
-        <a href="#" class="block text-sm font-medium text-slate-700 hover:text-emerald-600 transition-colors no-underline">AI Chat Bot</a>
+    <div x-show="mobileOpen" x-cloak x-transition class="md:hidden border-t border-slate-100 bg-white px-6 py-5 space-y-2">
+        <a href="{{ route('doctors.index') }}" class="block text-sm transition-colors no-underline {{ $mobileNavActive('doctors.*') }}">Find Doctors</a>
+        <a href="{{ route('services.video-consult') }}" class="block text-sm transition-colors no-underline {{ $mobileNavActive(['services.video-consult', 'video-consult']) }}">Video Consult</a>
+        <a href="{{ route('lab-tests.index') }}" class="block text-sm transition-colors no-underline {{ $mobileNavActive(['lab.*', 'lab-tests.*']) }}">Lab Tests</a>
+        <a href="{{ route('services.surgeries') }}" class="block text-sm transition-colors no-underline {{ $mobileNavActive(['services.surgeries', 'surgeries']) }}">Surgeries</a>
+        <a href="{{ Route::has('chatbot.index') ? route('chatbot.index') : url('/chatbot') }}" class="block text-sm transition-colors no-underline {{ $mobileNavActive(['chatbot.*', 'chatbot']) }}">AI Chat Bot</a>
         <div class="pt-3 border-t border-slate-100 flex items-center justify-between">
-            <a href="#" class="text-xs font-medium text-slate-400 hover:text-slate-600 transition-colors no-underline">For Providers</a>
-            <a href="#" class="text-xs font-medium text-slate-400 hover:text-slate-600 transition-colors no-underline">Security &amp; Help</a>
+            <a href="{{ route('pages.providers') }}" class="text-xs transition-colors no-underline {{ request()->routeIs('pages.providers') ? 'text-emerald-600 font-bold' : 'text-slate-400 hover:text-slate-600 font-medium' }}">For Providers</a>
+            <a href="{{ route('pages.security-help') }}" class="text-xs transition-colors no-underline {{ request()->routeIs('pages.security-help') ? 'text-emerald-600 font-bold' : 'text-slate-400 hover:text-slate-600 font-medium' }}">Security &amp; Help</a>
         </div>
 
         {{-- Mobile Guest vs Auth --}}
