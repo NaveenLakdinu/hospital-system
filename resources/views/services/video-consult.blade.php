@@ -102,6 +102,71 @@
         </div>
     </section>
 
+    {{-- Workflow Steps Section --}}
+    <section class="py-16 sm:py-20 bg-white">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center max-w-2xl mx-auto mb-14">
+                <span class="text-xs font-bold uppercase tracking-wider text-emerald-600 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-100">Simple 3-Step Process</span>
+                <h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-900 mt-3">How Video Consultation Works</h2>
+                <p class="text-slate-500 text-sm mt-2">Get medical attention from anywhere in three easy steps.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                {{-- Step 1 --}}
+                <div class="relative bg-slate-50 rounded-2xl p-7 border border-slate-100 hover:border-emerald-200 transition-all">
+                    <span class="w-10 h-10 rounded-xl bg-emerald-600 text-white font-bold flex items-center justify-center text-sm shadow-md shadow-emerald-600/30 mb-5">1</span>
+                    <h3 class="font-display font-bold text-slate-900 text-lg mb-2">Choose Doctor &amp; Slot</h3>
+                    <p class="text-slate-600 text-sm leading-relaxed">
+                        Select a certified physician across cardiology, pediatrics, general medicine, and more. Choose immediate availability or schedule in advance.
+                    </p>
+                </div>
+
+                {{-- Step 2 --}}
+                <div class="relative bg-slate-50 rounded-2xl p-7 border border-slate-100 hover:border-emerald-200 transition-all">
+                    <span class="w-10 h-10 rounded-xl bg-sky-500 text-white font-bold flex items-center justify-center text-sm shadow-md shadow-sky-500/30 mb-5">2</span>
+                    <h3 class="font-display font-bold text-slate-900 text-lg mb-2">Join HD Video Room</h3>
+                    <p class="text-slate-600 text-sm leading-relaxed">
+                        Tap into your secure, encrypted consultation room directly from your browser. Discuss symptoms, share photos, and ask questions freely.
+                    </p>
+                </div>
+
+                {{-- Step 3 --}}
+                <div class="relative bg-slate-50 rounded-2xl p-7 border border-slate-100 hover:border-emerald-200 transition-all">
+                    <span class="w-10 h-10 rounded-xl bg-emerald-700 text-white font-bold flex items-center justify-center text-sm shadow-md shadow-emerald-700/30 mb-5">3</span>
+                    <h3 class="font-display font-bold text-slate-900 text-lg mb-2">Digital Rx &amp; Follow-up</h3>
+                    <p class="text-slate-600 text-sm leading-relaxed">
+                        Receive a verified digital prescription saved to your patient portal. Send orders directly to our partner pharmacy or download a PDF.
+                    </p>
+                </div>
+            </div>
+
+            {{-- Hours & Booking CTA Banner --}}
+            <div class="mt-16 bg-gradient-to-r from-emerald-700 to-sky-700 rounded-3xl p-8 sm:p-10 text-white shadow-xl shadow-emerald-900/10 flex flex-col lg:flex-row items-center justify-between gap-8">
+                <div class="space-y-2 text-center lg:text-left">
+                    <div class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-emerald-200 bg-white/10 px-3 py-1 rounded-full">
+                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                        Consultation Hours
+                    </div>
+                    <h3 class="font-display text-2xl sm:text-3xl font-extrabold text-white">Daily 7:00 AM – 11:00 PM</h3>
+                    <p class="text-emerald-100 text-sm max-w-xl">
+                        Doctors are on standby now. Book your virtual appointment or start an instant tele-triage consultation.
+                    </p>
+                </div>
+
+                <div class="shrink-0">
+                    <a href="{{ route('doctors.index') }}" class="inline-flex items-center gap-2.5 px-8 py-4 bg-white text-emerald-800 hover:bg-emerald-50 rounded-2xl font-bold text-sm sm:text-base shadow-lg shadow-black/10 hover:shadow-xl transition-all duration-200 no-underline">
+                        <span>Find &amp; Book a Doctor</span>
+                        <svg class="w-5 h-5 text-emerald-700" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
+                        </svg>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
     {{-- Footer --}}
     <footer class="bg-slate-900 text-white py-12 border-t border-slate-800">
         <div class="max-w-7xl mx-auto px-6 text-center text-sm text-slate-400">
