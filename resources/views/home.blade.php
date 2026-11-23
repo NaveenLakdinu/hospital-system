@@ -229,8 +229,7 @@
 
             {{-- Card 1: Video Consult — PRIMARY (emerald) --}}
             {{-- PRIMARY token: hover:border-emerald-200 (was hover:border-blue-200) --}}
-            <a href="{{ auth()->check() ? url('/appointments') : '#' }}"
-               @guest @click.prevent="showAuthModal = true" @endguest
+            <a href="{{ route('services.video-consult') }}"
                class="group bg-white rounded-2xl border border-slate-100 p-5 sm:p-6 hover:-translate-y-1.5 hover:shadow-xl hover:border-emerald-200 transition-all duration-300">
                 {{-- PRIMARY token: bg-emerald-50 text-emerald-600 group-hover:bg-emerald-100 (was bg-blue-50 text-blue-600 group-hover:bg-blue-100) --}}
                 <span class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center mb-4 group-hover:bg-emerald-100 transition-colors">

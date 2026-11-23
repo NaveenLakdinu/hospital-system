@@ -29,7 +29,7 @@
         {{-- Main links (desktop) --}}
         <ul class="hidden md:flex items-center gap-8 flex-1">
             <li><a href="{{ route('doctors.index') }}" class="text-sm transition-colors no-underline {{ $navActive('doctors.*') }}">Find Doctors</a></li>
-            <li><a href="#" class="text-sm transition-colors no-underline {{ $navActive(['services.video-consult', 'video-consult']) }}">Video Consult</a></li>
+            <li><a href="{{ route('services.video-consult') }}" class="text-sm transition-colors no-underline {{ $navActive(['services.video-consult', 'video-consult']) }}">Video Consult</a></li>
             <li><a href="{{ route('lab-tests.index') }}" class="text-sm transition-colors no-underline {{ $navActive(['lab.*', 'lab-tests.*']) }}">Lab Tests</a></li>
             <li><a href="#" class="text-sm transition-colors no-underline {{ $navActive(['services.surgeries', 'surgeries']) }}">Surgeries</a></li>
             <li>

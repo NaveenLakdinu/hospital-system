@@ -65,6 +65,7 @@ Route::middleware(['auth'])->group(function () {
 });
 // Public doctor listing
 Route::get('/doctors', [DoctorController::class, 'index'])->name('doctors.index');
+Route::get('/video-consult', fn() => view('services.video-consult'))->name('services.video-consult');
 
 
 /*
