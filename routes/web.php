@@ -37,6 +37,7 @@ use App\Http\Controllers\Nurse\ProfileController as NurseProfileController;
 use App\Http\Controllers\Nurse\AppointmentTriageController;
 use App\Http\Controllers\Nurse\VitalSignController;
 use App\Http\Controllers\Nurse\WalkInController;
+use App\Http\Controllers\Nurse\LabBookingController as NurseLabBookingController;
 
 // Pharmacy
 use App\Http\Controllers\PharmacyController;
@@ -197,6 +198,10 @@ Route::middleware(['auth', 'role:nurse'])->group(function () {
     // Nurse Triage & Patient Approval
     Route::post('/nurse/appointments/{appointment}/approve', [AppointmentTriageController::class, 'approve'])->name('nurse.appointments.approve');
     Route::patch('/nurse/appointments/{appointment}/vitals', [AppointmentTriageController::class, 'updateVitals'])->name('nurse.appointments.vitals');
+
+    // Nurse Lab Bookings Management
+    Route::get('/nurse/lab-bookings',                       [NurseLabBookingController::class, 'index'])->name('nurse.lab-bookings.index');
+    Route::patch('/nurse/lab-bookings/{labBooking}/status', [NurseLabBookingController::class, 'updateStatus'])->name('nurse.lab-bookings.update-status');
 });
 
 /*
