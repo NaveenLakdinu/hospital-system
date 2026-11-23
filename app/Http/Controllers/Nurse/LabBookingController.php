@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Nurse;
 
 use App\Http\Controllers\Controller;
 use App\Models\LabTestBooking;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -63,5 +64,34 @@ class LabBookingController extends Controller
             'completedCount',
             'todayCount'
         ));
+    }
+
+    /**
+     * Update status and staff notes for a lab booking during triage/sample collection.
+     */
+    public function updateStatus(Request $request, LabTestBooking $labBooking): RedirectResponse
+    {
+        $validated = $request->validate([
+            'status' => ['required', 'string'],
+            'staff_notes' => ['nullable', 'string', 'max:1000'],
+        ]);
+
+        $normalizedStatus = LabTestBooking::normalizeStatus($validated['status']);
+
+        $attributes = [
+            'status' => $normalizedStatus,
+        ];
+
+        if (array_key_exists('staff_notes', $validated)) {
+            $attributes['staff_notes'] = $validated['staff_notes'];
+        }
+
+        if ($normalizedStatus === LabTestBooking::STATUS_COMPLETED && ! $labBooking->completed_at) {
+            $attributes['completed_at'] = now();
+        }
+
+        $labBooking->update($attributes);
+
+        return back()->with('success', "Lab booking #{$labBooking->reference_no} status updated to {$normalizedStatus}.");
     }
 }
