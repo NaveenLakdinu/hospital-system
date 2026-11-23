@@ -133,8 +133,109 @@
             </form>
         </div>
 
-        {{-- Bookings Table Container (Populated in next step) --}}
-        <div id="bookings-table-container"></div>
+        {{-- Bookings Table Card --}}
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden mb-6">
+            <div class="p-6 border-b border-slate-100 flex items-center justify-between">
+                <div>
+                    <h2 class="font-display font-bold text-lg text-slate-900">Lab Test Bookings Queue</h2>
+                    <p class="text-xs text-slate-500 mt-0.5">Live diagnostic testing and sample tracking across pathology departments.</p>
+                </div>
+                <span class="text-xs font-semibold bg-slate-100 text-slate-700 px-3 py-1 rounded-full">
+                    Total: {{ $bookings->total() }} Bookings
+                </span>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs">
+                    <thead class="bg-slate-50/75 border-b border-slate-150 text-slate-500 uppercase font-semibold text-[11px] tracking-wider">
+                        <tr>
+                            <th class="px-6 py-3.5">Reference No</th>
+                            <th class="px-6 py-3.5">Patient Details</th>
+                            <th class="px-6 py-3.5">Test Details</th>
+                            <th class="px-6 py-3.5">Booking Date</th>
+                            <th class="px-6 py-3.5">Status</th>
+                            <th class="px-6 py-3.5">Staff Notes</th>
+                            <th class="px-6 py-3.5 text-right">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        @forelse ($bookings as $booking)
+                            <tr class="hover:bg-slate-50/60 transition-colors">
+                                {{-- Reference --}}
+                                <td class="px-6 py-4 align-top">
+                                    <span class="font-mono font-bold text-slate-800 bg-slate-100 px-2 py-0.5 rounded text-[11px]">{{ $booking->reference_no }}</span>
+                                    <p class="text-[10px] text-slate-400 mt-1">Booked: {{ $booking->created_at?->format('M d, Y') ?? 'N/A' }}</p>
+                                </td>
+
+                                {{-- Patient --}}
+                                <td class="px-6 py-4 align-top">
+                                    <div class="font-semibold text-slate-800">{{ $booking->user?->name ?? 'Unknown Patient' }}</div>
+                                    <div class="text-[11px] text-slate-500">{{ $booking->user?->email ?? 'No email' }}</div>
+                                    @if ($booking->user?->phone)
+                                        <div class="text-[10px] text-slate-400 mt-0.5">{{ $booking->user->phone }}</div>
+                                    @endif
+                                </td>
+
+                                {{-- Test Details --}}
+                                <td class="px-6 py-4 align-top">
+                                    <div class="font-semibold text-slate-800">{{ $booking->test_name }}</div>
+                                    <span class="inline-block mt-1 px-2 py-0.5 bg-sky-50 text-sky-700 border border-sky-100 rounded text-[10px] font-medium">
+                                        {{ $booking->category }}
+                                    </span>
+                                </td>
+
+                                {{-- Booking Date --}}
+                                <td class="px-6 py-4 align-top">
+                                    <div class="font-medium text-slate-700">{{ $booking->booking_date?->format('M d, Y') ?? 'N/A' }}</div>
+                                    @if ($booking->completed_at)
+                                        <div class="text-[10px] text-emerald-600 font-medium mt-0.5">Done: {{ $booking->completed_at->format('M d, H:i') }}</div>
+                                    @endif
+                                </td>
+
+                                {{-- Status Badge --}}
+                                <td class="px-6 py-4 align-top">
+                                    <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold border {{ $booking->status_badge_class }}">
+                                        {{ $booking->status }}
+                                    </span>
+                                </td>
+
+                                {{-- Staff Notes --}}
+                                <td class="px-6 py-4 align-top max-w-xs">
+                                    @if ($booking->staff_notes)
+                                        <p class="text-[11px] text-slate-600 line-clamp-2" title="{{ $booking->staff_notes }}">
+                                            {{ $booking->staff_notes }}
+                                        </p>
+                                    @else
+                                        <span class="text-slate-300 text-[11px] italic">— No notes —</span>
+                                    @endif
+                                </td>
+
+                                {{-- Action placeholder (wired in step 10) --}}
+                                <td class="px-6 py-4 align-top text-right" id="action-cell-{{ $booking->id }}">
+                                    <span class="text-xs text-slate-400">—</span>
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="7" class="px-6 py-12 text-center">
+                                    <div class="w-12 h-12 rounded-full bg-slate-100 text-slate-400 mx-auto flex items-center justify-center text-lg mb-3">
+                                        🧪
+                                    </div>
+                                    <h4 class="font-semibold text-slate-700 text-sm">No Lab Test Bookings Found</h4>
+                                    <p class="text-xs text-slate-400 mt-1">There are no laboratory bookings matching the specified query.</p>
+                                </td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+
+            @if ($bookings->hasPages())
+                <div class="p-4 border-t border-slate-100 bg-slate-50/50">
+                    {{ $bookings->links() }}
+                </div>
+            @endif
+        </div>
     </main>
 </body>
 </html>
