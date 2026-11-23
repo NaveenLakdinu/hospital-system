@@ -49,11 +49,11 @@ class NewPasswordController extends Controller
         ]);
 
         // Here we will attempt to reset the user's password. If it is successful we
-        // will update the password on an actual user model and persist it to the
-        // database. Otherwise we will parse the error and return the response.
+        // will update the password on the user model, rotate remember_token, and persist to the
+        // database, then dispatch the PasswordReset event.
         $status = Password::reset(
             $request->only('email', 'password', 'password_confirmation', 'token'),
-            function (User $user) use ($request) {
+            function ($user) use ($request) {
                 $user->forceFill([
                     'password' => Hash::make($request->password),
                     'remember_token' => Str::random(60),
