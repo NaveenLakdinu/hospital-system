@@ -5,6 +5,12 @@ namespace App\Notifications;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Notifications\Messages\MailMessage;
 
+/**
+ * Custom password reset notification.
+ *
+ * Intentionally does NOT implement ShouldQueue so password reset emails
+ * are dispatched synchronously and never get stuck in the background queue.
+ */
 class CustomResetPasswordNotification extends ResetPassword
 {
     /**
