@@ -53,7 +53,7 @@ class PasswordResetLinkController extends Controller
         }
 
         $errorMessage = $status === Password::RESET_THROTTLED
-            ? (__($status) ?: 'Please wait before retrying.')
+            ? 'A reset link was just sent. Please wait 60 seconds before requesting another.'
             : __($status);
 
         Log::warning("Password reset link request failed for [{$email}]. Status: [{$status}]");
