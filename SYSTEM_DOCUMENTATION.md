@@ -227,9 +227,28 @@ flowchart TD
 * **Rate Limiting & Abuse Prevention:**
   * `throttle:6,1` middleware prevents brute-force email spamming.
   * Token expiration configured to 60 minutes in `config/auth.php`.
-* **Local Development & Mail Logging:**
-  * Uses `MAIL_MAILER=log` and `QUEUE_CONNECTION=sync`. All outgoing password reset emails are recorded synchronously in `storage/logs/laravel.log`.
-  * Developers can retrieve the generated token and reset link without configuring third-party SMTP servers.
+* **Local Development & Mail Delivery Options:**
+  * **Log Driver (`MAIL_MAILER=log`):** Outgoing password reset emails are recorded synchronously in `storage/logs/laravel.log` for offline developer testing.
+  * **Gmail SMTP (`MAIL_MAILER=smtp`):** Real delivery via `smtp.gmail.com:587` with TLS encryption and a 16-character Google App Password.
+
+### Real Email Delivery with Gmail SMTP Setup
+1. **Google Account:** Ensure 2-Step Verification is active on the sender Google Account.
+2. **App Password:** Generate a 16-character password via `myaccount.google.com/apppasswords`.
+3. **Environment Settings in `.env`:**
+   ```env
+   MAIL_MAILER=smtp
+   MAIL_HOST=smtp.gmail.com
+   MAIL_PORT=587
+   MAIL_USERNAME=sender@gmail.com
+   MAIL_PASSWORD=your16charpassword
+   MAIL_ENCRYPTION=tls
+   MAIL_FROM_ADDRESS="sender@gmail.com"
+   MAIL_FROM_NAME="MediCare24 - Family Care Medical Center"
+   ```
+4. **Diagnostic Verification:**
+   ```bash
+   php artisan auth:test-reset {target-email}
+   ```
 
 ### FR-03 Troubleshooting & Diagnostics
 When diagnosing password reset delivery issues:

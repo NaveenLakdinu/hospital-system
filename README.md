@@ -82,6 +82,31 @@ MAIL_FROM_NAME="MediCare24 - Family Care Medical Center"
 5. Enter a new strong password (minimum 8 characters, uppercase and lowercase letters, and at least one number).
 6. Submit the form to reset your credentials and redirect to `/login`.
 
+### Real Email Delivery with Gmail SMTP
+To deliver actual password reset emails to real user inboxes using Gmail SMTP:
+1. **Enable 2-Step Verification**:
+   Navigate to [Google Account Security](https://myaccount.google.com/security) and ensure 2-Step Verification is turned on.
+2. **Generate a 16-character App Password**:
+   Go to [Google App Passwords](https://myaccount.google.com/apppasswords), enter `MediCare24`, and generate a 16-character password (e.g. `abcd efgh ijkl mnop`).
+3. **Configure your local `.env`**:
+   ```env
+   MAIL_MAILER=smtp
+   MAIL_SCHEME=null
+   MAIL_HOST=smtp.gmail.com
+   MAIL_PORT=587
+   MAIL_USERNAME=your-account@gmail.com
+   MAIL_PASSWORD=abcdefghijklmnop
+   MAIL_ENCRYPTION=tls
+   MAIL_FROM_ADDRESS="your-account@gmail.com"
+   MAIL_FROM_NAME="MediCare24 - Family Care Medical Center"
+   ```
+   *(Note: Remove spaces from the 16-character App Password)*
+4. **Clear Configuration Cache & Test**:
+   ```bash
+   php artisan config:clear
+   php artisan auth:test-reset your-account@gmail.com
+   ```
+
 ### Troubleshooting & Diagnostics for FR-03
 If password reset emails are not appearing in `storage/logs/laravel.log`:
 1. **Verify Environment Settings**:
