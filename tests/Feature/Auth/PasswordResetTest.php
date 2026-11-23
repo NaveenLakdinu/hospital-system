@@ -21,6 +21,44 @@ class PasswordResetTest extends TestCase
         $response->assertStatus(200);
         $response->assertSee('MediCare24');
         $response->assertSee('Forgot Password?');
+        $response->assertDontSee('Local Dev Mode');
+    }
+
+    public function test_forgot_password_page_does_not_display_local_dev_mode_banner(): void
+    {
+        $response = $this->get('/forgot-password');
+
+        $response->assertStatus(200);
+        $response->assertDontSee('Local Dev Mode');
+        $response->assertDontSee('storage/logs/laravel.log');
+    }
+
+    public function test_throttled_password_reset_request_displays_clean_error_without_duplicates(): void
+    {
+        $user = User::factory()->create([
+            'email' => 'doctor@familycare.lk',
+        ]);
+
+        // First request succeeds
+        $firstResponse = $this->post('/forgot-password', ['email' => $user->email]);
+        $firstResponse->assertSessionHas('status');
+
+        // Immediate second request is throttled
+        $secondResponse = $this->from('/forgot-password')->post('/forgot-password', ['email' => $user->email]);
+        $secondResponse->assertRedirect('/forgot-password');
+        $secondResponse->assertSessionHasErrors('email');
+
+        // Follow redirect to inspect rendered HTML
+        $pageResponse = $this->get('/forgot-password');
+        $pageResponse->assertStatus(200);
+
+        // Verify the throttle message appears cleanly
+        $pageResponse->assertSee('A reset link was just sent. Please wait 60 seconds before requesting another.');
+
+        // Verify it appears only once, without duplicate banners
+        $content = $pageResponse->getContent();
+        $occurrences = substr_count($content, 'A reset link was just sent. Please wait 60 seconds before requesting another.');
+        $this->assertSame(1, $occurrences, 'Throttle error message should only appear once on the page.');
     }
 
     public function test_reset_password_link_can_be_requested(): void
