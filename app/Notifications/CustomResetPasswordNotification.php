@@ -89,13 +89,16 @@ class CustomResetPasswordNotification extends ResetPassword
             Log::info("Password reset link for {$notifiable->getEmailForPasswordReset()}: {$this->resetUrl}");
         }
 
+        $viewData = [
+            'url' => $this->resetUrl,
+            'user' => $notifiable,
+            'userName' => $userName,
+            'expireMinutes' => $expireMinutes,
+        ];
+
         return (new MailMessage)
             ->subject('Reset Your MediCare24 Password')
-            ->view('emails.password-reset', [
-                'url' => $this->resetUrl,
-                'user' => $notifiable,
-                'userName' => $userName,
-                'expireMinutes' => $expireMinutes,
-            ]);
+            ->view('emails.password-reset', $viewData)
+            ->text('emails.password-reset-text', $viewData);
     }
 }
