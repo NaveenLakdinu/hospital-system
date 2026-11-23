@@ -320,7 +320,7 @@
                     {{-- Name & specialty --}}
                     <div class="min-w-0 flex-1">
                         <h3 class="font-display font-bold text-slate-900 text-base leading-snug group-hover:text-emerald-700 transition-colors truncate">
-                            Dr. {{ $doctor->user?->name ?? 'Doctor' }}
+                            {{ \Illuminate\Support\Str::startsWith($doctor->user?->name ?? '', ['Dr.', 'Dr ']) ? ($doctor->user?->name ?? 'Doctor') : 'Dr. ' . ($doctor->user?->name ?? 'Doctor') }}
                         </h3>
                         <span class="inline-block mt-1.5 bg-emerald-50 text-emerald-700 text-xs font-semibold px-2.5 py-0.5 rounded-full border border-emerald-100">
                             {{ $doctor->specialization }}
