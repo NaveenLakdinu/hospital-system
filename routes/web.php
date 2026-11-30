@@ -31,6 +31,83 @@ use App\Http\Controllers\Admin\SpecialtyController as AdminSpecialtyController;
 use App\Http\Controllers\Admin\RoomController as AdminRoomController;
 use App\Http\Controllers\Admin\LabBookingController as AdminLabBookingController;
 
+use App\Http\Controllers\Doctor\DashboardController as DoctorDashboardController;
+use App\Http\Controllers\Doctor\ConsultationController as DoctorConsultationController;
+use App\Http\Controllers\PharmacyController;
+use App\Http\Controllers\ChatbotController;
+use App\Http\Controllers\LabTestController;
+
+/*
+|--------------------------------------------------------------------------
+| Chatbot & AI Information Module Routes
+|--------------------------------------------------------------------------
+*/
+Route::middleware(['auth'])->group(function () {
+    // Main AI Chatbot Interface Route
+    Route::get('/chatbot', function () {
+        return view('chatbot.index');
+    })->name('chatbot.index');
+
+    // AI Chatbot Message Processing API Endpoint
+    Route::post('/chatbot/ask', [ChatbotController::class, 'ask'])->name('chatbot.ask');
+
+    // AI Usage Guide & Medical Disclaimer Information Page
+    Route::get('/ai-info', function () {
+        return view('chatbot.ai-info');
+    })->name('chatbot.info');
+});
+
+
+/*
+|--------------------------------------------------------------------------
+| Lab Tests Routes
+|--------------------------------------------------------------------------
+*/
+Route::middleware(['auth'])->group(function () {
+    Route::get('/lab-tests', [LabTestController::class, 'index'])->name('lab.index');
+    Route::post('/lab-tests/book', [LabTestController::class, 'store'])->name('lab.store');
+    Route::get('/my-lab-bookings', [LabTestController::class, 'myBookings'])->name('lab.my_bookings');
+    Route::patch('/lab-tests/{id}/cancel', [LabTestController::class, 'cancel'])->name('lab.cancel');
+});
+
+/*
+|--------------------------------------------------------------------------
+| Health & Wellness Information Pages
+|--------------------------------------------------------------------------
+*/
+Route::middleware(['auth'])->group(function () {
+    Route::get('/depression-anxiety-info', function () {
+        return view('depression_anxiety.info');
+    })->name('depression_anxiety.info');
+
+    Route::get('/child-feeding-info', function () {
+        return view('child_feeding.info');
+    })->name('child_feeding.info');
+
+    Route::get('/cold-cough-fever-info', function () {
+        return view('cold_cough_fever.info');
+    })->name('cold_cough_fever.info');
+
+    Route::get('/joint-pain-info', function () {
+        return view('joint_pain.info');
+    })->name('joint_pain.info');
+
+    Route::get('/skin-info', function () {
+        return view('skin.info');
+    })->name('skin.info');
+
+    Route::get('/pregnancy-info', function () {
+        return view('pregnancy.info');
+    })->name('pregnancy.info');
+});
+
+/*
+|--------------------------------------------------------------------------
+| Public Welcome & Home Pages
+|--------------------------------------------------------------------------
+*/
+
+
 // Nurse Portal
 use App\Http\Controllers\Nurse\DashboardController as NurseDashboardController;
 use App\Http\Controllers\Nurse\ProfileController as NurseProfileController;
@@ -38,6 +115,27 @@ use App\Http\Controllers\Nurse\AppointmentTriageController;
 use App\Http\Controllers\Nurse\VitalSignController;
 use App\Http\Controllers\Nurse\WalkInController;
 use App\Http\Controllers\Nurse\LabBookingController as NurseLabBookingController;
+
+
+/*
+|--------------------------------------------------------------------------
+| Public Welcome Page
+|--------------------------------------------------------------------------
+*/
+
+Route::get('/', function () {
+    return view('welcome');
+})->name('welcome');
+
+/*
+|--------------------------------------------------------------------------
+| Main Home Page
+|--------------------------------------------------------------------------
+*/
+
+Route::get('/home', function () {
+    return view('home');
+})->name('home');
 
 // Pharmacy
 use App\Http\Controllers\PharmacyController;
@@ -73,7 +171,7 @@ Route::get('/security-help', fn() => view('pages.security-help'))->name('pages.s
 
 /*
 |--------------------------------------------------------------------------
-| Admin Portal
+
 |--------------------------------------------------------------------------
 */
 
@@ -82,6 +180,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
 
     // Doctors
+
     Route::get('/doctors',              [AdminDoctorController::class, 'index'])->name('doctors.index');
     Route::get('/doctors/create',       [AdminDoctorController::class, 'create'])->name('doctors.create');
     Route::post('/doctors',             [AdminDoctorController::class, 'store'])->name('doctors.store');
@@ -89,10 +188,19 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::put('/doctors/{doctor}',      [AdminDoctorController::class, 'update'])->name('doctors.update');
     Route::delete('/doctors/{doctor}',   [AdminDoctorController::class, 'destroy'])->name('doctors.destroy');
 
+    Route::get('/doctors',          [AdminDoctorController::class, 'index'])->name('doctors.index');
+    Route::get('/doctors/create',   [AdminDoctorController::class, 'create'])->name('doctors.create');
+    Route::post('/doctors',         [AdminDoctorController::class, 'store'])->name('doctors.store');
+    Route::delete('/doctors/{doctor}', [AdminDoctorController::class, 'destroy'])->name('doctors.destroy');
+});
+
+
 /*
+
 | Doctor Search - Public / Patient
 |--------------------------------------------------------------------------
 */
+
 
 
     // Pharmacists
@@ -154,6 +262,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::delete('/lab-bookings/{labBooking}',        [AdminLabBookingController::class, 'destroy'])->name('lab-bookings.destroy');
 });
 
+
 /*
 |--------------------------------------------------------------------------
 | Doctor Portal
@@ -161,6 +270,86 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
 */
 
 Route::middleware(['auth', 'role:doctor'])->group(function () {
+
+
+    // Administrator Reports & Analytics
+    Route::get('/reports', [AdminReportController::class, 'index'])->name('reports.index');
+    Route::get('/reports/export', [AdminReportController::class, 'exportCsv'])->name('reports.export');
+
+    // Administrator Pharmacist Management
+    Route::get('/pharmacists', [AdminPharmacistController::class, 'index'])->name('pharmacists.index');
+    Route::get('/pharmacists/create', [AdminPharmacistController::class, 'create'])->name('pharmacists.create');
+    Route::post('/pharmacists', [AdminPharmacistController::class, 'store'])->name('pharmacists.store');
+    Route::delete('/pharmacists/{pharmacist}', [AdminPharmacistController::class, 'destroy'])->name('pharmacists.destroy');
+
+    // Doctor Dashboard
+    Route::get(
+        '/doctor/dashboard',
+        [DashboardController::class, 'dashboard']
+    )->name('doctor.dashboard');
+
+    // View Consultation
+    Route::get(
+        '/doctor/consultations/{appointment}',
+        [ConsultationController::class, 'show']
+    )->name('doctor.consultation.show');
+
+    // Save Consultation
+    Route::post(
+        '/doctor/consultations/{appointment}',
+        [ConsultationController::class, 'store']
+    )->name('doctor.consultation.store');
+
+    // Create Prescription using Consultation ID
+    Route::get(
+        '/doctor/prescriptions/create/{consultation}',
+        [PrescriptionController::class, 'create']
+    )->name('doctor.prescription.create');
+
+    // Save Prescription using Consultation ID
+    Route::post(
+        '/doctor/prescriptions/{consultation}',
+        [PrescriptionController::class, 'store']
+    )->name('doctor.prescription.store');
+
+    Route::get(
+        '/doctor/prescriptions/{prescription}/summary',
+        [PrescriptionController::class, 'summary']
+    )->name('doctor.prescription.summary');
+
+    Route::delete(
+        '/doctor/appointments/{appointment}/consultation',
+        [PrescriptionController::class, 'destroy']
+    )->name('doctor.consultation.destroy');
+
+    Route::get(
+        '/doctor/profile',
+        [DashboardController::class, 'profile']
+    )->name('doctor.profile');
+
+    Route::get(
+        '/doctor/profile',
+        [DashboardController::class, 'profile']
+    )->name('doctor.profile');
+
+    Route::get(
+        '/doctor/appointments/{appointment}/patients/{patient}/history',
+        [ConsultationController::class, 'history']
+    )->name('doctor.patient.history');
+
+    Route::get(
+        '/doctor/appointments/{appointment}/patients/{patient}/history',
+        [ConsultationController::class, 'history']
+    )->name('doctor.patient.history');
+
+    Route::get('/doctor/profile/edit', [DashboardController::class, 'editProfile'])
+        ->name('doctor.profile.edit');
+
+    Route::put('/doctor/profile', [DashboardController::class, 'updateProfile'])
+        ->name('doctor.profile.update');
+
+});
+
 
     Route::get('/doctor/dashboard', [DashboardController::class, 'dashboard'])->name('doctor.dashboard');
 
@@ -180,6 +369,7 @@ Route::middleware(['auth', 'role:doctor'])->group(function () {
     Route::get('/doctor/appointments/{appointment}/patients/{patient}/history', [ConsultationController::class, 'history'])->name('doctor.patient.history');
 });
 
+
 /*
 |--------------------------------------------------------------------------
 | Nurse Portal
@@ -188,7 +378,21 @@ Route::middleware(['auth', 'role:doctor'])->group(function () {
 
 Route::middleware(['auth', 'role:nurse'])->group(function () {
 
+
     Route::get('/nurse/profile',   [NurseProfileController::class, 'index'])->name('nurse.profile');
+
+
+// Doctor Send Medicine Note to Pharmacy
+Route::middleware(['auth'])->group(function () {
+    Route::get('/doctor/prescribe', [PharmacyController::class, 'createDoctorNote'])->name('doctor.prescribe.create');
+    Route::post('/doctor/prescribe', [PharmacyController::class, 'storeDoctorNote'])->name('doctor.prescribe.store');
+});
+
+/*
+|--------------------------------------------------------------------------
+| Pharmacist & Pharmacy Admin Portal Routes (Updated New UI)
+
+
     Route::get('/nurse/dashboard', [NurseDashboardController::class, 'index'])->name('nurse.dashboard');
 
     Route::get('/nurse/appointments/{appointment}/vitals',         [VitalSignController::class, 'create'])->name('nurse.vitals.create');
@@ -211,6 +415,7 @@ Route::middleware(['auth', 'role:nurse'])->group(function () {
 /*
 |--------------------------------------------------------------------------
 | Pharmacist Portal
+
 |--------------------------------------------------------------------------
 */
 
@@ -260,7 +465,7 @@ Route::middleware(['auth', 'role:pharmacist'])->prefix('pharmacy')->name('pharma
 
 /*
 |--------------------------------------------------------------------------
-| Patient — Appointments & Lab Tests
+
 |--------------------------------------------------------------------------
 */
 
@@ -271,8 +476,105 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/my-appointments',                    [AppointmentController::class, 'myAppointments'])->name('appointments.index');
     Route::patch('/appointments/{appointment}/cancel',[AppointmentController::class, 'cancel'])->name('appointments.cancel');
 
+
     Route::get('/lab-tests',              [LabTestController::class, 'index'])->name('lab-tests.index');
     Route::get('/lab-tests-catalog',      [LabTestController::class, 'index'])->name('lab.index');
+
+
+/*
+|--------------------------------------------------------------------------
+| Nurse Dashboard
+|--------------------------------------------------------------------------
+*/
+
+Route::get(
+    '/nurse/dashboard',
+    [NurseDashboardController::class, 'index']
+)
+    ->middleware(['auth', 'role:nurse'])
+    ->name('nurse.dashboard');
+
+Route::get(
+    '/nurse/appointments/{appointment}/vitals',
+    [VitalSignController::class, 'create']
+)
+    ->middleware(['auth', 'role:nurse'])
+    ->name('nurse.vitals.create');
+
+Route::post(
+    '/nurse/appointments/{appointment}/vitals',
+    [VitalSignController::class, 'store']
+)
+    ->middleware(['auth', 'role:nurse'])
+    ->name('nurse.vitals.store');
+
+Route::get(
+    '/nurse/appointments/{appointment}/vitals/summary',
+    [VitalSignController::class, 'summary']
+)
+    ->middleware(['auth', 'role:nurse'])
+    ->name('nurse.vitals.summary');
+
+Route::delete(
+    '/nurse/appointments/{appointment}/vitals',
+    [VitalSignController::class, 'destroy']
+)
+    ->middleware(['auth', 'role:nurse'])
+    ->name('nurse.vitals.destroy');
+
+Route::get(
+    '/nurse/profile',
+    [NurseDashboardController::class, 'profile']
+)
+    ->middleware(['auth', 'role:nurse'])
+    ->name('nurse.profile');
+
+Route::get('/nurse/profile', [App\Http\Controllers\Nurse\DashboardController::class, 'profile'])
+    ->middleware(['auth', 'role:nurse'])
+    ->name('nurse.profile');
+
+Route::get(
+    '/nurse/walk-ins/create',
+    [WalkInController::class, 'create']
+)
+    ->middleware(['auth', 'role:nurse'])
+    ->name('nurse.walkins.create');
+
+Route::post(
+    '/nurse/walk-ins',
+    [WalkInController::class, 'store']
+)
+    ->middleware(['auth', 'role:nurse'])
+    ->name('nurse.walkins.store');
+
+Route::middleware([
+    'auth',
+    'role:nurse'
+])->group(function () {
+
+    Route::get(
+        '/nurse/appointments/{appointment}/vitals',
+        [VitalSignController::class, 'create']
+    )->name('nurse.vitals.create');
+
+    Route::post(
+        '/nurse/appointments/{appointment}/vitals',
+        [VitalSignController::class, 'store']
+    )->name('nurse.vitals.store');
+
+    Route::get(
+        '/nurse/appointments/{appointment}/vitals/summary',
+        [VitalSignController::class, 'summary']
+    )->name('nurse.vitals.summary');
+
+    Route::delete(
+        '/nurse/appointments/{appointment}/vitals',
+        [VitalSignController::class, 'destroy']
+    )->name('nurse.vitals.destroy');
+
+
+    Route::get('/lab-tests',              [LabTestController::class, 'index'])->name('lab.index');
+
     Route::post('/lab-tests/book',        [LabTestController::class, 'store'])->name('lab.store');
     Route::get('/my-lab-bookings',        [LabTestController::class, 'myBookings'])->name('lab.my_bookings');
     Route::patch('/lab-tests/{id}/cancel',[LabTestController::class, 'cancel'])->name('lab.cancel');
@@ -287,6 +589,7 @@ Route::middleware(['auth'])->group(function () {
 Route::middleware(['auth'])->group(function () {
     Route::post('/chatbot/ask', [ChatbotController::class, 'ask'])->name('chatbot.ask');
     Route::get('/chatbot', fn() => view('chatbot.index'))->name('chatbot.index');
+
 });
 
 /*
@@ -294,6 +597,18 @@ Route::middleware(['auth'])->group(function () {
 | Health & Wellness Info Pages
 |--------------------------------------------------------------------------
 */
+
+
+Route::get('/dashboard', function () {
+    return view('dashboard');
+})
+    ->middleware(['auth', 'verified'])
+    ->name('dashboard');
+
+/*
+|--------------------------------------------------------------------------
+| Patient Appointment Booking & Management
+| Profile
 
 Route::middleware(['auth'])->group(function () {
     Route::get('/depression-anxiety-info', fn() => view('depression_anxiety.info'))->name('depression_anxiety.info');
@@ -320,7 +635,7 @@ Route::middleware('auth')->group(function () {
 
 /*
 |--------------------------------------------------------------------------
-| Social Login (Guest only)
+
 |--------------------------------------------------------------------------
 */
 
@@ -331,8 +646,49 @@ Route::middleware('guest')->group(function () {
 
 /*
 |--------------------------------------------------------------------------
+
+| Chatbot & Patient Appointment Booking (Auth Required)
+|--------------------------------------------------------------------------
+*/
+
+Route::middleware(['auth'])->group(function () {
+
+    Route::post('/chatbot/ask', [ChatbotController::class, 'ask'])->name('chatbot.ask');
+    Route::get('/chatbot', function () {
+        return view('chatbot.index');
+    })->name('chatbot.index');
+
+});
+
+Route::middleware(['auth'])->group(function () {
+
+    Route::get(
+        '/appointments/book/{doctor}',
+        [AppointmentController::class, 'create']
+    )->name('appointments.book');
+
+    Route::post(
+        '/appointments/book/{doctor}',
+        [AppointmentController::class, 'store']
+    )->name('appointments.store');
+
+    Route::get(
+        '/my-appointments',
+        [AppointmentController::class, 'myAppointments']
+    )->name('appointments.index');
+
+    Route::patch(
+        '/appointments/{appointment}/cancel',
+        [AppointmentController::class, 'cancel']
+    )->name('appointments.cancel');
+
+});
+
+require __DIR__.'/auth.php';
+
 | Auth Routes (login, register, password reset, logout)
 |--------------------------------------------------------------------------
 */
 
 require __DIR__.'/auth.php';
+
