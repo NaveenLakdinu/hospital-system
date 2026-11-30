@@ -14,6 +14,11 @@ return [
     |
     */
 
+    /*
+    | In local development, setting MAIL_MAILER=log writes all outgoing emails
+    | directly to the configured log channel (e.g. storage/logs/laravel.log).
+    | When combined with QUEUE_CONNECTION=sync, email delivery occurs synchronously.
+    */
     'default' => env('MAIL_MAILER', 'log'),
 
     /*
@@ -43,6 +48,7 @@ return [
             'url' => env('MAIL_URL'),
             'host' => env('MAIL_HOST', '127.0.0.1'),
             'port' => env('MAIL_PORT', 2525),
+            'encryption' => env('MAIL_ENCRYPTION'),
             'username' => env('MAIL_USERNAME'),
             'password' => env('MAIL_PASSWORD'),
             'timeout' => null,
@@ -111,8 +117,8 @@ return [
     */
 
     'from' => [
-        'address' => env('MAIL_FROM_ADDRESS', 'hello@example.com'),
-        'name' => env('MAIL_FROM_NAME', env('APP_NAME', 'Laravel')),
+        'address' => env('MAIL_FROM_ADDRESS', 'noreply@familycare.lk'),
+        'name' => env('MAIL_FROM_NAME', env('APP_NAME', 'MediCare24 - Family Care Medical Center')),
     ],
 
 ];

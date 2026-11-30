@@ -70,9 +70,14 @@
                                    class="w-full px-4 py-2.5 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500">
                         </div>
 
-                        <div class="sm:col-span-2">
-                            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Temporary Login Password <span class="text-red-500">*</span></label>
-                            <input type="password" name="password" placeholder="At least 8 characters" required
+                        <div class="sm:col-span-2" x-data="{ showPass: false }">
+                            <div class="flex items-center justify-between mb-1.5">
+                                <label class="block text-xs font-semibold text-slate-700">Temporary Login Password <span class="text-red-500">*</span></label>
+                                <button type="button" @click="showPass = !showPass" class="text-[11px] font-semibold text-emerald-600 hover:text-emerald-700 focus:outline-none">
+                                    <span x-text="showPass ? 'Hide Password' : 'Show Password'"></span>
+                                </button>
+                            </div>
+                            <input :type="showPass ? 'text' : 'password'" name="password" placeholder="At least 8 characters" required
                                    class="w-full px-4 py-2.5 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500">
                             <p class="text-[11px] text-slate-400 mt-1">The doctor will use this password to log in to the Doctor Portal.</p>
                         </div>
@@ -85,8 +90,15 @@
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
                             <label class="block text-xs font-semibold text-slate-700 mb-1.5">Specialization <span class="text-red-500">*</span></label>
-                            <input type="text" name="specialization" value="{{ old('specialization') }}" placeholder="e.g. General Physician, Pediatrician" required
+                            <input type="text" name="specialization" list="specialties_list" value="{{ old('specialization') }}" placeholder="e.g. General Physician, Pediatrician" required
                                    class="w-full px-4 py-2.5 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500">
+                            @if(isset($specialties) && $specialties->isNotEmpty())
+                                <datalist id="specialties_list">
+                                    @foreach($specialties as $item)
+                                        <option value="{{ $item->name }}"></option>
+                                    @endforeach
+                                </datalist>
+                            @endif
                         </div>
 
                         <div>
@@ -109,8 +121,15 @@
 
                         <div class="sm:col-span-2">
                             <label class="block text-xs font-semibold text-slate-700 mb-1.5">Consultation Room / Chamber</label>
-                            <input type="text" name="room_number" value="{{ old('room_number') }}" placeholder="e.g. Room 03, OPD Block"
+                            <input type="text" name="room_number" list="rooms_list" value="{{ old('room_number') }}" placeholder="e.g. Room 01, Room 02"
                                    class="w-full px-4 py-2.5 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500">
+                            @if(isset($rooms) && $rooms->isNotEmpty())
+                                <datalist id="rooms_list">
+                                    @foreach($rooms as $r)
+                                        <option value="{{ $r->room_number }}">{{ $r->name }} ({{ $r->floor ?? 'Ground Floor' }})</option>
+                                    @endforeach
+                                </datalist>
+                            @endif
                         </div>
 
                         <div class="sm:col-span-2">

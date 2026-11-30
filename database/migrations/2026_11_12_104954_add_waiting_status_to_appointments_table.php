@@ -7,21 +7,25 @@ return new class extends Migration
 {
     public function up(): void
     {
-        DB::statement("
-            ALTER TABLE appointments
-            MODIFY COLUMN status
-            ENUM('pending', 'confirmed', 'waiting', 'completed', 'cancelled')
-            NOT NULL DEFAULT 'pending'
-        ");
+        if (DB::getDriverName() === 'mysql') {
+            DB::statement("
+                ALTER TABLE appointments
+                MODIFY COLUMN status
+                ENUM('pending', 'confirmed', 'waiting', 'completed', 'cancelled')
+                NOT NULL DEFAULT 'pending'
+            ");
+        }
     }
 
     public function down(): void
     {
-        DB::statement("
-            ALTER TABLE appointments
-            MODIFY COLUMN status
-            ENUM('pending', 'confirmed', 'completed', 'cancelled')
-            NOT NULL DEFAULT 'pending'
-        ");
+        if (DB::getDriverName() === 'mysql') {
+            DB::statement("
+                ALTER TABLE appointments
+                MODIFY COLUMN status
+                ENUM('pending', 'confirmed', 'completed', 'cancelled')
+                NOT NULL DEFAULT 'pending'
+            ");
+        }
     }
 };

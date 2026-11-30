@@ -22,6 +22,9 @@ class DatabaseSeeder extends Seeder
             ['email' => 'admin@familycare.com'],
             [
                 'name' => 'System Admin',
+                'phone' => '+94 11 234 5678',
+                'department' => 'Clinic Administration',
+                'bio' => 'Lead System Administrator overseeing medical staff operations, patient appointments, and clinic services across Family Care CAMS.',
                 'password' => bcrypt('password123'),
                 'role' => 'admin',
             ]
@@ -105,7 +108,18 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        // 5. Sample Patient Account
+        // 5. Nurse Account
+        User::updateOrCreate(
+            ['email' => 'nurse@familycare.com'],
+            [
+                'name' => 'Staff Nurse',
+                'password' => bcrypt('password123'),
+                'role' => 'nurse',
+                'email_verified_at' => now(),
+            ]
+        );
+
+        // 6. Sample Patient Account
         User::updateOrCreate(
             ['email' => 'patient@familycare.com'],
             [
@@ -114,5 +128,11 @@ class DatabaseSeeder extends Seeder
                 'role' => 'patient',
             ]
         );
+
+        // 7. Clinic Settings, Specialties & Rooms
+        $this->call(ClinicSettingsSeeder::class);
+
+        // 8. Demo Lab Test Bookings
+        $this->call(LabTestBookingSeeder::class);
     }
 }

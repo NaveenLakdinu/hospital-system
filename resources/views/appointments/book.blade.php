@@ -380,7 +380,7 @@
                                 @enderror
                             </div>
 
-                            {{-- ─── Clinic Token Notice ─── --}}
+                            {{-- ─── Clinic Token & Nurse Check-in Notice ─── --}}
                             <div class="flex gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4">
                                 <span class="w-8 h-8 rounded-lg bg-amber-100 flex items-center justify-center shrink-0 mt-0.5">
                                     <svg class="w-4 h-4 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -388,9 +388,9 @@
                                     </svg>
                                 </span>
                                 <div>
-                                    <h4 class="text-sm font-semibold text-amber-800 mb-0.5">About Your Clinic Token</h4>
+                                    <h4 class="text-sm font-semibold text-amber-800 mb-0.5">Clinic Check-in &amp; Nurse Vitals Policy</h4>
                                     <p class="text-xs text-amber-700 leading-relaxed">
-                                        Tokens are queued on a <strong class="font-semibold">first-come, first-served</strong> basis. Please <strong class="font-semibold">arrive at least 15 minutes early</strong>. Tokens may be forfeited if you are significantly late.
+                                        Appointments start as <strong class="font-semibold">Pending Check-in</strong>. Upon arrival, please present your token at the <strong class="font-semibold">Nurse Counter</strong> for mandatory pre-consultation vitals (BP, temperature, pulse rate) so the Doctor can activate your consultation session. Please arrive at least 15 minutes early.
                                     </p>
                                 </div>
                             </div>

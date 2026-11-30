@@ -282,6 +282,19 @@
             <h1 class="font-display text-2xl font-extrabold text-slate-900">Welcome back</h1>
             <p class="text-slate-500 text-sm mt-1.5">Log in to manage your appointments and records.</p>
 
+            @if (session('status'))
+                <div class="mt-4 p-4 rounded-xl bg-emerald-50 border border-emerald-200/80 text-emerald-800 flex items-start gap-3 shadow-sm" role="alert">
+                    <div class="text-emerald-600 mt-0.5 flex-shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                    </div>
+                    <div class="text-xs sm:text-sm font-medium leading-relaxed">
+                        {{ session('status') }}
+                    </div>
+                </div>
+            @endif
+
             <form method="POST" action="{{ route('login') }}" class="mt-8 space-y-5">
                 @csrf
 
@@ -301,7 +314,7 @@
                 <div>
                     <div class="flex items-center justify-between mb-1.5">
                         <label class="block text-xs font-semibold text-slate-700">Password</label>
-                        <a href="#" class="text-xs font-semibold text-blue-600 hover:text-blue-700">Forgot password?</a>
+                        <a href="{{ route('password.request') }}" class="text-xs font-semibold text-emerald-600 hover:text-emerald-700">Forgot password?</a>
                     </div>
                     <div class="relative">
                         <svg class="w-[18px] h-[18px] absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">

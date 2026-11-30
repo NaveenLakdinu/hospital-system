@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Appointment;
+use App\Models\ClinicSetting;
 use App\Models\Doctor;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -28,6 +29,12 @@ class AppointmentController extends Controller
      */
     public function store(Request $request, Doctor $doctor)
     {
+        if (ClinicSetting::getValue('allow_online_booking', '1') === '0') {
+            return back()->withInput()->withErrors([
+                'online_booking' => 'Online appointment booking is currently paused by clinic administration. Please contact the clinic desk directly at ' . (ClinicSetting::getValue('clinic_phone', '+94 37 227 1234')) . '.',
+            ]);
+        }
+
         $request->validate([
             'appointment_date' => ['required', 'date', 'after_or_equal:today'],
             'reason_for_visit' => ['nullable', 'string', 'max:500'],
@@ -73,10 +80,13 @@ class AppointmentController extends Controller
             'appointment_time' => $schedule->start_time,
             'token_number' => $tokenNumber,
             'reason_for_visit' => $request->reason_for_visit,
-            'status' => 'Confirmed',
+            'status' => 'Pending',
         ]);
 
-        return redirect()->route('appointments.index')->with('success', "Appointment booked successfully! Your Token Number is #{$tokenNumber}.");
+        return redirect()->route('appointments.index')->with(
+            'success',
+            "Appointment reserved successfully! Token #{$tokenNumber}. Please check in at the Nurse Counter upon arrival for vital signs verification before your consultation."
+        );
     }
 
     /**

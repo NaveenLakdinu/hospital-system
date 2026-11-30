@@ -5,6 +5,8 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Appointment extends Model
 {
@@ -21,14 +23,21 @@ class Appointment extends Model
         'status',
         'is_walk_in',
         'consultation_started_at',
+        'blood_pressure',
+        'temperature',
+        'weight',
+        'pulse_rate',
+        'nurse_notes',
+        'nurse_approved_at',
+        'approved_by',
     ];
 
     protected $casts = [
-    'appointment_date' => 'date',
-    'is_walk_in' => 'boolean',
-    'consultation_started_at' => 'datetime',
-
-];
+        'appointment_date' => 'date',
+        'is_walk_in' => 'boolean',
+        'consultation_started_at' => 'datetime',
+        'nurse_approved_at' => 'datetime',
+    ];
 
     /**
      * Get the patient (User) who booked the appointment.
@@ -46,15 +55,61 @@ class Appointment extends Model
         return $this->belongsTo(Doctor::class, 'doctor_id');
     }
 
-    public function prescription()
-{
-    return $this->hasOne(Prescription::class, 'appointment_id');
-}
-public function vitalSign()
-{
-    return $this->hasOne(
-        VitalSign::class
-    );
-}
+    /**
+     * Get the nurse/staff user who checked in and approved this appointment.
+     */
+    public function approvedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'approved_by');
+    }
 
+    /**
+     * Determine if this appointment has been verified and approved by a nurse.
+     */
+    public function isNurseApproved(): bool
+    {
+        return !is_null($this->nurse_approved_at);
+    }
+
+    /**
+     * Get the prescription associated with this appointment.
+     */
+    public function prescription(): HasOne
+    {
+        return $this->hasOne(Prescription::class, 'appointment_id');
+    }
+
+    /**
+     * Get all prescriptions issued for this appointment.
+     */
+    public function prescriptions(): HasMany
+    {
+        return $this->hasMany(Prescription::class, 'appointment_id');
+    }
+
+    /**
+     * Get the recorded vital signs for this appointment.
+     */
+    public function vitalSign(): HasOne
+    {
+        return $this->hasOne(VitalSign::class);
+    }
+
+    /**
+     * Scope a query to only include appointments awaiting nurse check-in.
+     */
+    public function scopePendingNurse($query)
+    {
+        return $query->where('status', 'Pending')
+                     ->whereNull('nurse_approved_at');
+    }
+
+    /**
+     * Scope a query to only include appointments approved by nurse and ready for doctor.
+     */
+    public function scopeReadyForDoctor($query)
+    {
+        return $query->whereNotNull('nurse_approved_at')
+                     ->whereIn('status', ['Confirmed', 'In Progress', 'In Consultation']);
+    }
 }

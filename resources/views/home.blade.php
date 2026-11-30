@@ -27,6 +27,23 @@
 </head>
 <body class="bg-white text-slate-900 antialiased" x-data="{ mobileOpen: false, showAuthModal: false }">
 
+    {{-- Clinic Emergency / Holiday Announcement Banner --}}
+    @php
+        $announcementEnabled = \App\Models\ClinicSetting::getValue('announcement_enabled') === '1';
+        $announcementMessage = \App\Models\ClinicSetting::getValue('announcement_message');
+    @endphp
+
+    @if($announcementEnabled && !empty($announcementMessage))
+        <div class="bg-gradient-to-r from-amber-500 via-amber-600 to-amber-500 text-white text-xs sm:text-sm font-semibold py-2.5 px-4 shadow-sm relative z-50">
+            <div class="max-w-7xl mx-auto flex items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5 mx-auto text-center">
+                    <span class="w-2 h-2 rounded-full bg-white animate-ping flex-shrink-0"></span>
+                    <span>{{ $announcementMessage }}</span>
+                </div>
+            </div>
+        </div>
+    @endif
+
     {{-- ============================================================ --}}
     {{-- 1. STICKY NAVIGATION                                          --}}
     {{-- ============================================================ --}}
@@ -212,8 +229,7 @@
 
             {{-- Card 1: Video Consult — PRIMARY (emerald) --}}
             {{-- PRIMARY token: hover:border-emerald-200 (was hover:border-blue-200) --}}
-            <a href="{{ auth()->check() ? url('/appointments') : '#' }}"
-               @guest @click.prevent="showAuthModal = true" @endguest
+            <a href="{{ route('services.video-consult') }}"
                class="group bg-white rounded-2xl border border-slate-100 p-5 sm:p-6 hover:-translate-y-1.5 hover:shadow-xl hover:border-emerald-200 transition-all duration-300">
                 {{-- PRIMARY token: bg-emerald-50 text-emerald-600 group-hover:bg-emerald-100 (was bg-blue-50 text-blue-600 group-hover:bg-blue-100) --}}
                 <span class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center mb-4 group-hover:bg-emerald-100 transition-colors">
@@ -237,8 +253,7 @@
             </a>
 
             {{-- Card 3: Lab Tests — amber (unchanged, harmonizes with emerald/sky palette) --}}
-            <a href="{{ auth()->check() ? url('/appointments') : '#' }}"
-               @guest @click.prevent="showAuthModal = true" @endguest
+            <a href="{{ route('lab-tests.index') }}"
                class="group bg-white rounded-2xl border border-slate-100 p-5 sm:p-6 hover:-translate-y-1.5 hover:shadow-xl hover:border-emerald-200 transition-all duration-300">
                 <span class="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center mb-4 group-hover:bg-amber-100 transition-colors">
                     <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M9 3h6M10 3v6.5L4.5 18a1.8 1.8 0 001.5 2.8h12a1.8 1.8 0 001.5-2.8L14 9.5V3"/></svg>
@@ -280,25 +295,23 @@
             <div class="flex gap-6 overflow-x-auto scrollbar-hide pb-2 -mx-1 px-1">
                 @php
                     $symptoms = [
-                        ['name' => 'Pregnancy',                  'bg' => 'bg-rose-100',   'img' => 'https://images.unsplash.com/photo-1519689680058-324335c77eba?q=80&w=200&auto=format&fit=crop'],
-                        ['name' => 'Acne, pimples or skin issues','bg' => 'bg-amber-100',  'img' => 'https://images.unsplash.com/photo-1517841905240-472988babdf9?q=80&w=200&auto=format&fit=crop'],
-                        ['name' => 'Joint pain issues',           'bg' => 'bg-emerald-100','img' => 'https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?q=80&w=200&auto=format&fit=crop'],
-                        ['name' => 'Cold, cough or fever',        'bg' => 'bg-sky-100',    'img' => 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=200&auto=format&fit=crop'],
-                        ['name' => 'Child not feeding well',      'bg' => 'bg-lime-100',   'img' => 'https://images.unsplash.com/photo-1503919545889-aef636e10ad4?q=80&w=200&auto=format&fit=crop'],
-                        ['name' => 'Depression or anxiety',       'bg' => 'bg-violet-100', 'img' => 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?q=80&w=200&auto=format&fit=crop'],
+                        ['name' => 'Pregnancy',                    'route' => 'concerns.pregnancy',          'bg' => 'bg-rose-100',    'img' => 'https://images.unsplash.com/photo-1519689680058-324335c77eba?q=80&w=200&auto=format&fit=crop'],
+                        ['name' => 'Acne, pimples or skin issues', 'route' => 'concerns.skin',               'bg' => 'bg-amber-100',   'img' => 'https://images.unsplash.com/photo-1517841905240-472988babdf9?q=80&w=200&auto=format&fit=crop'],
+                        ['name' => 'Joint pain issues',            'route' => 'concerns.joint_pain',          'bg' => 'bg-emerald-100', 'img' => 'https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?q=80&w=200&auto=format&fit=crop'],
+                        ['name' => 'Cold, cough or fever',         'route' => 'concerns.cold_cough_fever',   'bg' => 'bg-sky-100',     'img' => 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=200&auto=format&fit=crop'],
+                        ['name' => 'Child not feeding well',       'route' => 'concerns.child_feeding',      'bg' => 'bg-lime-100',    'img' => 'https://images.unsplash.com/photo-1503919545889-aef636e10ad4?q=80&w=200&auto=format&fit=crop'],
+                        ['name' => 'Depression or anxiety',        'route' => 'concerns.depression_anxiety', 'bg' => 'bg-violet-100',  'img' => 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?q=80&w=200&auto=format&fit=crop'],
                     ];
                 @endphp
 
                 @foreach ($symptoms as $s)
-                    <a href="{{ auth()->check() ? url('/appointments') : '#' }}"
+                    <a href="{{ auth()->check() ? route($s['route']) : 'joint_pain' }}"
                        @guest @click.prevent="showAuthModal = true" @endguest
                        class="group shrink-0 w-28 flex flex-col items-center text-center gap-2.5">
-                        {{-- PRIMARY token: group-hover:ring-emerald-100 (was group-hover:ring-blue-100) --}}
                         <span class="{{ $s['bg'] }} p-1.5 rounded-full ring-2 ring-white group-hover:ring-4 group-hover:ring-emerald-100 transition-all duration-200">
                             <img src="{{ $s['img'] }}" alt="{{ $s['name'] }}" class="w-16 h-16 rounded-full object-cover">
                         </span>
                         <span class="text-xs font-semibold text-slate-800 leading-tight">{{ $s['name'] }}</span>
-                        {{-- ACCENT token: text-sky-500 (was text-teal-600) --}}
                         <span class="text-[11px] font-bold text-sky-500 uppercase tracking-wide inline-flex items-center gap-0.5">
                             Consult now
                             <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
