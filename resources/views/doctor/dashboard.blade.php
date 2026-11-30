@@ -1507,35 +1507,47 @@
                             </div>
 
 
-                            @if($appointment->vitalSign)
+                            @if($appointment->blood_pressure || $appointment->temperature || $appointment->weight || $appointment->pulse_rate || $appointment->vitalSign)
 
                                 <div class="quick-vitals">
 
-                                    <span class="vital-chip">
-                                        🌡
-                                        {{ $appointment->vitalSign->temperature }}°C
-                                    </span>
+                                    @if($appointment->temperature || ($appointment->vitalSign && $appointment->vitalSign->temperature))
+                                        <span class="vital-chip">
+                                            🌡 {{ $appointment->temperature ?: $appointment->vitalSign->temperature.'°C' }}
+                                        </span>
+                                    @endif
 
-                                    <span class="vital-chip">
+                                    @if($appointment->blood_pressure || ($appointment->vitalSign && $appointment->vitalSign->systolic_bp))
+                                        <span class="vital-chip">
+                                            BP {{ $appointment->blood_pressure ?: ($appointment->vitalSign->systolic_bp.'/'.$appointment->vitalSign->diastolic_bp) }}
+                                        </span>
+                                    @endif
 
-                                        BP
+                                    @if($appointment->pulse_rate || ($appointment->vitalSign && $appointment->vitalSign->pulse))
+                                        <span class="vital-chip">
+                                            ♥ {{ $appointment->pulse_rate ?: ($appointment->vitalSign->pulse.' bpm') }}
+                                        </span>
+                                    @endif
 
-                                        {{ $appointment->vitalSign->systolic_bp }}
-                                        /
-                                        {{ $appointment->vitalSign->diastolic_bp }}
-
-                                    </span>
-
-                                    <span class="vital-chip">
-
-                                        ♥
-                                        {{ $appointment->vitalSign->pulse }}
-
-                                        bpm
-
-                                    </span>
+                                    @if($appointment->weight)
+                                        <span class="vital-chip">
+                                            ⚖ {{ $appointment->weight }}
+                                        </span>
+                                    @endif
 
                                 </div>
+
+                                @if($appointment->nurse_notes)
+                                    <div style="font-size:11px; color:#475569; margin-top:4px; max-width:260px; line-height:1.3;" title="{{ $appointment->nurse_notes }}">
+                                        <strong>Notes:</strong> {{ \Illuminate\Support\Str::limit($appointment->nurse_notes, 40) }}
+                                    </div>
+                                @endif
+
+                                @if($appointment->approvedBy)
+                                    <div style="font-size:10px; color:#059669; margin-top:3px; font-weight:700;">
+                                        ✓ Vitals by {{ $appointment->approvedBy->name }}
+                                    </div>
+                                @endif
 
                             @else
 
@@ -1552,11 +1564,22 @@
 
                         <div>
 
-                            <span class="status {{ strtolower($appointment->status) }}">
-
-                                {{ ucfirst($appointment->status) }}
-
-                            </span>
+                            @if(!$appointment->isNurseApproved())
+                                <span class="status awaiting-nurse" style="background:#fffbeb; color:#b45309; border:1px solid #fde68a;">
+                                    Awaiting Nurse Check-in
+                                </span>
+                            @else
+                                <span class="status active-checked" style="background:#ecfdf5; color:#065f46; border:1px solid #a7f3d0; font-weight:700;">
+                                    Active · Nurse Checked
+                                </span>
+                                @if(strtolower($appointment->status) === 'completed')
+                                    <div style="margin-top: 4px;">
+                                        <span class="status completed" style="font-size: 11px; padding: 2px 7px;">
+                                            Completed
+                                        </span>
+                                    </div>
+                                @endif
+                            @endif
 
                         </div>
 
@@ -1565,31 +1588,16 @@
 
                         <div class="action-area">
 
-
-                            @if(strtolower($appointment->status) === 'confirmed')
-
-                                <span class="waiting-nurse">
-                                    Waiting for Nurse
-                                </span>
-
-
-                            @elseif(strtolower($appointment->status) === 'waiting')
-
-                                <a
-                                    href="{{ route(
-                                        'doctor.consultation.show',
-                                        $appointment->id
-                                    ) }}"
+                            @if(!$appointment->isNurseApproved())
+                                <button
+                                    type="button"
                                     class="primary-btn"
+                                    disabled
+                                    style="background:#f1f5f9; color:#94a3b8; border:1px solid #e2e8f0; cursor:not-allowed; opacity:0.8; box-shadow:none;"
+                                    title="Consultation locked until patient vitals are recorded and approved by the Nurse."
                                 >
-
-                                    Start Consultation
-
-                                    <span>→</span>
-
-                                </a>
-
-
+                                    Awaiting Nurse Check-in
+                                </button>
                             @elseif(
                                 strtolower($appointment->status) === 'completed'
                                 && $appointment->prescription
@@ -1654,19 +1662,21 @@
 
                                 </form>
 
-
-                            @elseif(strtolower($appointment->status) === 'completed')
-
-                                <span class="waiting-nurse">
-                                    Completed
-                                </span>
-
-
                             @else
 
-                                <span class="waiting-nurse">
-                                    {{ ucfirst($appointment->status) }}
-                                </span>
+                                <a
+                                    href="{{ route(
+                                        'doctor.consultation.show',
+                                        $appointment->id
+                                    ) }}"
+                                    class="primary-btn"
+                                >
+
+                                    Start Consultation
+
+                                    <span>→</span>
+
+                                </a>
 
                             @endif
 
@@ -1789,11 +1799,15 @@
 
                         <div class="upcoming-status">
 
-                            <span class="status {{ strtolower($appointment->status) }}">
-
-                                {{ ucfirst($appointment->status) }}
-
-                            </span>
+                            @if(!$appointment->isNurseApproved())
+                                <span class="status awaiting-nurse" style="background:#fffbeb; color:#b45309; border:1px solid #fde68a;">
+                                    Awaiting Nurse Check-in
+                                </span>
+                            @else
+                                <span class="status {{ strtolower($appointment->status) }}">
+                                    {{ ucfirst($appointment->status) }}
+                                </span>
+                            @endif
 
                         </div>
 

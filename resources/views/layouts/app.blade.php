@@ -7,16 +7,34 @@
 
         <title>{{ config('app.name', 'Laravel') }}</title>
 
-        <!-- Fonts -->
-        <link rel="preconnect" href="https://fonts.bunny.net">
-        <link href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" rel="stylesheet" />
-
         <!-- Scripts -->
         @vite(['resources/css/app.css', 'resources/js/app.js'])
+
+        <!-- Fonts & Typography -->
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+
+        <style>
+            body { font-family: 'Inter', sans-serif; }
+            .font-display { font-family: 'Plus Jakarta Sans', sans-serif; }
+            .scrollbar-hide::-webkit-scrollbar { display: none; }
+            .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+
+            /* Prevent Bootstrap or third-party CSS from overriding Tailwind link resets on navigation */
+            header a,
+            header a:hover,
+            header a:focus,
+            .medicare-nav-header a,
+            .medicare-nav-header a:hover,
+            .medicare-nav-header a:focus {
+                text-decoration: none !important;
+            }
+        </style>
     </head>
-    <body class="font-sans antialiased">
+    <body class="bg-white text-slate-900 antialiased" x-data="{ mobileOpen: false, showAuthModal: false }">
         <div class="min-h-screen bg-gray-100">
-            @include('layouts.navigation')
+            @include('layout.navigation')
 
             <!-- Page Heading -->
             @isset($header)
@@ -35,7 +53,4 @@
 
 @include('components.chatbot')
 </body>
-</html>
-
-    </body>
 </html>

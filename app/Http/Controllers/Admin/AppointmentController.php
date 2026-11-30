@@ -14,7 +14,7 @@ class AppointmentController extends Controller
      */
     public function index(Request $request)
     {
-        $query = Appointment::with(['patient', 'doctor.user']);
+        $query = Appointment::with(['patient', 'doctor.user', 'approvedBy']);
 
         // Filter by Specific Date
         if ($request->filled('date')) {
