@@ -46,24 +46,20 @@ Route::get('/', fn() => view('welcome'))->name('welcome');
 
 Route::get('/home', fn() => view('home'))->name('home');
 
+Route::get('/doctors', [DoctorController::class, 'index'])
+    ->name('doctors.index');
 
-// Public Doctor Listing / Search
-Route::get(
-    '/doctors',
-    [DoctorController::class, 'index']
-)->name('doctors.index');
+Route::get('/video-consult', fn() => view('services.video-consult'))
+    ->name('services.video-consult');
 
+Route::get('/surgeries', fn() => view('services.surgeries'))
+    ->name('services.surgeries');
 
-// Surgeries Page
-Route::get(
-    '/surgeries',
-    fn() => view('surgeries.index')
-)->name('surgeries.index');
+Route::get('/providers', fn() => view('pages.providers'))
+    ->name('pages.providers');
 
-// Video Consultation
-Route::get('/video-consult', function () {
-    return redirect()->route('doctors.index');
-})->name('services.video-consult');
+Route::get('/security-help', fn() => view('pages.security-help'))
+    ->name('pages.security-help');
 
 
 /*
