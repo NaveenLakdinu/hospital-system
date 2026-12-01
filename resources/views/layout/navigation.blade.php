@@ -101,7 +101,7 @@
     <div x-show="mobileOpen" x-cloak x-transition class="md:hidden border-t border-slate-100 bg-white px-6 py-5 space-y-2">
         <a href="{{ route('doctors.index') }}" class="block text-sm transition-colors no-underline {{ $mobileNavActive('doctors.*') }}">Find Doctors</a>
         <a href="{{ route('services.video-consult') }}" class="block text-sm transition-colors no-underline {{ $mobileNavActive(['services.video-consult', 'video-consult']) }}">Video Consult</a>
-        <a href="{{ route('lab-tests.index') }}" class="block text-sm transition-colors no-underline {{ $mobileNavActive(['lab.*', 'lab-tests.*']) }}">Lab Tests</a>
+       <a href="{{ route('lab.index') }}" class="block text-sm transition-colors no-underline {{ $mobileNavActive('lab.*') }}">Lab Tests</a>
         <a href="{{ route('services.surgeries') }}" class="block text-sm transition-colors no-underline {{ $mobileNavActive(['services.surgeries', 'surgeries']) }}">Surgeries</a>
         <a href="{{ Route::has('chatbot.index') ? route('chatbot.index') : url('/chatbot') }}" class="block text-sm transition-colors no-underline {{ $mobileNavActive(['chatbot.*', 'chatbot']) }}">AI Chat Bot</a>
         <div class="pt-3 border-t border-slate-100 flex items-center justify-between">
