@@ -49,8 +49,10 @@
             class="text-sm font-medium text-slate-700 hover:text-emerald-600 transition-colors">
                 For Providers
             </a>
-            <a href="{{ route('pages.security-help') }}" class="hidden lg:inline text-xs font-medium text-slate-400 hover:text-slate-600 transition-colors no-underline {{ request()->routeIs('pages.security-help') ? 'text-emerald-600 font-semibold' : '' }}">Security &amp; Help</a>
-
+            <a href="#"
+            class="hidden lg:inline text-xs font-medium text-slate-400 hover:text-slate-600 transition-colors">
+                Security & Help
+            </a>
             {{-- LOGGED OUT (GUEST) --}}
             @guest
                 <div class="flex items-center gap-2">
@@ -103,8 +105,15 @@
         <a href="{{ route('services.surgeries') }}" class="block text-sm transition-colors no-underline {{ $mobileNavActive(['services.surgeries', 'surgeries']) }}">Surgeries</a>
         <a href="{{ Route::has('chatbot.index') ? route('chatbot.index') : url('/chatbot') }}" class="block text-sm transition-colors no-underline {{ $mobileNavActive(['chatbot.*', 'chatbot']) }}">AI Chat Bot</a>
         <div class="pt-3 border-t border-slate-100 flex items-center justify-between">
-            <a href="{{ route('pages.providers') }}" class="text-xs transition-colors no-underline {{ request()->routeIs('pages.providers') ? 'text-emerald-600 font-bold' : 'text-slate-400 hover:text-slate-600 font-medium' }}">For Providers</a>
-            <a href="{{ route('pages.security-help') }}" class="text-xs transition-colors no-underline {{ request()->routeIs('pages.security-help') ? 'text-emerald-600 font-bold' : 'text-slate-400 hover:text-slate-600 font-medium' }}">Security &amp; Help</a>
+            <a href="#"
+   class="text-xs text-slate-400 hover:text-slate-600 font-medium transition-colors no-underline">
+    For Providers
+</a>
+
+<a href="#"
+   class="text-xs text-slate-400 hover:text-slate-600 font-medium transition-colors no-underline">
+    Security &amp; Help
+</a>
         </div>
 
         {{-- Mobile Guest vs Auth --}}
