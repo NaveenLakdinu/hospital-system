@@ -165,69 +165,77 @@
                 </a>
             </div>
 
-            @php
-                $specialties = [
-                    [
-                        'title' => 'General Surgery',
-                        'text' => 'Surgical care for abdominal, digestive and other common conditions.',
-                        'iconBg' => 'bg-emerald-50',
-                        'iconText' => 'text-emerald-600',
-                        'border' => 'hover:border-emerald-200',
-                        'label' => 'text-emerald-600',
-                        'icon' => 'plus',
-                    ],
-                    [
-                        'title' => 'Orthopaedic Surgery',
-                        'text' => 'Care for bones, joints, fractures, injuries and musculoskeletal conditions.',
-                        'iconBg' => 'bg-sky-50',
-                        'iconText' => 'text-sky-500',
-                        'border' => 'hover:border-sky-200',
-                        'label' => 'text-sky-500',
-                        'icon' => 'bone',
-                    ],
-                    [
-                        'title' => 'Cardiac Surgery',
-                        'text' => 'Specialist surgical care for heart and cardiovascular conditions.',
-                        'iconBg' => 'bg-rose-50',
-                        'iconText' => 'text-rose-500',
-                        'border' => 'hover:border-rose-200',
-                        'label' => 'text-rose-500',
-                        'icon' => 'heart',
-                    ],
-                    [
-                        'title' => 'ENT Surgery',
-                        'text' => 'Treatment for ear, nose, throat, sinus and related conditions.',
-                        'iconBg' => 'bg-violet-50',
-                        'iconText' => 'text-violet-600',
-                        'border' => 'hover:border-violet-200',
-                        'label' => 'text-violet-600',
-                        'icon' => 'ear',
-                    ],
-                    [
-                        'title' => 'Gynaecological Surgery',
-                        'text' => "Specialist surgical care for women's reproductive health conditions.",
-                        'iconBg' => 'bg-pink-50',
-                        'iconText' => 'text-pink-600',
-                        'border' => 'hover:border-pink-200',
-                        'label' => 'text-pink-600',
-                        'icon' => 'female',
-                    ],
-                    [
-                        'title' => 'Urological Surgery',
-                        'text' => 'Surgical assessment and treatment related to urinary system conditions.',
-                        'iconBg' => 'bg-amber-50',
-                        'iconText' => 'text-amber-600',
-                        'border' => 'hover:border-amber-200',
-                        'label' => 'text-amber-600',
-                        'icon' => 'urology',
-                    ],
-                ];
-            @endphp
+           @php
+    $specialties = [
+        [
+            'title' => 'General Surgery',
+            'search' => 'General',
+            'text' => 'Surgical care for abdominal, digestive and other common conditions.',
+            'iconBg' => 'bg-emerald-50',
+            'iconText' => 'text-emerald-600',
+            'border' => 'hover:border-emerald-200',
+            'label' => 'text-emerald-600',
+            'icon' => 'plus',
+        ],
+        [
+            'title' => 'Orthopaedic Surgery',
+            'search' => 'Orthopaedic',
+            'text' => 'Care for bones, joints, fractures, injuries and musculoskeletal conditions.',
+            'iconBg' => 'bg-sky-50',
+            'iconText' => 'text-sky-500',
+            'border' => 'hover:border-sky-200',
+            'label' => 'text-sky-500',
+            'icon' => 'bone',
+        ],
+        [
+            'title' => 'Cardiac Surgery',
+            'search' => 'Cardiac',
+            'text' => 'Specialist surgical care for heart and cardiovascular conditions.',
+            'iconBg' => 'bg-rose-50',
+            'iconText' => 'text-rose-500',
+            'border' => 'hover:border-rose-200',
+            'label' => 'text-rose-500',
+            'icon' => 'heart',
+        ],
+        [
+            'title' => 'ENT Surgery',
+            'search' => 'ENT',
+            'text' => 'Treatment for ear, nose, throat, sinus and related conditions.',
+            'iconBg' => 'bg-violet-50',
+            'iconText' => 'text-violet-600',
+            'border' => 'hover:border-violet-200',
+            'label' => 'text-violet-600',
+            'icon' => 'ear',
+        ],
+        [
+            'title' => 'Gynaecological Surgery',
+            'search' => 'Gynec',
+            'text' => "Specialist surgical care for women's reproductive health conditions.",
+            'iconBg' => 'bg-pink-50',
+            'iconText' => 'text-pink-600',
+            'border' => 'hover:border-pink-200',
+            'label' => 'text-pink-600',
+            'icon' => 'female',
+        ],
+        [
+            'title' => 'Urological Surgery',
+            'search' => 'Urolog',
+            'text' => 'Surgical assessment and treatment related to urinary system conditions.',
+            'iconBg' => 'bg-amber-50',
+            'iconText' => 'text-amber-600',
+            'border' => 'hover:border-amber-200',
+            'label' => 'text-amber-600',
+            'icon' => 'urology',
+        ],
+    ];
+@endphp
 
             <div class="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                 @foreach ($specialties as $specialty)
                     <a
-                        href="{{ auth()->check() ? route('doctors.index') : '#' }}"
+                        href="{{ auth()->check()
+                            ? route('doctors.index', ['query' => $specialty['search']])
+                            : '#' }}
                         @guest
                             @click.prevent="showAuthModal = true"
                         @endguest
