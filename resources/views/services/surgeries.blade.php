@@ -456,7 +456,7 @@
             <li>
 
                 <a
-                    href="{{ route('surgeries.index') }}"
+                    href="{{ route('services.surgeries') }}"
                     class="
                         text-sm
                         font-bold
@@ -854,7 +854,7 @@
 
 
         <a
-            href="{{ route('surgeries.index') }}"
+            href="{{ route('services.surgeries') }}"
             class="
                 block
                 text-sm
@@ -3383,7 +3383,7 @@
                     <li>
 
                         <a
-                            href="{{ route('surgeries.index') }}"
+                            href="{{ route('services.surgeries') }}"
                             class="
                                 text-white
                                 font-medium
