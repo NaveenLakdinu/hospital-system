@@ -31,7 +31,12 @@
             <li><a href="{{ route('doctors.index') }}" class="text-sm transition-colors no-underline {{ $navActive('doctors.*') }}">Find Doctors</a></li>
             <li><a href="{{ route('services.video-consult') }}" class="text-sm transition-colors no-underline {{ $navActive(['services.video-consult', 'video-consult']) }}">Video Consult</a></li>
             <li><a href="{{ route('lab.index') }}" class="text-sm transition-colors no-underline {{ $navActive(['lab.*', 'lab-tests.*']) }}">Lab Tests</a></li>
-            <li><a href="{{ route('surgeries.index') }}" class="text-sm transition-colors no-underline {{ $navActive(['services.surgeries', 'surgeries']) }}">Surgeries</a></li>
+            <li>
+            <a href="{{ route('services.surgeries') }}"
+            class="text-sm transition-colors no-underline {{ $navActive('services.surgeries') }}">
+                Surgeries
+            </a>
+            </li>
             <li>
                 <a href="{{ Route::has('chatbot.index') ? route('chatbot.index') : url('/chatbot') }}" class="inline-flex items-center gap-1.5 text-sm transition-colors no-underline {{ $navActive(['chatbot.*', 'chatbot']) }}">
                     AI Chat Bot
