@@ -48,13 +48,18 @@ class LabTestBooking extends Model
      */
     public static function normalizeStatus(?string $status): string
     {
-        return match (strtolower(str_replace(['_', '-'], ' ', (string) $status))) {
+        return static::parseStatus($status) ?? self::STATUS_PENDING;
+    }
+
+    public static function parseStatus(?string $status): ?string
+    {
+        return match (strtolower(str_replace(['_', '-'], ' ', trim((string) $status)))) {
             'pending' => self::STATUS_PENDING,
             'confirmed' => self::STATUS_CONFIRMED,
             'sample collected' => self::STATUS_SAMPLE_COLLECTED,
             'completed' => self::STATUS_COMPLETED,
             'cancelled', 'canceled' => self::STATUS_CANCELLED,
-            default => self::STATUS_PENDING,
+            default => null,
         };
     }
 
