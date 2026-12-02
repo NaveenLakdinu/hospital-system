@@ -42,9 +42,9 @@
             {{-- Main links (desktop) --}}
             <ul class="hidden md:flex items-center gap-8 flex-1">
                 <li><a href="{{ route('doctors.index') }}" class="text-sm font-semibold text-emerald-600 transition-colors">Find Doctors</a></li>
-                <li><a href="#" class="text-sm font-medium text-slate-700 hover:text-emerald-600 transition-colors">Video Consult</a></li>
-                <li><a href="#" class="text-sm font-medium text-slate-700 hover:text-emerald-600 transition-colors">Lab Tests</a></li>
-                <li><a href="#" class="text-sm font-medium text-slate-700 hover:text-emerald-600 transition-colors">Surgeries</a></li>
+                <li><a href="{{ route('services.video-consult') }}" class="text-sm font-medium text-slate-700 hover:text-emerald-600 transition-colors">Video Consult</a></li>
+                <li><a href="{{ route('lab-tests.index') }}" class="text-sm font-medium text-slate-700 hover:text-emerald-600 transition-colors">Lab Tests</a></li>
+                <li><a href="{{ route('services.surgeries') }}" class="text-sm font-medium text-slate-700 hover:text-emerald-600 transition-colors">Surgeries</a></li>
             </ul>
 
             {{-- Right utilities (desktop) --}}
@@ -84,9 +84,9 @@
         {{-- Mobile menu panel --}}
         <div x-show="mobileOpen" x-cloak x-transition class="md:hidden border-t border-slate-100 bg-white px-6 py-5 space-y-4">
             <a href="{{ route('doctors.index') }}" class="block text-sm font-semibold text-emerald-600">Find Doctors</a>
-            <a href="#" class="block text-sm font-medium text-slate-700">Video Consult</a>
-            <a href="#" class="block text-sm font-medium text-slate-700">Lab Tests</a>
-            <a href="#" class="block text-sm font-medium text-slate-700">Surgeries</a>
+            <a href="{{ route('services.video-consult') }}" class="block text-sm font-medium text-slate-700">Video Consult</a>
+            <a href="{{ route('lab-tests.index') }}" class="block text-sm font-medium text-slate-700">Lab Tests</a>
+            <a href="{{ route('services.surgeries') }}" class="block text-sm font-medium text-slate-700">Surgeries</a>
             @auth
                 <div class="pt-2 border-t border-slate-100 flex items-center justify-between">
                     <div class="flex items-center gap-2.5">
@@ -311,6 +311,9 @@
                     <form method="POST" action="{{ route('appointments.store', $doctor->id) }}" novalidate>
                         @csrf
 
+                        <x-input-error :messages="$errors->get('online_booking')" class="mb-4" />
+
+
                         <div class="space-y-5">
 
                             {{-- ─── Field 1: Patient Info (Read-only) ─── --}}
@@ -337,7 +340,8 @@
                                     type="date"
                                     id="appointment_date"
                                     name="appointment_date"
-                                    min="{{ date('Y-m-d') }}"
+                                    min="{{ now()->toDateString() }}"
+                                    @if ($maxBookingDate) max="{{ $maxBookingDate }}" @endif
                                     value="{{ old('appointment_date') }}"
                                     required
                                     class="w-full rounded-xl border px-4 py-3 text-sm text-slate-800 shadow-sm placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-offset-0 transition-all
