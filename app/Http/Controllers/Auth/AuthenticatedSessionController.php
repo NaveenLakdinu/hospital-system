@@ -7,7 +7,6 @@ use App\Http\Requests\Auth\LoginRequest;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Route;
 use Illuminate\View\View;
 
 class AuthenticatedSessionController extends Controller
@@ -35,17 +34,9 @@ class AuthenticatedSessionController extends Controller
             'last_login_at' => now(),
         ])->save();
 
-        return match ($user->role) {
-            'admin'      => Route::has('admin.dashboard') ? redirect()->route('admin.dashboard') : redirect()->route('home'),
-            'doctor'     => Route::has('doctor.dashboard') ? redirect()->route('doctor.dashboard') : redirect()->route('home'),
-            'nurse'      => Route::has('nurse.profile')
-                ? redirect()->route('nurse.profile')
-                : (Route::has('nurse.dashboard') ? redirect()->route('nurse.dashboard') : redirect()->route('home')),
-            'pharmacist' => Route::has('pharmacist.dashboard')
-                ? redirect()->route('pharmacist.dashboard')
-                : (Route::has('pharmacy.dashboard') ? redirect()->route('pharmacy.dashboard') : redirect()->route('home')),
-            default      => redirect()->route('home'),
-        };
+        return $user->isPatient()
+            ? redirect()->intended(route('home'))
+            : redirect()->route($user->portalRoute());
     }
 
     /**
