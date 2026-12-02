@@ -1,0 +1,140 @@
+.staff-portal {
+    min-height: 100vh;
+}
+
+.staff-dashboard-content {
+    container: staff-dashboard / inline-size;
+    min-width: 0;
+}
+
+.staff-sidebar {
+    box-sizing: border-box;
+    background: #fff;
+    border-bottom: 1px solid #e2e8f0;
+    color: #182236;
+    padding: 16px;
+}
+
+.staff-sidebar-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.staff-sidebar-mark {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #10b981, #059669);
+    color: #fff;
+    font-size: 26px;
+    box-shadow: 0 5px 12px rgb(16 185 129 / 24%);
+}
+
+.staff-sidebar-brand strong,
+.staff-sidebar-brand small {
+    display: block;
+}
+
+.staff-sidebar-brand strong span {
+    color: #059669;
+}
+
+.staff-sidebar-brand small {
+    margin-top: 3px;
+    color: #475569;
+    font-size: 12px;
+}
+
+.staff-sidebar-menu summary {
+    padding: 9px 11px;
+    border-radius: 10px;
+    color: #047857;
+    background: #ecfdf5;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.staff-sidebar-menu nav {
+    margin-top: 8px;
+}
+
+.staff-sidebar-link {
+    display: flex;
+    align-items: center;
+    box-sizing: border-box;
+    gap: 10px;
+    min-height: 42px;
+    width: 100%;
+    padding: 10px 12px;
+    margin-bottom: 4px;
+    border: 0;
+    border-radius: 12px;
+    background: transparent;
+    color: #475569;
+    font: 600 14px/1.4 Arial, sans-serif;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.staff-sidebar-link svg {
+    flex: 0 0 18px;
+    color: #059669;
+}
+
+.staff-sidebar-link:hover {
+    background: #ecfdf5;
+    color: #047857;
+}
+
+.staff-sidebar-link[aria-current="page"] {
+    background: #d1fae5;
+    color: #047857;
+    font-weight: 700;
+}
+
+.staff-sidebar-logout {
+    border-top: 1px solid #e2e8f0;
+    padding-top: 12px;
+    margin-top: 18px;
+}
+
+.staff-sidebar-logout .staff-sidebar-link,
+.staff-sidebar-logout svg {
+    color: #b91c1c;
+}
+
+.staff-sidebar-logout .staff-sidebar-link:hover {
+    background: #fef2f2;
+}
+
+@media (min-width: 1024px) {
+    .staff-portal {
+        display: grid;
+        grid-template-columns: 228px minmax(0, 1fr);
+        align-items: start;
+    }
+
+    .staff-sidebar {
+        position: sticky;
+        top: 0;
+        height: 100vh;
+        overflow-y: auto;
+        border-right: 1px solid #e2e8f0;
+        border-bottom: 0;
+        padding-top: 24px;
+    }
+
+    .staff-sidebar-brand {
+        margin-bottom: 24px;
+    }
+
+    .staff-sidebar-menu summary {
+        display: none;
+    }
+}
