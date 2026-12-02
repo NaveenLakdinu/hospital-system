@@ -48,9 +48,9 @@
             {{-- Desktop nav links --}}
             <ul class="hidden md:flex items-center gap-8 flex-1">
                 <li><a href="{{ route('doctors.index') }}" class="text-sm font-medium text-slate-700 hover:text-emerald-600 transition-colors">Find Doctors</a></li>
-                <li><a href="#" class="text-sm font-medium text-slate-700 hover:text-emerald-600 transition-colors">Video Consult</a></li>
-                <li><a href="#" class="text-sm font-medium text-slate-700 hover:text-emerald-600 transition-colors">Lab Tests</a></li>
-                <li><a href="#" class="text-sm font-medium text-slate-700 hover:text-emerald-600 transition-colors">Surgeries</a></li>
+                <li><a href="{{ route('services.video-consult') }}" class="text-sm font-medium text-slate-700 hover:text-emerald-600 transition-colors">Video Consult</a></li>
+                <li><a href="{{ route('lab-tests.index') }}" class="text-sm font-medium text-slate-700 hover:text-emerald-600 transition-colors">Lab Tests</a></li>
+                <li><a href="{{ route('services.surgeries') }}" class="text-sm font-medium text-slate-700 hover:text-emerald-600 transition-colors">Surgeries</a></li>
                 <li>
                     <a href="{{ route('appointments.index') }}"
                        class="text-sm font-semibold text-emerald-600 transition-colors">
@@ -94,9 +94,9 @@
         {{-- Mobile menu --}}
         <div x-show="mobileOpen" x-cloak x-transition class="md:hidden border-t border-slate-100 bg-white px-6 py-5 space-y-4">
             <a href="{{ route('doctors.index') }}" class="block text-sm font-medium text-slate-700">Find Doctors</a>
-            <a href="#" class="block text-sm font-medium text-slate-700">Video Consult</a>
-            <a href="#" class="block text-sm font-medium text-slate-700">Lab Tests</a>
-            <a href="#" class="block text-sm font-medium text-slate-700">Surgeries</a>
+            <a href="{{ route('services.video-consult') }}" class="block text-sm font-medium text-slate-700">Video Consult</a>
+            <a href="{{ route('lab-tests.index') }}" class="block text-sm font-medium text-slate-700">Lab Tests</a>
+            <a href="{{ route('services.surgeries') }}" class="block text-sm font-medium text-slate-700">Surgeries</a>
             <a href="{{ route('appointments.index') }}" class="block text-sm font-semibold text-emerald-600">My Appointments</a>
             @auth
                 <div class="pt-2 border-t border-slate-100 flex items-center justify-between">
@@ -179,6 +179,8 @@
         {{-- ============================================================ --}}
         {{-- FLASH: SUCCESS BANNER                                         --}}
         {{-- ============================================================ --}}
+        <x-input-error :messages="$errors->get('appointment')" class="mb-4" />
+
         @if (session('success'))
             <div class="mb-6 flex items-start gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-4"
                  x-data="{ show: true }" x-show="show"
@@ -367,7 +369,7 @@
                 {{-- ── Card Footer / Actions (mt-auto pushes it down) ── --}}
                 <div class="mt-auto border-t border-slate-100">
 
-                    @if ($appointment->status === 'Confirmed' || $appointment->status === 'Pending')
+                    @if (in_array($appointment->status, ['Confirmed', 'Pending'], true) && ! $appointment->consultation_started_at)
                         <div class="px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
                             <p class="text-xs text-slate-400 flex items-center gap-1.5">
                                 <svg class="w-3.5 h-3.5 text-amber-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
