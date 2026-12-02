@@ -178,22 +178,29 @@
             </div>
 
             <nav>
-                <a href="{{ route('pharmacy.dashboard') }}" class="nav-item-link {{ request()->routeIs('pharmacy.dashboard') || request()->routeIs('pharmacist.dashboard') ? 'active' : '' }}">
+                <a href="{{ route('pharmacist.dashboard') }}" class="nav-item-link {{ request()->routeIs('pharmacist.dashboard') ? 'active' : '' }}">
                     <i class="bi bi-house-door-fill"></i> Dashboard
                 </a>
-                <a href="{{ route('pharmacy.profile.edit') }}" class="nav-item-link {{ request()->routeIs('pharmacy.profile.edit') ? 'active' : '' }}">
+                <a href="{{ route('pharmacist.profile.edit') }}" class="nav-item-link {{ request()->routeIs('pharmacist.profile.edit') ? 'active' : '' }}">
                     <i class="bi bi-person-gear"></i> Edit Profile
                 </a>
-                <a href="{{ route('pharmacy.inventory.index') }}" class="nav-item-link {{ request()->routeIs('pharmacy.inventory.index') ? 'active' : '' }}">
+                <a href="{{ route('pharmacist.medicines.index') }}" class="nav-item-link {{ request()->routeIs('pharmacist.medicines.index') ? 'active' : '' }}">
                     <i class="bi bi-capsule"></i> Medicine Inventory
                 </a>
-                <a href="{{ route('pharmacy.notes.index') }}" class="nav-item-link {{ request()->routeIs('pharmacy.notes.index') ? 'active' : '' }}">
+                <a href="{{ route('pharmacist.prescriptions.index') }}" class="nav-item-link {{ request()->routeIs('pharmacist.prescriptions.index') ? 'active' : '' }}">
                     <i class="bi bi-file-earmark-medical"></i> Received Notes
                 </a>
 
                 <hr class="my-2 text-muted opacity-25">
 
                 <!-- Logout Button -->
+                <a href="{{ route('pharmacist.doctor-records') }}" class="nav-item-link {{ request()->routeIs('pharmacist.doctor-records') ? 'active' : '' }}">
+                    <i class="bi bi-person-vcard"></i> Doctor Records
+                </a>
+                <a href="{{ route('pharmacist.reports') }}" class="nav-item-link {{ request()->routeIs('pharmacist.reports') ? 'active' : '' }}">
+                    <i class="bi bi-bar-chart"></i> Reports
+                </a>
+
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
                     <button type="submit" class="nav-item-link logout-link">
@@ -228,7 +235,7 @@
 
             <div class="d-flex align-items-center gap-3">
                 <!-- Notification Bell -->
-                <a href="{{ route('pharmacy.notes.index') }}" class="btn btn-light rounded-circle position-relative p-2 border">
+                <a href="{{ route('pharmacist.prescriptions.index') }}" class="btn btn-light rounded-circle position-relative p-2 border">
                     <i class="bi bi-bell fs-5 text-dark"></i>
                     <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size: 10px;">
                         {{ \App\Models\DoctorMedicineNote::where('status', 'Received')->count() }}
@@ -246,7 +253,7 @@
                     </button>
                     <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 rounded-3 mt-2">
                         <li>
-                            <a class="dropdown-item small py-2" href="{{ route('pharmacy.profile.edit') }}">
+                            <a class="dropdown-item small py-2" href="{{ route('pharmacist.profile.edit') }}">
                                 <i class="bi bi-person-gear me-2 text-success"></i> Edit Profile
                             </a>
                         </li>
@@ -275,6 +282,16 @@
             <div class="alert alert-danger alert-dismissible fade show rounded-4 border-0 shadow-sm mb-4" role="alert">
                 <i class="bi bi-exclamation-triangle-fill me-2"></i> {{ session('error') }}
                 <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        @endif
+
+        @if ($errors->any())
+            <div class="alert alert-danger rounded-4" role="alert">
+                <ul class="mb-0">
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
             </div>
         @endif
 
