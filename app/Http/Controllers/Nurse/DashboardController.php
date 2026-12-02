@@ -14,8 +14,12 @@ class DashboardController extends Controller
      */
    public function index(Request $request)
 {
-    $search = trim($request->get('search', ''));
-    $sort = $request->get('sort', 'token');
+    $filters = $request->validate([
+        'search' => ['nullable', 'string', 'max:255'],
+        'sort' => ['nullable', 'in:token,time'],
+    ]);
+    $search = trim($filters['search'] ?? '');
+    $sort = $filters['sort'] ?? 'token';
 
     /*
     |--------------------------------------------------------------------------
