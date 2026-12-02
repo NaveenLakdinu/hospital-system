@@ -14,6 +14,12 @@ class AppointmentController extends Controller
      */
     public function index(Request $request)
     {
+        $request->validate([
+            'date' => ['nullable', 'date_format:Y-m-d'],
+            'doctor_id' => ['nullable', 'integer'],
+            'status' => ['nullable', 'string', 'max:25'],
+        ]);
+
         $query = Appointment::with(['patient', 'doctor.user', 'approvedBy']);
 
         // Filter by Specific Date
