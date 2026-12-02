@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\LabTestBooking;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class LabBookingController extends Controller
@@ -15,6 +16,12 @@ class LabBookingController extends Controller
      */
     public function index(Request $request): View
     {
+        $request->validate([
+            'search' => ['nullable', 'string', 'max:255'],
+            'status' => ['nullable', 'string', 'max:50'],
+            'date' => ['nullable', 'date_format:Y-m-d'],
+        ]);
+
         $totalCount = LabTestBooking::count();
         $pendingCount = LabTestBooking::whereIn('status', ['Pending', 'pending'])->count();
         $sampleCollectedCount = LabTestBooking::whereIn('status', ['Sample Collected', 'sample_collected'])->count();
@@ -76,7 +83,10 @@ class LabBookingController extends Controller
             'staff_notes' => ['nullable', 'string', 'max:1000'],
         ]);
 
-        $normalizedStatus = LabTestBooking::normalizeStatus($validated['status']);
+        $normalizedStatus = LabTestBooking::parseStatus($validated['status']);
+        if ($normalizedStatus === null) {
+            throw ValidationException::withMessages(['status' => 'Select a valid lab booking status.']);
+        }
 
         $attributes = [
             'status' => $normalizedStatus,
@@ -86,7 +96,7 @@ class LabBookingController extends Controller
             $attributes['staff_notes'] = $validated['staff_notes'];
         }
 
-        if ($normalizedStatus === LabTestBooking::STATUS_COMPLETED) {
+        if ($normalizedStatus === LabTestBooking::STATUS_COMPLETED && ! $labBooking->completed_at) {
             $attributes['completed_at'] = now();
         }
 
