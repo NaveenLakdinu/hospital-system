@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\LabTestBooking;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class LabBookingController extends Controller
@@ -15,6 +16,12 @@ class LabBookingController extends Controller
      */
     public function index(Request $request): View
     {
+        $request->validate([
+            'search' => ['nullable', 'string', 'max:255'],
+            'status' => ['nullable', 'string', 'max:50'],
+            'date' => ['nullable', 'date_format:Y-m-d'],
+        ]);
+
         $today = now()->toDateString();
 
         $totalCount = LabTestBooking::count();
@@ -76,7 +83,10 @@ class LabBookingController extends Controller
             'staff_notes' => ['nullable', 'string', 'max:1000'],
         ]);
 
-        $normalizedStatus = LabTestBooking::normalizeStatus($validated['status']);
+        $normalizedStatus = LabTestBooking::parseStatus($validated['status']);
+        if ($normalizedStatus === null) {
+            throw ValidationException::withMessages(['status' => 'Select a valid lab booking status.']);
+        }
 
         $attributes = [
             'status' => $normalizedStatus,
