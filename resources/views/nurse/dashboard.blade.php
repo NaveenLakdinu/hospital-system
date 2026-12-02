@@ -13,6 +13,8 @@
     <title>Nurse Dashboard</title>
 
 
+    <link rel="stylesheet" href="{{ asset('css/staff-portal.css') }}">
+
     <style>
 
         * {
@@ -1556,7 +1558,7 @@
            RESPONSIVE
         ======================================== */
 
-        @media(max-width: 1100px) {
+        @container staff-dashboard (max-width: 1100px) {
 
             .stats-grid {
 
@@ -1595,7 +1597,7 @@
         }
 
 
-        @media(max-width: 750px) {
+        @container staff-dashboard (max-width: 750px) {
 
             .page {
 
@@ -1741,7 +1743,7 @@
                 &&
                 in_array(
                     $appointment->status,
-                    ['confirmed', 'pending']
+                    ['Confirmed', 'Pending']
                 );
 
         }
@@ -1759,7 +1761,7 @@
     $completedToday = $todayAppointments
         ->where(
             'status',
-            'completed'
+            'Completed'
         )
         ->count();
 
@@ -1767,6 +1769,9 @@
 
 
 
+<div class="staff-portal">
+    <x-staff-sidebar portal="nurse" />
+    <div class="staff-dashboard-content">
 <div class="page">
 
 
@@ -2334,7 +2339,7 @@
          TODAY QUEUE
     ====================================== -->
 
-    <div class="queue-card">
+    <div class="queue-card" id="patient-queue">
 
 
         <div class="section-heading">
@@ -2584,7 +2589,7 @@
 
                             @if(
                                 !$appointment->consultation_started_at &&
-                                $appointment->status !== 'completed'
+                                $appointment->status !== 'Completed'
                             )
 
                                 <form
@@ -3200,6 +3205,9 @@
 
 </div>
 
+
+    </div>
+</div>
 
 </body>
 
