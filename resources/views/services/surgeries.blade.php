@@ -22,7 +22,7 @@
 
 <body
     class="bg-white text-slate-900 antialiased"
-    x-data="{ showAuthModal: false }"
+    x-data="{ mobileOpen: false, showAuthModal: false }"
 >
 
     {{-- Shared Navbar --}}
@@ -59,7 +59,7 @@
 
                     <div class="mt-8 flex flex-col sm:flex-row gap-3">
                         <a
-                            href="{{ auth()->check() ? route('doctors.index') : '#' }}"
+                            href="{{ auth()->check() ? route('doctors.index') : route('login') }}"
                             @guest
                                 @click.prevent="showAuthModal = true"
                             @endguest
@@ -235,7 +235,7 @@
                     <a
                         href="{{ auth()->check()
                             ? route('doctors.index', ['query' => $specialty['search']])
-                            : '#' }}
+                            : route('login') }}
                         @guest
                             @click.prevent="showAuthModal = true"
                         @endguest
@@ -433,7 +433,7 @@
                 <div class="flex flex-wrap gap-5 text-sm">
                     <a href="{{ route('doctors.index') }}" class="transition hover:text-white">Find Doctors</a>
                     <a href="{{ route('services.surgeries') }}" class="text-white">Surgeries</a>
-                    <a href="{{ Route::has('lab.index') ? route('lab.index') : '#' }}" class="transition hover:text-white">Lab Tests</a>
+                    <a href="{{ Route::has('lab-tests.index') ? route('lab-tests.index') : '#' }}" class="transition hover:text-white">Lab Tests</a>
                     <a href="{{ Route::has('chatbot.index') ? route('chatbot.index') : '#' }}" class="transition hover:text-white">AI Chat Bot</a>
                 </div>
             </div>
