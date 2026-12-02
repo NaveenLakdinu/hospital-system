@@ -10,6 +10,8 @@ class DoctorSchedule extends Model
 {
     use HasFactory;
 
+    public const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+
     protected $fillable = [
         'doctor_id',
         'day_of_week',
