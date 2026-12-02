@@ -13,6 +13,7 @@ use App\Http\Controllers\ChatbotController;
 use App\Http\Controllers\LabTestController;
 
 // Doctor Portal
+use App\Http\Controllers\Doctor\AvailabilityController;
 use App\Http\Controllers\Doctor\DashboardController;
 use App\Http\Controllers\Doctor\ConsultationController;
 use App\Http\Controllers\Doctor\PrescriptionController;
@@ -26,11 +27,20 @@ use App\Http\Controllers\Admin\PharmacistController as AdminPharmacistController
 use App\Http\Controllers\Admin\PatientController as AdminPatientController;
 use App\Http\Controllers\Admin\ReportController as AdminReportController;
 
+use App\Http\Controllers\Admin\ProfileController as AdminProfileController;
+use App\Http\Controllers\Admin\SettingController as AdminSettingController;
+use App\Http\Controllers\Admin\SpecialtyController as AdminSpecialtyController;
+use App\Http\Controllers\Admin\RoomController as AdminRoomController;
+use App\Http\Controllers\Admin\LabBookingController as AdminLabBookingController;
+
 // Nurse Portal
 use App\Http\Controllers\Nurse\DashboardController as NurseDashboardController;
 use App\Http\Controllers\Nurse\ProfileController as NurseProfileController;
 use App\Http\Controllers\Nurse\VitalSignController;
 use App\Http\Controllers\Nurse\WalkInController;
+
+use App\Http\Controllers\Nurse\AppointmentTriageController;
+use App\Http\Controllers\Nurse\LabBookingController as NurseLabBookingController;
 
 // Pharmacy
 use App\Http\Controllers\PharmacyController;
@@ -109,6 +119,9 @@ Route::middleware(['auth', 'role:admin'])
         )->name('doctors.store');
 
 
+        Route::get('/doctors/{doctor}/edit', [AdminDoctorController::class, 'edit'])->name('doctors.edit');
+        Route::put('/doctors/{doctor}',      [AdminDoctorController::class, 'update'])->name('doctors.update');
+
         Route::delete(
             '/doctors/{doctor}',
             [AdminDoctorController::class, 'destroy']
@@ -138,6 +151,9 @@ Route::middleware(['auth', 'role:admin'])
             [AdminPharmacistController::class, 'store']
         )->name('pharmacists.store');
 
+
+        Route::get('/pharmacists/{pharmacist}/edit', [AdminPharmacistController::class, 'edit'])->name('pharmacists.edit');
+        Route::put('/pharmacists/{pharmacist}',     [AdminPharmacistController::class, 'update'])->name('pharmacists.update');
 
         Route::delete(
             '/pharmacists/{pharmacist}',
@@ -240,6 +256,33 @@ Route::middleware(['auth', 'role:admin'])
             [AdminReportController::class, 'exportCsv']
         )->name('reports.exportCsv');
 
+        Route::get('/reports/export', [AdminReportController::class, 'exportCsv'])->name('reports.export');
+
+        // Admin Profile
+        Route::get('/profile', [AdminProfileController::class, 'edit'])->name('profile.edit');
+        Route::patch('/profile', [AdminProfileController::class, 'update'])->name('profile.update');
+        Route::put('/profile/password', [AdminProfileController::class, 'updatePassword'])->name('profile.password');
+        Route::post('/profile/avatar', [AdminProfileController::class, 'updateAvatar'])->name('profile.avatar');
+        Route::delete('/profile/avatar', [AdminProfileController::class, 'destroyAvatar'])->name('profile.avatar.destroy');
+
+        // Clinic Settings
+        Route::get('/settings',               [AdminSettingController::class, 'index'])->name('settings.index');
+        Route::post('/settings/general',      [AdminSettingController::class, 'updateGeneral'])->name('settings.general');
+        Route::post('/settings/rules',        [AdminSettingController::class, 'updateRules'])->name('settings.rules');
+        Route::post('/settings/announcement', [AdminSettingController::class, 'updateAnnouncement'])->name('settings.announcement');
+        Route::post('/specialties',                     [AdminSpecialtyController::class, 'store'])->name('specialties.store');
+        Route::patch('/specialties/{specialty}/toggle', [AdminSpecialtyController::class, 'toggle'])->name('specialties.toggle');
+        Route::put('/specialties/{specialty}',          [AdminSpecialtyController::class, 'update'])->name('specialties.update');
+        Route::delete('/specialties/{specialty}',       [AdminSpecialtyController::class, 'destroy'])->name('specialties.destroy');
+        Route::post('/rooms',               [AdminRoomController::class, 'store'])->name('rooms.store');
+        Route::patch('/rooms/{room}/toggle', [AdminRoomController::class, 'toggle'])->name('rooms.toggle');
+        Route::delete('/rooms/{room}',       [AdminRoomController::class, 'destroy'])->name('rooms.destroy');
+
+        // Laboratory
+        Route::get('/lab-bookings',                        [AdminLabBookingController::class, 'index'])->name('lab-bookings.index');
+        Route::patch('/lab-bookings/{labBooking}/status',  [AdminLabBookingController::class, 'updateStatus'])->name('lab-bookings.update-status');
+        Route::delete('/lab-bookings/{labBooking}',        [AdminLabBookingController::class, 'destroy'])->name('lab-bookings.destroy');
+
     });
 
 
@@ -263,6 +306,12 @@ Route::middleware(['auth', 'role:doctor'])
             '/doctor/dashboard',
             [DashboardController::class, 'dashboard']
         )->name('doctor.dashboard');
+
+        Route::get('/doctor/availability', [AvailabilityController::class, 'edit'])
+            ->name('doctor.availability.edit');
+
+        Route::put('/doctor/availability', [AvailabilityController::class, 'update'])
+            ->name('doctor.availability.update');
 
 
         /*
@@ -450,6 +499,11 @@ Route::middleware(['auth', 'role:nurse'])
             [WalkInController::class, 'store']
         )->name('nurse.walkins.store');
 
+        Route::post('/nurse/appointments/{appointment}/approve', [AppointmentTriageController::class, 'approve'])->name('nurse.appointments.approve');
+        Route::patch('/nurse/appointments/{appointment}/vitals', [AppointmentTriageController::class, 'updateVitals'])->name('nurse.appointments.vitals');
+        Route::get('/nurse/lab-bookings',                       [NurseLabBookingController::class, 'index'])->name('nurse.lab-bookings.index');
+        Route::patch('/nurse/lab-bookings/{labBooking}/status', [NurseLabBookingController::class, 'updateStatus'])->name('nurse.lab-bookings.update-status');
+
     });
 
 
@@ -483,6 +537,8 @@ Route::middleware(['auth', 'role:pharmacist'])
         |--------------------------------------------------------------------------
         */
 
+        Route::get('/profile/edit', [PharmacyController::class, 'editProfile'])->name('profile.edit');
+
         Route::match(
             ['post', 'put'],
             '/profile',
@@ -507,6 +563,11 @@ Route::middleware(['auth', 'role:pharmacist'])
             [PharmacyController::class, 'storeMedicine']
         )->name('medicines.store');
 
+
+        Route::put('/medicines/{medicine}', [PharmacyController::class, 'updateMedicine'])->name('medicines.update');
+        Route::delete('/medicines/{medicine}', [PharmacyController::class, 'destroyMedicine'])->name('medicines.destroy');
+        Route::get('/doctor-records', [PharmacyController::class, 'doctorRecords'])->name('doctor-records');
+        Route::get('/reports', [PharmacyController::class, 'reports'])->name('reports');
 
         /*
         |--------------------------------------------------------------------------
@@ -577,7 +638,7 @@ Route::middleware(['auth'])
         Route::get(
             '/lab-tests',
             [LabTestController::class, 'index']
-        )->name('lab.index');
+        )->name('lab-tests.index');
 
 
         Route::post(
@@ -645,11 +706,15 @@ Route::middleware(['auth'])
             fn() => view('depression_anxiety.info')
         )->name('depression_anxiety.info');
 
+        Route::view('/concerns/depression-anxiety', 'depression_anxiety.info')->name('concerns.depression_anxiety');
+
 
         Route::get(
             '/child-feeding-info',
             fn() => view('child_feeding.info')
         )->name('child_feeding.info');
+
+        Route::view('/concerns/child-feeding', 'child_feeding.info')->name('concerns.child_feeding');
 
 
         Route::get(
@@ -657,11 +722,15 @@ Route::middleware(['auth'])
             fn() => view('cold_cough_fever.info')
         )->name('cold_cough_fever.info');
 
+        Route::view('/concerns/cold-cough-fever', 'cold_cough_fever.info')->name('concerns.cold_cough_fever');
+
 
         Route::get(
             '/joint-pain-info',
             fn() => view('joint_pain.info')
         )->name('joint_pain.info');
+
+        Route::view('/concerns/joint-pain', 'joint_pain.info')->name('concerns.joint_pain');
 
 
         Route::get(
@@ -669,11 +738,15 @@ Route::middleware(['auth'])
             fn() => view('skin.info')
         )->name('skin.info');
 
+        Route::view('/concerns/skin', 'skin.info')->name('concerns.skin');
+
 
         Route::get(
             '/pregnancy-info',
             fn() => view('pregnancy.info')
         )->name('pregnancy.info');
+
+        Route::view('/concerns/pregnancy', 'pregnancy.info')->name('concerns.pregnancy');
 
     });
 
