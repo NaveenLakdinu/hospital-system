@@ -7,6 +7,8 @@
 
     <title>Doctor Dashboard</title>
 
+    <link rel="stylesheet" href="{{ asset('css/staff-portal.css') }}">
+
     <style>
         * {
             box-sizing: border-box;
@@ -237,7 +239,7 @@
 
 /* RESPONSIVE */
 
-@media(max-width: 750px) {
+@container staff-dashboard (max-width: 750px) {
 
     .main-navbar {
         flex-direction: column;
@@ -910,7 +912,7 @@
 
         /* RESPONSIVE */
 
-        @media(max-width: 1150px) {
+        @container staff-dashboard (max-width: 1150px) {
             .patient-card {
                 grid-template-columns:
                     60px
@@ -930,7 +932,7 @@
             }
         }
 
-        @media(max-width: 950px) {
+        @container staff-dashboard (max-width: 950px) {
             .stats-grid {
                 grid-template-columns: repeat(2, 1fr);
             }
@@ -940,7 +942,7 @@
             }
         }
 
-        @media(max-width: 700px) {
+        @container staff-dashboard (max-width: 700px) {
             .page {
                 padding: 14px;
             }
@@ -1011,9 +1013,9 @@
 
     $waitingToday = $todaysAppointments->where('status', 'waiting')->count();
 
-    $completedToday = $todaysAppointments->where('status', 'completed')->count();
+    $completedToday = $todaysAppointments->where('status', 'Completed')->count();
 
-    $nurseCheckToday = $todaysAppointments->where('status', 'confirmed')->count();
+    $nurseCheckToday = $todaysAppointments->where('status', 'Confirmed')->count();
 
     $upcomingGrouped = $upcomingAppointments->groupBy(function ($appointment) {
         return \Carbon\Carbon::parse($appointment->appointment_date)
@@ -1033,6 +1035,9 @@
 @endphp
 
 
+<div class="staff-portal">
+    <x-staff-sidebar portal="doctor" />
+    <div class="staff-dashboard-content">
 <div class="page">
 
     <!-- TOP BAR -->
@@ -1399,7 +1404,7 @@
 
     <!-- TODAY'S PATIENTS -->
 
-    <div class="section-card">
+    <div class="section-card" id="patient-queue">
 
         <div class="section-header">
 
@@ -1564,7 +1569,9 @@
 
                         <div>
 
-                            @if(!$appointment->isNurseApproved())
+                            @if($appointment->status === 'Cancelled')
+                                <span class="status cancelled">Cancelled</span>
+                            @elseif(!$appointment->isNurseApproved())
                                 <span class="status awaiting-nurse" style="background:#fffbeb; color:#b45309; border:1px solid #fde68a;">
                                     Awaiting Nurse Check-in
                                 </span>
@@ -1588,7 +1595,9 @@
 
                         <div class="action-area">
 
-                            @if(!$appointment->isNurseApproved())
+                            @if($appointment->status === 'Cancelled')
+                                <span class="text-muted">Appointment cancelled</span>
+                            @elseif(!$appointment->isNurseApproved())
                                 <button
                                     type="button"
                                     class="primary-btn"
@@ -1662,7 +1671,7 @@
 
                                 </form>
 
-                            @else
+                            @elseif($appointment->canStartConsultation())
 
                                 <a
                                     href="{{ route(
@@ -1829,6 +1838,9 @@
 
     </div>
 
+</div>
+
+    </div>
 </div>
 
 </body>
