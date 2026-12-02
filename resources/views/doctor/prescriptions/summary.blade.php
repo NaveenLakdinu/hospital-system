@@ -681,6 +681,13 @@
 
         <div class="footer-actions">
 
+            @if ($prescription->appointment)
+                <a href="{{ route('doctor.prescribe.create', ['appointment' => $prescription->appointment_id]) }}" class="primary-btn">
+                    Send Medicine Note to Pharmacy
+                </a>
+            @endif
+
+
             <a
                 href="{{ route('doctor.dashboard') }}"
                 class="primary-btn"
