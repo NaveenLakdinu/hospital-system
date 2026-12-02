@@ -14,7 +14,7 @@ class PharmacistController extends Controller
      */
     public function index(Request $request)
     {
-        $search = $request->query('search');
+        $search = $request->validate(['search' => ['nullable', 'string', 'max:255']])['search'] ?? null;
 
         $pharmacists = User::where('role', 'pharmacist')
             ->when($search, function ($query, $search) {
