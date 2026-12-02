@@ -53,23 +53,23 @@ class AppointmentController extends Controller
 
         $dayOfWeek = $bookingDate->format('l');
 
-        // 1. Check if the doctor has an active schedule on this day
-        $schedule = $doctor->schedules()
-            ->where('day_of_week', $dayOfWeek)
-            ->where('is_active', true)
-            ->first();
-
-        if (! $schedule) {
-            return back()->withInput()->withErrors([
-                'appointment_date' => "Dr. {$doctor->user?->name} is not available on {$dayOfWeek}s. Please choose an available clinic day.",
-            ]);
-        }
-
         $configuredCap = (int) ClinicSetting::getValue('max_tokens_per_session', '0');
-        $capacity = $configuredCap > 0 ? min($configuredCap, $schedule->max_patients) : $schedule->max_patients;
 
-        $tokenNumber = DB::transaction(function () use ($doctor, $schedule, $validated, $bookingDate, $capacity) {
-            Doctor::lockForUpdate()->findOrFail($doctor->id);
+        $tokenNumber = DB::transaction(function () use ($doctor, $dayOfWeek, $validated, $bookingDate, $configuredCap) {
+            $lockedDoctor = Doctor::lockForUpdate()->findOrFail($doctor->id);
+            $schedule = $lockedDoctor->schedules()
+                ->where('day_of_week', $dayOfWeek)
+                ->where('is_active', true)
+                ->orderBy('id')
+                ->first();
+
+            if (! $schedule) {
+                throw ValidationException::withMessages([
+                    'appointment_date' => "Dr. {$doctor->user?->name} is not available on {$dayOfWeek}s. Please choose an available clinic day.",
+                ]);
+            }
+
+            $capacity = $configuredCap > 0 ? min($configuredCap, $schedule->max_patients) : $schedule->max_patients;
             $appointments = Appointment::where('doctor_id', $doctor->id)
                 ->whereDate('appointment_date', $bookingDate->toDateString());
 
