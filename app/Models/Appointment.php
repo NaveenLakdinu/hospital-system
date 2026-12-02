@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -39,6 +40,23 @@ class Appointment extends Model
         'nurse_approved_at' => 'datetime',
     ];
 
+    protected function status(): Attribute
+    {
+        return Attribute::get(fn (string $value) => match (strtolower($value)) {
+            'pending' => 'Pending',
+            'confirmed' => 'Confirmed',
+            'completed' => 'Completed',
+            'cancelled' => 'Cancelled',
+            'waiting' => 'waiting',
+            default => $value,
+        });
+    }
+
+    public function canStartConsultation(): bool
+    {
+        return $this->isNurseApproved() && in_array($this->status, ['Confirmed', 'waiting'], true);
+    }
+
     /**
      * Get the patient (User) who booked the appointment.
      */
@@ -68,7 +86,8 @@ class Appointment extends Model
      */
     public function isNurseApproved(): bool
     {
-        return !is_null($this->nurse_approved_at);
+        return $this->nurse_approved_at !== null
+            || (in_array($this->status, ['waiting', 'Completed'], true) && $this->vitalSign !== null);
     }
 
     /**
@@ -110,6 +129,6 @@ class Appointment extends Model
     public function scopeReadyForDoctor($query)
     {
         return $query->whereNotNull('nurse_approved_at')
-                     ->whereIn('status', ['Confirmed', 'In Progress', 'In Consultation']);
+                     ->whereIn('status', ['Confirmed', 'waiting', 'In Progress', 'In Consultation']);
     }
 }
