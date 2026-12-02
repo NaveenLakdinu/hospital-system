@@ -66,8 +66,8 @@
         {{-- Main links (desktop) --}}
         <ul class="hidden md:flex items-center gap-8 flex-1">
             <li><a href="{{ route('doctors.index') }}" class="text-sm font-medium text-slate-700 hover:text-emerald-600 transition-colors">Find Doctors</a></li>
-            <li><a href="#" class="text-sm font-medium text-slate-700 hover:text-emerald-600 transition-colors">Video Consult</a></li>
-            <li><a href="#" class="text-sm font-medium text-slate-700 hover:text-emerald-600 transition-colors">Lab Tests</a></li>
+            <li><a href="{{ route('services.video-consult') }}" class="text-sm font-medium text-slate-700 hover:text-emerald-600 transition-colors">Video Consult</a></li>
+            <li><a href="{{ route('lab-tests.index') }}" class="text-sm font-medium text-slate-700 hover:text-emerald-600 transition-colors">Lab Tests</a></li>
             <li>
                 <a href="{{ route('services.surgeries') }}"
                 class="text-sm font-medium text-slate-700 hover:text-emerald-600 transition-colors">
@@ -75,7 +75,7 @@
                 </a>
             </li>
             <li>
-                <a href="#" class="inline-flex items-center gap-1.5 text-sm font-medium text-slate-700 hover:text-emerald-600 transition-colors">
+                <a href="{{ route('chatbot.index') }}" class="inline-flex items-center gap-1.5 text-sm font-medium text-slate-700 hover:text-emerald-600 transition-colors">
                     AI Chat Bot
                     <span class="relative inline-flex items-center">
                         <span class="absolute inline-flex h-full w-full rounded-full bg-sky-300 opacity-60 animate-ping"></span>
@@ -87,8 +87,8 @@
 
         {{-- Right utilities (desktop) --}}
         <div class="hidden md:flex items-center gap-6 shrink-0">
-            <a href="#" class="hidden lg:inline text-xs font-medium text-slate-400 hover:text-slate-600 transition-colors">For Providers</a>
-            <a href="#" class="hidden lg:inline text-xs font-medium text-slate-400 hover:text-slate-600 transition-colors">Security &amp; Help</a>
+            <a href="{{ route('pages.providers') }}" class="hidden lg:inline text-xs font-medium text-slate-400 hover:text-slate-600 transition-colors">For Providers</a>
+            <a href="{{ route('pages.security-help') }}" class="hidden lg:inline text-xs font-medium text-slate-400 hover:text-slate-600 transition-colors">Security &amp; Help</a>
 
             {{-- LOGGED OUT (GUEST) --}}
             @guest
@@ -137,16 +137,16 @@
     {{-- Mobile menu panel --}}
     <div x-show="mobileOpen" x-cloak x-transition class="md:hidden border-t border-slate-100 bg-white px-6 py-5 space-y-4">
         <a href="{{ route('doctors.index') }}" class="block text-sm font-medium text-slate-700">Find Doctors</a>
-        <a href="#" class="block text-sm font-medium text-slate-700">Video Consult</a>
-        <a href="#" class="block text-sm font-medium text-slate-700">Lab Tests</a>
+        <a href="{{ route('services.video-consult') }}" class="block text-sm font-medium text-slate-700">Video Consult</a>
+        <a href="{{ route('lab-tests.index') }}" class="block text-sm font-medium text-slate-700">Lab Tests</a>
         <a href="{{ route('services.surgeries') }}"
         class="block text-sm font-medium text-slate-700">
             Surgeries
         </a>
-        <a href="#" class="block text-sm font-medium text-slate-700">AI Chat Bot</a>
+        <a href="{{ route('chatbot.index') }}" class="block text-sm font-medium text-slate-700">AI Chat Bot</a>
         <div class="pt-3 border-t border-slate-100 flex items-center justify-between">
-            <a href="#" class="text-xs font-medium text-slate-400">For Providers</a>
-            <a href="#" class="text-xs font-medium text-slate-400">Security &amp; Help</a>
+            <a href="{{ route('pages.providers') }}" class="text-xs font-medium text-slate-400">For Providers</a>
+            <a href="{{ route('pages.security-help') }}" class="text-xs font-medium text-slate-400">Security &amp; Help</a>
         </div>
 
         {{-- Mobile Guest vs Auth --}}
@@ -249,7 +249,7 @@
 
             {{-- Card 2: Book Appointment — ACCENT (sky) --}}
             {{-- PRIMARY token: hover:border-emerald-200 (was hover:border-blue-200) --}}
-            <a href="{{ auth()->check() ? url('/appointments') : '#' }}"
+            <a href="{{ auth()->check() ? route('doctors.index') : route('login') }}"
                @guest @click.prevent="showAuthModal = true" @endguest
                class="group bg-white rounded-2xl border border-slate-100 p-5 sm:p-6 hover:-translate-y-1.5 hover:shadow-xl hover:border-emerald-200 transition-all duration-300">
                 {{-- ACCENT token: bg-sky-50 text-sky-500 group-hover:bg-sky-100 (was bg-teal-50 text-teal-600 group-hover:bg-teal-100) --}}
@@ -261,7 +261,7 @@
             </a>
 
             {{-- Card 3: Lab Tests — amber (unchanged, harmonizes with emerald/sky palette) --}}
-            <a href="{{ route('lab.index') }}"
+            <a href="{{ route('lab-tests.index') }}"
                class="group bg-white rounded-2xl border border-slate-100 p-5 sm:p-6 hover:-translate-y-1.5 hover:shadow-xl hover:border-emerald-200 transition-all duration-300">
                 <span class="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center mb-4 group-hover:bg-amber-100 transition-colors">
                     <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M9 3h6M10 3v6.5L4.5 18a1.8 1.8 0 001.5 2.8h12a1.8 1.8 0 001.5-2.8L14 9.5V3"/></svg>
@@ -271,7 +271,7 @@
             </a>
 
             {{-- Card 4: AI Chat Bot — violet (unchanged, harmonizes with emerald/sky palette) --}}
-            <a href="{{ auth()->check() ? url('/appointments') : '#' }}"
+            <a href="{{ auth()->check() ? route('chatbot.index') : route('login') }}"
                @guest @click.prevent="showAuthModal = true" @endguest
                class="group bg-white rounded-2xl border border-slate-100 p-5 sm:p-6 hover:-translate-y-1.5 hover:shadow-xl hover:border-emerald-200 transition-all duration-300">
                 <span class="w-12 h-12 rounded-xl bg-violet-50 text-violet-600 flex items-center justify-center mb-4 group-hover:bg-violet-100 transition-colors">
@@ -344,7 +344,7 @@
 
                 @foreach ($symptoms as $s)
 
-    <a href="{{ auth()->check() ? route($s['route']) : '#' }}"
+    <a href="{{ auth()->check() ? route($s['route']) : route('login') }}"
        @guest
            @click.prevent="showAuthModal = true"
        @endguest
@@ -401,7 +401,7 @@
                     <p class="text-slate-500 mt-2 text-sm sm:text-base">Find experienced doctors across all specialties</p>
                 </div>
                 {{-- PRIMARY token: text-emerald-600 hover:text-emerald-700 (was text-blue-600 hover:text-blue-700) --}}
-                <a href="#" class="shrink-0 inline-flex items-center gap-1.5 text-emerald-600 font-semibold text-sm hover:text-emerald-700 transition-colors">
+                <a href="{{ route('doctors.index') }}" class="shrink-0 inline-flex items-center gap-1.5 text-emerald-600 font-semibold text-sm hover:text-emerald-700 transition-colors">
                     View all specialties
                     <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
                 </a>
@@ -410,7 +410,7 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
 
                 {{-- Specialty 1: Dentist — PRIMARY (emerald, was blue) --}}
-                <a href="{{ auth()->check() ? url('/appointments') : '#' }}"
+                <a href="{{ auth()->check() ? route('doctors.index', ['specialty' => 'Dentist']) : route('login') }}"
                    @guest @click.prevent="showAuthModal = true" @endguest
                    class="bg-white rounded-2xl border border-slate-100 p-6 hover:-translate-y-1 hover:shadow-lg transition-all duration-300">
                     {{-- PRIMARY token: from-emerald-50 to-emerald-100 text-emerald-600 (was from-blue-50 to-blue-100 text-blue-600) --}}
@@ -422,7 +422,7 @@
                 </a>
 
                 {{-- Specialty 2: Gynecologist — pink (unchanged, harmonizes) --}}
-                <a href="{{ auth()->check() ? url('/appointments') : '#' }}"
+                <a href="{{ auth()->check() ? route('doctors.index', ['specialty' => 'Gynecologist']) : route('login') }}"
                    @guest @click.prevent="showAuthModal = true" @endguest
                    class="bg-white rounded-2xl border border-slate-100 p-6 hover:-translate-y-1 hover:shadow-lg transition-all duration-300">
                     <span class="w-12 h-12 rounded-xl bg-gradient-to-br from-pink-50 to-pink-100 text-pink-600 flex items-center justify-center mb-5">
@@ -433,7 +433,7 @@
                 </a>
 
                 {{-- Specialty 3: Dietitian — emerald (already in new palette, unchanged) --}}
-                <a href="{{ auth()->check() ? url('/appointments') : '#' }}"
+                <a href="{{ auth()->check() ? route('doctors.index', ['specialty' => 'Dietitian']) : route('login') }}"
                    @guest @click.prevent="showAuthModal = true" @endguest
                    class="bg-white rounded-2xl border border-slate-100 p-6 hover:-translate-y-1 hover:shadow-lg transition-all duration-300">
                     <span class="w-12 h-12 rounded-xl bg-gradient-to-br from-emerald-50 to-emerald-100 text-emerald-600 flex items-center justify-center mb-5">
@@ -444,7 +444,7 @@
                 </a>
 
                 {{-- Specialty 4: Physiotherapist — amber (unchanged, harmonizes) --}}
-                <a href="{{ auth()->check() ? url('/appointments') : '#' }}"
+                <a href="{{ auth()->check() ? route('doctors.index', ['specialty' => 'Physiotherapist']) : route('login') }}"
                    @guest @click.prevent="showAuthModal = true" @endguest
                    class="bg-white rounded-2xl border border-slate-100 p-6 hover:-translate-y-1 hover:shadow-lg transition-all duration-300">
                     <span class="w-12 h-12 rounded-xl bg-gradient-to-br from-amber-50 to-amber-100 text-amber-600 flex items-center justify-center mb-5">
@@ -485,10 +485,10 @@
                 <div>
                     <h4 class="text-white font-semibold text-sm mb-4">For Patients</h4>
                     <ul class="space-y-2.5 text-sm">
-                        <li><a href="#" class="hover:text-white transition-colors">Find Doctors</a></li>
-                        <li><a href="#" class="hover:text-white transition-colors">Video Consult</a></li>
-                        <li><a href="#" class="hover:text-white transition-colors">Lab Tests</a></li>
-                        <li><a href="#" class="hover:text-white transition-colors">Surgeries</a></li>
+                        <li><a href="{{ route('doctors.index') }}" class="hover:text-white transition-colors">Find Doctors</a></li>
+                        <li><a href="{{ route('services.video-consult') }}" class="hover:text-white transition-colors">Video Consult</a></li>
+                        <li><a href="{{ route('lab-tests.index') }}" class="hover:text-white transition-colors">Lab Tests</a></li>
+                        <li><a href="{{ route('services.surgeries') }}" class="hover:text-white transition-colors">Surgeries</a></li>
                     </ul>
                 </div>
 
@@ -496,7 +496,7 @@
                     <h4 class="text-white font-semibold text-sm mb-4">For Providers</h4>
                     <ul class="space-y-2.5 text-sm">
                         <li><a href="#" class="hover:text-white transition-colors">List Your Practice</a></li>
-                        <li><a href="#" class="hover:text-white transition-colors">Clinic Dashboard</a></li>
+                        <li><a href="{{ auth()->guest() ? route('login') : route(auth()->user()->isPatient() ? 'dashboard' : auth()->user()->portalRoute()) }}" class="hover:text-white transition-colors">Clinic Dashboard</a></li>
                         <li><a href="#" class="hover:text-white transition-colors">API &amp; Integrations</a></li>
                     </ul>
                 </div>
@@ -504,9 +504,9 @@
                 <div>
                     <h4 class="text-white font-semibold text-sm mb-4">Company</h4>
                     <ul class="space-y-2.5 text-sm">
-                        <li><a href="#" class="hover:text-white transition-colors">Security &amp; Help</a></li>
+                        <li><a href="{{ route('pages.security-help') }}" class="hover:text-white transition-colors">Security &amp; Help</a></li>
                         <li><a href="#" class="hover:text-white transition-colors">Privacy Policy</a></li>
-                        <li><a href="#" class="hover:text-white transition-colors">Contact Us</a></li>
+                        <li><a href="{{ route('pages.security-help') }}#contact" class="hover:text-white transition-colors">Contact Us</a></li>
                     </ul>
                 </div>
             </div>
