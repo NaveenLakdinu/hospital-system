@@ -170,7 +170,7 @@
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
                         </svg>
                     </button>
-                    <div x-show="activeAccordion === 1" x-collapse x-cloak class="px-6 pb-5 text-sm text-slate-600 leading-relaxed border-t border-slate-100 pt-3">
+                    <div x-show="activeAccordion === 1" x-transition.opacity x-cloak class="px-6 pb-5 text-sm text-slate-600 leading-relaxed border-t border-slate-100 pt-3">
                         Visit the <a href="{{ route('doctors.index') }}" class="text-emerald-600 font-semibold underline">Find Doctors</a> page to choose your doctor, select an available date and time slot, and confirm your booking. If you prefer online consultations, select a video-capable slot and join directly via your browser.
                     </div>
                 </div>
@@ -183,7 +183,7 @@
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
                         </svg>
                     </button>
-                    <div x-show="activeAccordion === 2" x-collapse x-cloak class="px-6 pb-5 text-sm text-slate-600 leading-relaxed border-t border-slate-100 pt-3">
+                    <div x-show="activeAccordion === 2" x-transition.opacity x-cloak class="px-6 pb-5 text-sm text-slate-600 leading-relaxed border-t border-slate-100 pt-3">
                         Yes, absolutely. Video sessions are encrypted point-to-point. Electronic medical records, vitals recorded by clinic nurses, and prescriptions can only be seen by yourself and the healthcare professionals assigned to your care.
                     </div>
                 </div>
@@ -196,7 +196,7 @@
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
                         </svg>
                     </button>
-                    <div x-show="activeAccordion === 3" x-collapse x-cloak class="px-6 pb-5 text-sm text-slate-600 leading-relaxed border-t border-slate-100 pt-3">
+                    <div x-show="activeAccordion === 3" x-transition.opacity x-cloak class="px-6 pb-5 text-sm text-slate-600 leading-relaxed border-t border-slate-100 pt-3">
                         Navigate to the <a href="{{ route('lab-tests.index') }}" class="text-emerald-600 font-semibold underline">Lab Tests</a> catalog, choose from routine blood panels, metabolic screenings, or cardiac checks, and schedule your preferred test date. You will receive a unique booking reference (e.g., LAB-XXXXXXXX).
                     </div>
                 </div>
@@ -209,14 +209,14 @@
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
                         </svg>
                     </button>
-                    <div x-show="activeAccordion === 4" x-collapse x-cloak class="px-6 pb-5 text-sm text-slate-600 leading-relaxed border-t border-slate-100 pt-3">
+                    <div x-show="activeAccordion === 4" x-transition.opacity x-cloak class="px-6 pb-5 text-sm text-slate-600 leading-relaxed border-t border-slate-100 pt-3">
                         Click on "Forgot Password" on the login screen or navigate to <a href="{{ route('password.request') }}" class="text-emerald-600 font-semibold underline">Password Reset</a>. Enter your registered email address to receive an immediate password reset link with a 60-minute expiration.
                     </div>
                 </div>
             </div>
 
             {{-- Help Desk Direct Callout --}}
-            <div class="mt-12 bg-white rounded-3xl p-8 border border-slate-200/80 shadow-sm text-center space-y-4">
+            <div id="contact" class="mt-12 scroll-mt-24 bg-white rounded-3xl p-8 border border-slate-200/80 shadow-sm text-center space-y-4">
                 <h3 class="font-display font-bold text-slate-900 text-xl">Still need assistance?</h3>
                 <p class="text-slate-600 text-sm max-w-xl mx-auto">
                     Our Family Care Clinic patient support desk is available daily from 7:00 AM to 11:00 PM to help you with booking, referrals, or inquiries.
