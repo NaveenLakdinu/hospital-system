@@ -60,11 +60,15 @@ class PrescriptionController extends Controller
             $doctor->id
         )->findOrFail($consultationId);
 
-        $prescription = DB::transaction(function () use (
-            $request,
-            $consultation,
-            $doctor
-        ) {
+        $prescription = DB::transaction(function () use ($request, $consultation, $doctor) {
+            $appointment = Appointment::lockForUpdate()->findOrFail($consultation->appointment_id);
+            $existing = $appointment->prescription()->first();
+
+            if ($existing) {
+                return $existing;
+            }
+
+            abort_unless($appointment->canStartConsultation(), 403);
 
             $prescription = Prescription::create([
                 'appointment_id' => $consultation->appointment_id,
@@ -84,11 +88,7 @@ class PrescriptionController extends Controller
 
                 
             ]);
-            Appointment::where('id', $consultation->appointment_id)
-    ->update([
-        'status' => 'completed'
-    ]);
-
+            $appointment->update(['status' => 'Completed']);
 
             return $prescription;
         });
@@ -160,7 +160,8 @@ class PrescriptionController extends Controller
         )->delete();
 
         $appointment->update([
-            'status' => 'waiting'
+            'status' => 'waiting',
+            'consultation_started_at' => null,
         ]);
     });
 
