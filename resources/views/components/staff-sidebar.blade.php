@@ -4,17 +4,32 @@
     $doctorPortal = $portal === 'doctor';
     $dashboard = $portal.'.dashboard';
     $links = [
-        ['Dashboard', $dashboard, '', 'house'],
-        [$doctorPortal ? 'My Profile' : 'My Profile & Triage', $portal.'.profile', '', 'person'],
-        ['Patient Queue', $dashboard, '#patient-queue', 'queue'],
+        ['Dashboard', $dashboard, '', 'house', $dashboard],
+        [$doctorPortal ? 'My Profile' : 'My Profile & Triage', $portal.'.profile', '', 'person', $portal.'.profile*'],
+        ['Patient Queue', $dashboard, '#patient-queue', 'queue', null],
     ];
 
+    $contextSections = $doctorPortal ? [
+        'doctor.consultation.show' => 'Consultation',
+        'doctor.patient.history' => 'Patient History',
+        'doctor.prescription.create' => 'Prescriptions',
+        'doctor.prescription.summary' => 'Prescriptions',
+    ] : [
+        'nurse.vitals.create' => 'Vital Signs',
+        'nurse.vitals.summary' => 'Vital Signs',
+    ];
+
+    $currentRoute = request()->route()->getName();
+    if (isset($contextSections[$currentRoute])) {
+        $links[] = [$contextSections[$currentRoute], $currentRoute, '', 'medical', $currentRoute];
+    }
+
     if ($doctorPortal) {
-        $links[] = ['Pharmacy Notes', 'doctor.prescribe.create', '', 'medical'];
-        $links[] = ['Working Hours', 'doctor.availability.edit', '', 'clock'];
+        $links[] = ['Pharmacy Notes', 'doctor.prescribe.create', '', 'medical', 'doctor.prescribe.*'];
+        $links[] = ['Working Hours', 'doctor.availability.edit', '', 'clock', 'doctor.availability.*'];
     } else {
-        $links[] = ['Walk-In Registration', 'nurse.walkins.create', '', 'person'];
-        $links[] = ['Lab Bookings', 'nurse.lab-bookings.index', '', 'medical'];
+        $links[] = ['Walk-In Registration', 'nurse.walkins.create', '', 'person', 'nurse.walkins.*'];
+        $links[] = ['Lab Bookings', 'nurse.lab-bookings.index', '', 'medical', 'nurse.lab-bookings.*'];
     }
 
     $icons = [
@@ -39,9 +54,9 @@
     <details class="staff-sidebar-menu" open>
         <summary>Portal menu</summary>
         <nav aria-label="{{ ucfirst($portal) }} navigation">
-            @foreach ($links as [$label, $name, $fragment, $icon])
-                <a class="staff-sidebar-link" href="{{ route($name).$fragment }}"
-                   @if ($fragment === '' && request()->routeIs($name)) aria-current="page" @endif>
+            @foreach ($links as [$label, $name, $fragment, $icon, $activePattern])
+                <a class="staff-sidebar-link" href="{{ route($name, isset($contextSections[$name]) ? request()->route()->parameters() : []).$fragment }}"
+                   @if ($activePattern && request()->routeIs($activePattern)) aria-current="page" @endif>
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="{{ $icons[$icon] }}"/>
                     </svg>
