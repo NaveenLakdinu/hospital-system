@@ -1035,9 +1035,7 @@
 @endphp
 
 
-<div class="staff-portal">
-    <x-staff-sidebar portal="doctor" />
-    <div class="staff-dashboard-content">
+<x-staff-portal portal="doctor">
 <div class="page">
 
     <!-- TOP BAR -->
@@ -1393,6 +1391,10 @@
     </div>
 
 
+    @if(session('error'))
+        <p class="status cancelled" role="alert">{{ session('error') }}</p>
+    @endif
+
     @if(session('success'))
 
         <div class="success-message">
@@ -1571,15 +1573,23 @@
 
                             @if($appointment->status === 'Cancelled')
                                 <span class="status cancelled">Cancelled</span>
-                            @elseif(!$appointment->isNurseApproved())
+                            @elseif(!$appointment->isNurseApproved() && $appointment->status !== 'Completed')
                                 <span class="status awaiting-nurse" style="background:#fffbeb; color:#b45309; border:1px solid #fde68a;">
                                     Awaiting Nurse Check-in
                                 </span>
                             @else
                                 <span class="status active-checked" style="background:#ecfdf5; color:#065f46; border:1px solid #a7f3d0; font-weight:700;">
-                                    Active · Nurse Checked
+                                    @if ($appointment->consultation_started_at && $appointment->status !== 'Completed')
+                                        In Consultation
+                                    @elseif ($appointment->status === 'waiting')
+                                        Waiting · Nurse Checked
+                                    @elseif ($appointment->isNurseApproved())
+                                        Active · Nurse Checked
+                                    @else
+                                        Completed
+                                    @endif
                                 </span>
-                                @if(strtolower($appointment->status) === 'completed')
+                                @if($appointment->status === 'Completed' && $appointment->isNurseApproved())
                                     <div style="margin-top: 4px;">
                                         <span class="status completed" style="font-size: 11px; padding: 2px 7px;">
                                             Completed
@@ -1597,7 +1607,7 @@
 
                             @if($appointment->status === 'Cancelled')
                                 <span class="text-muted">Appointment cancelled</span>
-                            @elseif(!$appointment->isNurseApproved())
+                            @elseif(!$appointment->isNurseApproved() && $appointment->status !== 'Completed')
                                 <button
                                     type="button"
                                     class="primary-btn"
@@ -1625,6 +1635,7 @@
                                 </a>
 
 
+                                @unless ($appointment->prescription->isDispensed())
                                 <form
                                     method="POST"
                                     action="{{ route(
@@ -1670,7 +1681,12 @@
                                     </button>
 
                                 </form>
+                                @endunless
 
+                            @elseif ($appointment->status === 'Completed')
+                                <a href="{{ route('doctor.patient.history', [$appointment, $appointment->patient_id]) }}" class="primary-btn">
+                                    View Patient History
+                                </a>
                             @elseif($appointment->canStartConsultation())
 
                                 <a
@@ -1840,8 +1856,7 @@
 
 </div>
 
-    </div>
-</div>
+</x-staff-portal>
 
 </body>
 </html>
