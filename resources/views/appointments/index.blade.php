@@ -369,7 +369,7 @@
                 {{-- ── Card Footer / Actions (mt-auto pushes it down) ── --}}
                 <div class="mt-auto border-t border-slate-100">
 
-                    @if (in_array($appointment->status, ['Confirmed', 'Pending'], true) && ! $appointment->consultation_started_at)
+                    @if (in_array($appointment->status, ['Confirmed', 'Pending'], true) && ! $appointment->nurse_approved_at && ! $appointment->consultation_started_at)
                         <div class="px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
                             <p class="text-xs text-slate-400 flex items-center gap-1.5">
                                 <svg class="w-3.5 h-3.5 text-amber-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
