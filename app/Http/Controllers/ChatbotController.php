@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\ClinicSetting;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -11,16 +10,13 @@ class ChatbotController extends Controller
 {
     public function ask(Request $request)
     {
-        if (ClinicSetting::getValue('allow_ai_chatbot', '1') === '0') {
-            return response()->json(['reply' => 'AI සේවාව දැනට ලබාගත නොහැක.'], 403);
-        }
-
+        // Extract user message from incoming request
         $userMessage = $request->input('message')
             ?? $request->input('prompt')
             ?? $request->input('question')
             ?? $request->input('query');
 
-        if (! is_string($userMessage) || trim($userMessage) === '' || mb_strlen($userMessage) > 4000) {
+        if (empty(trim((string) $userMessage))) {
             $msg = 'කරුණාකර ඔබගේ පණිවිඩය ඇතුළත් කරන්න.';
             return response()->json([
                 'reply' => $msg,
@@ -30,10 +26,11 @@ class ChatbotController extends Controller
             ], 422);
         }
 
-        $apiKey = trim((string) config('services.gemini.key'));
+        // Load OpenAI API key from .env
+        $apiKey = trim((string) env('OPENAI_API_KEY'));
 
         if (empty($apiKey)) {
-            $msg = 'AI සේවාව දැනට ලබාගත නොහැක.';
+            $msg = '.env ගොනුවේ OPENAI_API_KEY ඇතුළත් කර නොමැත.';
             return response()->json([
                 'reply' => $msg,
                 'response' => $msg,
@@ -43,35 +40,36 @@ class ChatbotController extends Controller
         }
 
         try {
-            $model = trim((string) config('services.gemini.model'));
+            $model = trim((string) env('OPENAI_MODEL', 'gpt-4o-mini'));
+            $url = 'https://api.openai.com/v1/chat/completions';
 
-            // AQ. වලින් පටන් ගන්නා Vertex AI Keys සහ AIza වලින් පටන් ගන්නා AI Studio Keys දෙකම සඳහා
-            if (str_starts_with($apiKey, 'AQ.')) {
-                $url = "https://aiplatform.googleapis.com/v1/publishers/google/models/{$model}:generateContent?key={$apiKey}";
-            } else {
-                $url = "https://generativelanguage.googleapis.com/v1beta/models/{$model}:generateContent?key={$apiKey}";
-            }
+            $systemPrompt = "You are MediCare24 AI Health Assistant, a helpful and polite medical support assistant for MediCare24 Hospital. Answer clearly in the same language the user asks (Sinhala or English). Provide general health guidance only, never prescribe medications or dosages, and remind patients to consult a qualified MediCare24 doctor for an official diagnosis.";
 
-            $systemPrompt = "You are MediCare24 AI Health Assistant, a helpful and polite medical support assistant for MediCare24 Hospital. Answer clearly in the same language the user asks (Sinhala or English). Provide general health guidance and remind patients to consult a qualified MediCare24 doctor for an official diagnosis.";
-
-            $response = Http::timeout(30)
+            // Send chat completion request to OpenAI API
+            $response = Http::withoutVerifying()
+                ->timeout(30)
                 ->withHeaders([
+                    'Authorization' => 'Bearer ' . $apiKey,
                     'Content-Type' => 'application/json',
                 ])
                 ->post($url, [
-                    'contents' => [
+                    'model' => $model,
+                    'messages' => [
+                        [
+                            'role' => 'system',
+                            'content' => $systemPrompt,
+                        ],
                         [
                             'role' => 'user',
-                            'parts' => [
-                                ['text' => $systemPrompt . "\n\nPatient Question: " . $userMessage]
-                            ]
-                        ]
-                    ]
+                            'content' => $userMessage,
+                        ],
+                    ],
+                    'temperature' => 0.7,
                 ]);
 
             if ($response->successful()) {
                 $data = $response->json();
-                $reply = $data['candidates'][0]['content']['parts'][0]['text']
+                $reply = $data['choices'][0]['message']['content']
                     ?? 'පිළිතුරක් ලබා ගැනීමට නොහැකි විය. නැවත උත්සාහ කරන්න.';
 
                 return response()->json([
@@ -82,8 +80,10 @@ class ChatbotController extends Controller
                 ]);
             }
 
-            Log::error('Gemini API request failed.', ['status' => $response->status()]);
-            $errorMsg = 'AI සේවාව දැනට ලබාගත නොහැක. නැවත උත්සාහ කරන්න.';
+            // Log and display exact OpenAI error if request fails
+            Log::error('OpenAI API Error: ' . $response->status() . ' - ' . $response->body());
+            $apiError = $response->json('error.message') ?? 'API Error (' . $response->status() . ')';
+            $errorMsg = 'AI දෝෂයකි: ' . $apiError;
 
             return response()->json([
                 'reply' => $errorMsg,
@@ -93,8 +93,8 @@ class ChatbotController extends Controller
             ], 500);
 
         } catch (\Exception $e) {
-            Log::error('Gemini API connection failed.', ['exception_type' => $e::class]);
-            $errorMsg = 'AI සේවාව සමඟ සම්බන්ධ වීමට නොහැකි විය. නැවත උත්සාහ කරන්න.';
+            Log::error('Chatbot Exception: ' . $e->getMessage());
+            $errorMsg = 'සම්බන්ධතා දෝෂයකි: ' . $e->getMessage();
 
             return response()->json([
                 'reply' => $errorMsg,
