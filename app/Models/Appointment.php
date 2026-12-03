@@ -57,6 +57,19 @@ class Appointment extends Model
         return $this->isNurseApproved() && in_array($this->status, ['Confirmed', 'waiting'], true);
     }
 
+    public function administrativeStatuses(): array
+    {
+        if ($this->consultation_started_at || $this->isNurseApproved()) {
+            return [$this->status];
+        }
+
+        return match ($this->status) {
+            'Pending' => ['Pending', 'Confirmed', 'Cancelled'],
+            'Confirmed' => ['Confirmed', 'Cancelled'],
+            default => [$this->status],
+        };
+    }
+
     /**
      * Get the patient (User) who booked the appointment.
      */
@@ -119,8 +132,9 @@ class Appointment extends Model
      */
     public function scopePendingNurse($query)
     {
-        return $query->where('status', 'Pending')
-                     ->whereNull('nurse_approved_at');
+        return $query->whereIn('status', ['Pending', 'Confirmed'])
+                     ->whereNull('nurse_approved_at')
+                     ->whereNull('consultation_started_at');
     }
 
     /**
