@@ -37,15 +37,20 @@ class HospitalWorkflowRegressionTest extends TestCase
         $appointment = Appointment::sole();
         $this->actingAs($doctor->user)->get(route('doctor.consultation.show', $appointment))->assertForbidden();
 
-        $this->actingAs($nurse)->get(route('nurse.vitals.create', $appointment))->assertOk();
+        $this->actingAs($nurse)->get(route('nurse.vitals.create', $appointment))->assertOk()
+            ->assertSeeInOrder(['aria-current="page"', 'Vital Signs'], false);
         $vitals = ['temperature' => 36.7, 'systolic_bp' => 120, 'diastolic_bp' => 80, 'pulse' => 72, 'weight' => 70];
         $this->post(route('nurse.vitals.store', $appointment), $vitals)->assertRedirect(route('nurse.vitals.summary', $appointment));
-        $this->get(route('nurse.vitals.summary', $appointment))->assertOk();
+        $this->get(route('nurse.vitals.summary', $appointment))->assertOk()
+            ->assertSeeInOrder(['aria-current="page"', 'Vital Signs'], false);
         $this->assertDatabaseHas('appointments', ['id' => $appointment->id, 'status' => 'waiting', 'approved_by' => $nurse->id]);
 
         $this->actingAs($doctor->user)->get(route('doctor.dashboard'))->assertSee(route('doctor.consultation.show', $appointment));
-        $this->get(route('doctor.consultation.show', $appointment))->assertOk();
+        $this->get(route('doctor.consultation.show', $appointment))->assertOk()
+            ->assertSeeInOrder(['aria-current="page"', 'Consultation'], false);
         $this->assertNotNull($appointment->refresh()->consultation_started_at);
+        $this->get(route('doctor.patient.history', [$appointment, $patient]))->assertOk()
+            ->assertSeeInOrder(['aria-current="page"', 'Patient History'], false);
 
         $this->actingAs($nurse)->post(route('nurse.vitals.store', $appointment), array_replace($vitals, ['pulse' => 80]))
             ->assertSessionHas('error');
@@ -54,7 +59,8 @@ class HospitalWorkflowRegressionTest extends TestCase
         $this->actingAs($doctor->user)->post(route('doctor.consultation.store', $appointment), ['diagnosis' => 'Test diagnosis'])
             ->assertSessionHasNoErrors();
         $consultation = Consultation::sole();
-        $this->get(route('doctor.prescription.create', $consultation))->assertOk();
+        $this->get(route('doctor.prescription.create', $consultation))->assertOk()
+            ->assertSeeInOrder(['aria-current="page"', 'Prescriptions'], false);
 
         $url = route('doctor.prescription.store', $consultation);
         $data = ['medicine_name' => 'Test medicine', 'dosage' => 'Test dose', 'frequency' => 'Test frequency', 'duration' => 'Test duration'];
@@ -64,7 +70,8 @@ class HospitalWorkflowRegressionTest extends TestCase
         $this->assertDatabaseCount('prescriptions', 1);
         $this->assertDatabaseCount('prescription_items', 1);
         $this->assertSame('Completed', $appointment->refresh()->status);
-        $this->get(route('doctor.prescription.summary', $prescription))->assertOk();
+        $this->get(route('doctor.prescription.summary', $prescription))->assertOk()
+            ->assertSeeInOrder(['aria-current="page"', 'Prescriptions'], false);
     }
 
     public function test_cancellation_frees_capacity_without_reissuing_an_existing_token(): void
