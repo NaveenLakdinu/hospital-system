@@ -214,7 +214,6 @@
     $patientsUrl     = Route::has('admin.patients.index')     ? route('admin.patients.index')     : url('/admin/patients');
     $appointmentsUrl = Route::has('admin.appointments.index') ? route('admin.appointments.index') : url('/admin/appointments');
     $labBookingsUrl  = Route::has('admin.lab-bookings.index')  ? route('admin.lab-bookings.index')  : url('/admin/lab-bookings');
-    $pendingLabCount = class_exists(\App\Models\LabTestBooking::class) ? \App\Models\LabTestBooking::whereIn('status', ['Pending', 'pending'])->count() : 0;
     $settingsUrl     = route('admin.settings.index');
     $reportUrl = Route::has('admin.reports.index') ? route('admin.reports.index') : url('/admin/reports');
 
