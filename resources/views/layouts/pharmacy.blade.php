@@ -187,6 +187,9 @@
                 <a href="{{ route('pharmacist.medicines.index') }}" class="nav-item-link {{ request()->routeIs('pharmacist.medicines.index') ? 'active' : '' }}">
                     <i class="bi bi-capsule"></i> Medicine Inventory
                 </a>
+                <a href="{{ route('pharmacist.clinical-prescriptions.index') }}" class="nav-item-link {{ request()->routeIs('pharmacist.clinical-prescriptions.*') ? 'active' : '' }}">
+                    <i class="bi bi-prescription2"></i> Prescriptions
+                </a>
                 <a href="{{ route('pharmacist.prescriptions.index') }}" class="nav-item-link {{ request()->routeIs('pharmacist.prescriptions.index') ? 'active' : '' }}">
                     <i class="bi bi-file-earmark-medical"></i> Received Notes
                 </a>
@@ -238,7 +241,7 @@
                 <a href="{{ route('pharmacist.prescriptions.index') }}" class="btn btn-light rounded-circle position-relative p-2 border">
                     <i class="bi bi-bell fs-5 text-dark"></i>
                     <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size: 10px;">
-                        {{ \App\Models\DoctorMedicineNote::where('status', 'Received')->count() }}
+                        {{ $receivedNoteCount }}
                     </span>
                 </a>
 
