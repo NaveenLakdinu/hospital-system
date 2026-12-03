@@ -25,8 +25,14 @@ class StaffSidebarTest extends TestCase
         $this->assertSidebar($this->get(route('doctor.dashboard')), 'Doctor', 'doctor.dashboard', [
             'doctor.profile', 'doctor.prescribe.create', 'doctor.availability.edit',
         ]);
-        foreach (['doctor.profile', 'doctor.prescribe.create', 'doctor.availability.edit'] as $destination) {
-            $this->get(route($destination))->assertOk();
+        foreach ([
+            'doctor.profile' => 'My Profile',
+            'doctor.profile.edit' => 'My Profile',
+            'doctor.prescribe.create' => 'Pharmacy Notes',
+            'doctor.availability.edit' => 'Working Hours',
+        ] as $destination => $active) {
+            $this->get(route($destination))->assertOk()->assertSee('aria-current="page"', false)
+                ->assertSeeInOrder(['aria-current="page"', $active], false);
         }
 
         $this->post(route('logout'))->assertRedirect('/');
@@ -43,8 +49,13 @@ class StaffSidebarTest extends TestCase
         $this->assertSidebar($this->get(route('nurse.dashboard')), 'Nurse', 'nurse.dashboard', [
             'nurse.profile', 'nurse.walkins.create', 'nurse.lab-bookings.index',
         ]);
-        foreach (['nurse.profile', 'nurse.walkins.create', 'nurse.lab-bookings.index'] as $destination) {
-            $this->get(route($destination))->assertOk();
+        foreach ([
+            'nurse.profile' => 'My Profile &amp; Triage',
+            'nurse.walkins.create' => 'Walk-In Registration',
+            'nurse.lab-bookings.index' => 'Lab Bookings',
+        ] as $destination => $active) {
+            $this->get(route($destination))->assertOk()->assertSee('aria-current="page"', false)
+                ->assertSeeInOrder(['aria-current="page"', $active], false);
         }
 
         $this->post(route('logout'))->assertRedirect('/');
