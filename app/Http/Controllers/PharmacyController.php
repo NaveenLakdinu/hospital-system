@@ -182,7 +182,7 @@ class PharmacyController extends Controller
                 return 'The requested quantity cannot be dispensed from current stock.';
             }
 
-            $medicine->update(['stock_qty' => $medicine->display_stock - $note->quantity]);
+            $medicine->setInventoryStock($medicine->display_stock - $note->quantity);
             $note->update(['status' => 'Issued']);
 
             return null;
