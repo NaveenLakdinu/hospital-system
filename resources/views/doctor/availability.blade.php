@@ -34,9 +34,7 @@
     </style>
 </head>
 <body>
-<div class="staff-portal">
-    <x-staff-sidebar portal="doctor" />
-    <div class="staff-dashboard-content">
+<x-staff-portal portal="doctor">
         <main class="hours-page">
             <h1>Working Hours</h1>
             <p>Set the weekly hours patients can book with you. Existing appointments keep their scheduled times.</p>
@@ -92,8 +90,7 @@
                 <button class="hours-submit" type="submit">Save Working Hours</button>
             </form>
         </main>
-    </div>
-</div>
+</x-staff-portal>
 <script>
     document.querySelectorAll('#working-hours fieldset').forEach(row => {
         const available = row.querySelector('input[type="checkbox"]');
