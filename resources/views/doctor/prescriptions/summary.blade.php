@@ -373,7 +373,7 @@
             background: var(--primary-dark);
         }
 
-        @media(max-width: 750px) {
+        @container staff-dashboard (max-width: 750px) {
 
             .page {
                 padding: 14px;
@@ -394,9 +394,11 @@
         }
     </style>
 
+    <link rel="stylesheet" href="{{ asset('css/staff-portal.css') }}">
 </head>
 
 <body>
+<x-staff-portal portal="doctor">
 
 <div class="page">
 
@@ -651,6 +653,10 @@
                 </div>
 
 
+                @if ($item->quantity !== null)
+                    <div class="instructions"><strong>Quantity:</strong> {{ $item->quantity }}</div>
+                @endif
+
                 <div class="instructions">
 
                     <strong>
@@ -679,13 +685,12 @@
         @endforelse
 
 
+        <p class="instructions" role="status">
+            {{ $prescription->isDispensed() ? 'Dispensed by the pharmacy.' : 'Available in the pharmacy prescription queue.' }}
+        </p>
+
         <div class="footer-actions">
 
-            @if ($prescription->appointment)
-                <a href="{{ route('doctor.prescribe.create', ['appointment' => $prescription->appointment_id]) }}" class="primary-btn">
-                    Send Medicine Note to Pharmacy
-                </a>
-            @endif
 
 
             <a
@@ -702,6 +707,7 @@
 
 </div>
 
+</x-staff-portal>
 </body>
 
 </html>
