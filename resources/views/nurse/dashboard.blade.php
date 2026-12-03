@@ -1769,9 +1769,7 @@
 
 
 
-<div class="staff-portal">
-    <x-staff-sidebar portal="nurse" />
-    <div class="staff-dashboard-content">
+<x-staff-portal portal="nurse">
 <div class="page">
 
 
@@ -1885,11 +1883,6 @@
          QUICK ACTIONS (WALK-IN & LAB BOOKINGS)
     ====================================== -->
 
-    @php
-        $pendingLabCount = class_exists(\App\Models\LabTestBooking::class)
-            ? \App\Models\LabTestBooking::whereIn('status', ['Pending', 'pending'])->count()
-            : 0;
-    @endphp
 
     <div style="display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 24px;">
         <div class="walkin-action" style="flex: 1; min-width: 300px; max-width: 440px; margin-bottom: 0;">
@@ -3206,8 +3199,7 @@
 </div>
 
 
-    </div>
-</div>
+</x-staff-portal>
 
 </body>
 
