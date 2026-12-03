@@ -14,6 +14,7 @@ use App\Http\Controllers\LabTestController;
 
 // Doctor Portal
 use App\Http\Controllers\Doctor\AvailabilityController;
+use App\Http\Controllers\Doctor\LabRequestController;
 use App\Http\Controllers\Doctor\DashboardController;
 use App\Http\Controllers\Doctor\ConsultationController;
 use App\Http\Controllers\Doctor\PrescriptionController;
@@ -44,6 +45,7 @@ use App\Http\Controllers\Nurse\LabBookingController as NurseLabBookingController
 
 // Pharmacy
 use App\Http\Controllers\PharmacyController;
+use App\Http\Controllers\Pharmacist\PrescriptionController as PharmacistPrescriptionController;
 
 
 /*
@@ -356,6 +358,9 @@ Route::middleware(['auth', 'role:doctor'])
         )->name('doctor.consultation.store');
 
 
+        Route::post('/doctor/consultations/{consultation}/lab-requests', [LabRequestController::class, 'store'])
+            ->name('doctor.lab-requests.store');
+
         /*
         |--------------------------------------------------------------------------
         | Prescriptions
@@ -574,6 +579,13 @@ Route::middleware(['auth', 'role:pharmacist'])
         | Prescriptions
         |--------------------------------------------------------------------------
         */
+
+        Route::get('/clinical-prescriptions', [PharmacistPrescriptionController::class, 'index'])
+            ->name('clinical-prescriptions.index');
+        Route::get('/clinical-prescriptions/{prescription}', [PharmacistPrescriptionController::class, 'show'])
+            ->name('clinical-prescriptions.show');
+        Route::patch('/clinical-prescriptions/{prescription}/dispense', [PharmacistPrescriptionController::class, 'dispense'])
+            ->name('clinical-prescriptions.dispense');
 
         Route::get(
             '/prescriptions',
