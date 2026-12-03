@@ -1,4 +1,4 @@
-<x-app-layout>
+<x-app-layout staff-portal="doctor">
     <x-slot name="header">
         <h2 class="text-xl font-semibold text-gray-800">Send Medicine Note to Pharmacy</h2>
     </x-slot>
