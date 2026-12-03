@@ -208,7 +208,7 @@
 
 /* MOBILE */
 
-@media(max-width: 850px) {
+@container staff-dashboard (max-width: 850px) {
 
     .profile-topbar {
         flex-direction: column;
@@ -221,7 +221,7 @@
     }
 }
 
-@media(max-width: 600px) {
+@container staff-dashboard (max-width: 600px) {
 
     .brand-area {
         width: 100%;
@@ -440,7 +440,7 @@
             color: var(--primary);
         }
 
-        @media(max-width: 950px) {
+        @container staff-dashboard (max-width: 950px) {
             .profile-grid {
                 grid-template-columns: 1fr;
             }
@@ -450,7 +450,7 @@
             }
         }
 
-        @media(max-width: 700px) {
+        @container staff-dashboard (max-width: 700px) {
             .page { padding: 14px; }
 
             .topbar {
@@ -597,14 +597,16 @@
             color: white;
         }
 
-        @media(max-width: 850px) {
+        @container staff-dashboard (max-width: 850px) {
             .stats-grid {
                 grid-template-columns: 1fr;
             }
         }
     </style>
+    <link rel="stylesheet" href="{{ asset('css/staff-portal.css') }}">
 </head>
 <body>
+<x-staff-portal portal="nurse">
 
 @php
     $nurse = $nurse ?? Auth::user();
@@ -1257,5 +1259,6 @@ function triageModal() {
     };
 }
 </script>
+</x-staff-portal>
 </body>
 </html>
