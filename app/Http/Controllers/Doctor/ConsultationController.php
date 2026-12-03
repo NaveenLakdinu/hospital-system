@@ -135,7 +135,8 @@ class ConsultationController extends Controller
 
     $consultations = Consultation::with([
         'appointment',
-        'prescription.items'
+        'prescription.items',
+        'labBookings' => fn ($bookings) => $bookings->whereHas('consultation', fn ($consultation) => $consultation->where('doctor_id', $doctor->id))
     ])
         ->where('patient_id', $patientId)
         ->orderByDesc('created_at')
