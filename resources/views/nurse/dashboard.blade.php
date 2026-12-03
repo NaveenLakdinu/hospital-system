@@ -13,6 +13,8 @@
     <title>Nurse Dashboard</title>
 
 
+    <link rel="stylesheet" href="{{ asset('css/staff-portal.css') }}">
+
     <style>
 
         * {
@@ -1556,7 +1558,7 @@
            RESPONSIVE
         ======================================== */
 
-        @media(max-width: 1100px) {
+        @container staff-dashboard (max-width: 1100px) {
 
             .stats-grid {
 
@@ -1595,7 +1597,7 @@
         }
 
 
-        @media(max-width: 750px) {
+        @container staff-dashboard (max-width: 750px) {
 
             .page {
 
@@ -1741,7 +1743,7 @@
                 &&
                 in_array(
                     $appointment->status,
-                    ['confirmed', 'pending']
+                    ['Confirmed', 'Pending']
                 );
 
         }
@@ -1759,7 +1761,7 @@
     $completedToday = $todayAppointments
         ->where(
             'status',
-            'completed'
+            'Completed'
         )
         ->count();
 
@@ -1767,6 +1769,7 @@
 
 
 
+<x-staff-portal portal="nurse">
 <div class="page">
 
 
@@ -1877,87 +1880,92 @@
 
 
     <!-- =====================================
-         WALK-IN
+         QUICK ACTIONS (WALK-IN & LAB BOOKINGS)
     ====================================== -->
 
-    <div class="walkin-action">
 
+    <div style="display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 24px;">
+        <div class="walkin-action" style="flex: 1; min-width: 300px; max-width: 440px; margin-bottom: 0;">
+            <a
+                href="{{ route('nurse.walkins.create') }}"
+                class="walkin-btn"
+            >
+                <div class="walkin-icon">
+                    <svg
+                        width="23"
+                        height="23"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                    >
+                        <circle cx="9" cy="7" r="4"></circle>
+                        <path d="M2 21v-2a7 7 0 0 1 14 0v2"></path>
+                        <path d="M19 8v6"></path>
+                        <path d="M16 11h6"></path>
+                    </svg>
+                </div>
 
-        <a
-            href="{{ route('nurse.walkins.create') }}"
-            class="walkin-btn"
-        >
-
-
-            <div class="walkin-icon">
+                <div class="walkin-content">
+                    <div class="walkin-title">
+                        Add Walk-in Patient
+                    </div>
+                    <div class="walkin-subtitle">
+                        Search an existing patient or register a new patient without a prior appointment
+                    </div>
+                </div>
 
                 <svg
-                    width="23"
-                    height="23"
+                    width="19"
+                    height="19"
                     viewBox="0 0 24 24"
                     fill="none"
                     stroke="currentColor"
                     stroke-width="2"
                 >
-
-                    <circle
-                        cx="9"
-                        cy="7"
-                        r="4"
-                    ></circle>
-
-                    <path
-                        d="M2 21v-2a7 7 0 0 1 14 0v2"
-                    ></path>
-
-                    <path
-                        d="M19 8v6"
-                    ></path>
-
-                    <path
-                        d="M16 11h6"
-                    ></path>
-
+                    <path d="M9 18l6-6-6-6"></path>
                 </svg>
+            </a>
+        </div>
 
-            </div>
-
-
-            <div class="walkin-content">
-
-                <div class="walkin-title">
-
-                    Add Walk-in Patient
-
-                </div>
-
-
-                <div class="walkin-subtitle">
-
-                    Search an existing patient or register a new patient without a prior appointment
-
-                </div>
-
-            </div>
-
-
-            <svg
-                width="19"
-                height="19"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
+        @if (Route::has('nurse.lab-bookings.index'))
+        <div class="walkin-action" style="flex: 1; min-width: 300px; max-width: 440px; margin-bottom: 0;">
+            <a
+                href="{{ route('nurse.lab-bookings.index') }}"
+                class="walkin-btn"
+                style="background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%);"
             >
+                <div class="walkin-icon" style="background: rgba(255,255,255,.18); font-size: 20px; display: flex; align-items: center; justify-content: center;">
+                    🧪
+                </div>
 
-                <path d="M9 18l6-6-6-6"></path>
+                <div class="walkin-content">
+                    <div class="walkin-title" style="display: flex; align-items: center; justify-content: space-between;">
+                        <span>Lab Test Bookings</span>
+                        @if ($pendingLabCount > 0)
+                            <span style="background: #fbbf24; color: #78350f; font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 999px;">
+                                {{ $pendingLabCount }} Pending
+                            </span>
+                        @endif
+                    </div>
+                    <div class="walkin-subtitle">
+                        Specimen collection, status updates &amp; test remarks
+                    </div>
+                </div>
 
-            </svg>
-
-
-        </a>
-
-
+                <svg
+                    width="19"
+                    height="19"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                >
+                    <path d="M9 18l6-6-6-6"></path>
+                </svg>
+            </a>
+        </div>
+        @endif
     </div>
 
 
@@ -2324,7 +2332,7 @@
          TODAY QUEUE
     ====================================== -->
 
-    <div class="queue-card">
+    <div class="queue-card" id="patient-queue">
 
 
         <div class="section-heading">
@@ -2574,7 +2582,7 @@
 
                             @if(
                                 !$appointment->consultation_started_at &&
-                                $appointment->status !== 'completed'
+                                $appointment->status !== 'Completed'
                             )
 
                                 <form
@@ -3190,6 +3198,8 @@
 
 </div>
 
+
+</x-staff-portal>
 
 </body>
 

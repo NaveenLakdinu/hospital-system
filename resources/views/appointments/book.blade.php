@@ -42,9 +42,9 @@
             {{-- Main links (desktop) --}}
             <ul class="hidden md:flex items-center gap-8 flex-1">
                 <li><a href="{{ route('doctors.index') }}" class="text-sm font-semibold text-emerald-600 transition-colors">Find Doctors</a></li>
-                <li><a href="#" class="text-sm font-medium text-slate-700 hover:text-emerald-600 transition-colors">Video Consult</a></li>
-                <li><a href="#" class="text-sm font-medium text-slate-700 hover:text-emerald-600 transition-colors">Lab Tests</a></li>
-                <li><a href="#" class="text-sm font-medium text-slate-700 hover:text-emerald-600 transition-colors">Surgeries</a></li>
+                <li><a href="{{ route('services.video-consult') }}" class="text-sm font-medium text-slate-700 hover:text-emerald-600 transition-colors">Video Consult</a></li>
+                <li><a href="{{ route('lab-tests.index') }}" class="text-sm font-medium text-slate-700 hover:text-emerald-600 transition-colors">Lab Tests</a></li>
+                <li><a href="{{ route('services.surgeries') }}" class="text-sm font-medium text-slate-700 hover:text-emerald-600 transition-colors">Surgeries</a></li>
             </ul>
 
             {{-- Right utilities (desktop) --}}
@@ -84,9 +84,9 @@
         {{-- Mobile menu panel --}}
         <div x-show="mobileOpen" x-cloak x-transition class="md:hidden border-t border-slate-100 bg-white px-6 py-5 space-y-4">
             <a href="{{ route('doctors.index') }}" class="block text-sm font-semibold text-emerald-600">Find Doctors</a>
-            <a href="#" class="block text-sm font-medium text-slate-700">Video Consult</a>
-            <a href="#" class="block text-sm font-medium text-slate-700">Lab Tests</a>
-            <a href="#" class="block text-sm font-medium text-slate-700">Surgeries</a>
+            <a href="{{ route('services.video-consult') }}" class="block text-sm font-medium text-slate-700">Video Consult</a>
+            <a href="{{ route('lab-tests.index') }}" class="block text-sm font-medium text-slate-700">Lab Tests</a>
+            <a href="{{ route('services.surgeries') }}" class="block text-sm font-medium text-slate-700">Surgeries</a>
             @auth
                 <div class="pt-2 border-t border-slate-100 flex items-center justify-between">
                     <div class="flex items-center gap-2.5">
@@ -311,6 +311,9 @@
                     <form method="POST" action="{{ route('appointments.store', $doctor->id) }}" novalidate>
                         @csrf
 
+                        <x-input-error :messages="$errors->get('online_booking')" class="mb-4" />
+
+
                         <div class="space-y-5">
 
                             {{-- ─── Field 1: Patient Info (Read-only) ─── --}}
@@ -337,7 +340,8 @@
                                     type="date"
                                     id="appointment_date"
                                     name="appointment_date"
-                                    min="{{ date('Y-m-d') }}"
+                                    min="{{ now()->toDateString() }}"
+                                    @if ($maxBookingDate) max="{{ $maxBookingDate }}" @endif
                                     value="{{ old('appointment_date') }}"
                                     required
                                     class="w-full rounded-xl border px-4 py-3 text-sm text-slate-800 shadow-sm placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-offset-0 transition-all
@@ -380,7 +384,7 @@
                                 @enderror
                             </div>
 
-                            {{-- ─── Clinic Token Notice ─── --}}
+                            {{-- ─── Clinic Token & Nurse Check-in Notice ─── --}}
                             <div class="flex gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4">
                                 <span class="w-8 h-8 rounded-lg bg-amber-100 flex items-center justify-center shrink-0 mt-0.5">
                                     <svg class="w-4 h-4 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -388,9 +392,9 @@
                                     </svg>
                                 </span>
                                 <div>
-                                    <h4 class="text-sm font-semibold text-amber-800 mb-0.5">About Your Clinic Token</h4>
+                                    <h4 class="text-sm font-semibold text-amber-800 mb-0.5">Clinic Check-in &amp; Nurse Vitals Policy</h4>
                                     <p class="text-xs text-amber-700 leading-relaxed">
-                                        Tokens are queued on a <strong class="font-semibold">first-come, first-served</strong> basis. Please <strong class="font-semibold">arrive at least 15 minutes early</strong>. Tokens may be forfeited if you are significantly late.
+                                        Appointments start as <strong class="font-semibold">Pending Check-in</strong>. Upon arrival, please present your token at the <strong class="font-semibold">Nurse Counter</strong> for mandatory pre-consultation vitals (BP, temperature, pulse rate) so the Doctor can activate your consultation session. Please arrive at least 15 minutes early.
                                     </p>
                                 </div>
                             </div>

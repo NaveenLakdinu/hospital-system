@@ -904,7 +904,7 @@
            RESPONSIVE
         ========================== */
 
-        @media(max-width: 900px) {
+        @container staff-dashboard (max-width: 900px) {
 
             .patient-grid,
             .form-grid {
@@ -917,7 +917,7 @@
         }
 
 
-        @media(max-width: 700px) {
+        @container staff-dashboard (max-width: 700px) {
 
             .page {
 
@@ -979,10 +979,12 @@
 
     </style>
 
+    <link rel="stylesheet" href="{{ asset('css/staff-portal.css') }}">
 </head>
 
 
 <body>
+<x-staff-portal portal="nurse">
 
 
 <div class="page">
@@ -2102,6 +2104,7 @@
 </script>
 
 
+</x-staff-portal>
 </body>
 
 </html>

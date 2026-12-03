@@ -562,13 +562,13 @@
         <!-- Center Navigation Links -->
         <nav class="d-none d-xl-flex align-items-center gap-2">
             <a href="{{ Route::has('doctors.index') ? route('doctors.index') : '#' }}" class="nav-menu-item">Find Doctors</a>
-            <a href="#" class="nav-menu-item">Video Consult</a>
-            <a href="{{ Route::has('lab.index') ? route('lab.index') : '#' }}" class="nav-menu-item">Lab Tests</a>
-            <a href="#" class="nav-menu-item">Surgeries</a>
+            <a href="{{ route('services.video-consult') }}" class="nav-menu-item">Video Consult</a>
+            <a href="{{ Route::has('lab-tests.index') ? route('lab-tests.index') : '#' }}" class="nav-menu-item">Lab Tests</a>
+            <a href="{{ route('services.surgeries') }}" class="nav-menu-item">Surgeries</a>
             <a href="{{ route('chatbot.index') }}" class="nav-menu-item active">
                 AI Chat Bot <span class="badge-new-pill">NEW</span>
             </a>
-            <a href="#" class="nav-menu-item">For Providers</a>
+            <a href="{{ route('pages.providers') }}" class="nav-menu-item">For Providers</a>
             <a href="{{ route('chatbot.info') }}" class="nav-menu-item">AI Info & Help</a>
         </nav>
 

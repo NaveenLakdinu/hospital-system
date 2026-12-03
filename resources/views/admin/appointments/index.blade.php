@@ -36,6 +36,10 @@
 
     <main class="max-w-7xl mx-auto px-6 py-8">
         {{-- Success Banner --}}
+        @if ($errors->any())
+            <p role="alert">{{ $errors->first() }}</p>
+        @endif
+
         @if (session('success'))
             <div class="mb-6 p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-medium">
                 {{ session('success') }}
@@ -112,6 +116,7 @@
                             <th class="px-6 py-3.5">Assigned Doctor</th>
                             <th class="px-6 py-3.5">Date &amp; Time</th>
                             <th class="px-6 py-3.5">Reason for Visit</th>
+                            <th class="px-6 py-3.5">Nurse Triage</th>
                             <th class="px-6 py-3.5">Status</th>
                             <th class="px-6 py-3.5 text-right">Update Status</th>
                         </tr>
@@ -145,9 +150,31 @@
                                     {{ $apt->reason_for_visit ?? 'Routine checkup' }}
                                 </td>
                                 <td class="px-6 py-4">
+                                    @if ($apt->isNurseApproved())
+                                        <div>
+                                            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">
+                                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                                                Checked by {{ $apt->approvedBy?->name ?? 'Nurse' }}
+                                            </span>
+                                            @if ($apt->nurse_approved_at)
+                                                <span class="text-[10px] text-slate-400 block mt-0.5">{{ $apt->nurse_approved_at->format('M d, h:i A') }}</span>
+                                            @endif
+                                        </div>
+                                    @else
+                                        <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200">
+                                            <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                                            Awaiting Nurse
+                                        </span>
+                                    @endif
+                                </td>
+                                <td class="px-6 py-4">
                                     @if ($apt->status === 'Confirmed')
                                         <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
                                             <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Confirmed
+                                        </span>
+                                    @elseif ($apt->status === 'waiting')
+                                        <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold bg-blue-50 text-blue-700">
+                                            {{ $apt->consultation_started_at ? 'In Consultation' : 'Waiting' }}
                                         </span>
                                     @elseif ($apt->status === 'Completed')
                                         <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-blue-50 text-blue-700 border border-blue-200">
@@ -168,16 +195,16 @@
                                         @csrf
                                         @method('PATCH')
                                         <select name="status" onchange="this.form.submit()" class="text-xs py-1 px-2.5 rounded-lg border border-slate-200 bg-white text-slate-700 font-medium focus:outline-none focus:ring-1 focus:ring-emerald-500">
-                                            <option value="Confirmed" {{ $apt->status === 'Confirmed' ? 'selected' : '' }}>Confirmed</option>
-                                            <option value="Completed" {{ $apt->status === 'Completed' ? 'selected' : '' }}>Completed</option>
-                                            <option value="Cancelled" {{ $apt->status === 'Cancelled' ? 'selected' : '' }}>Cancelled</option>
+                                            @foreach ($apt->administrativeStatuses() as $status)
+                                                <option value="{{ $status }}" @selected($apt->status === $status)>{{ ucfirst($status) }}</option>
+                                            @endforeach
                                         </select>
                                     </form>
                                 </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="7" class="px-6 py-12 text-center text-slate-400 text-xs">
+                                <td colspan="8" class="px-6 py-12 text-center text-slate-400 text-xs">
                                     No appointments found matching the selected criteria.
                                 </td>
                             </tr>

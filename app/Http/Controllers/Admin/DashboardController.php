@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Appointment;
+use App\Models\LabTestBooking;
 use App\Models\Doctor;
 use App\Models\User;
 use Carbon\Carbon;
@@ -17,6 +18,7 @@ class DashboardController extends Controller
     public function index()
     {
         $totalDoctors = Doctor::count();
+        $totalNurses = User::where('role', 'nurse')->count();
         $totalPatients = User::where('role', 'patient')->count();
         $todayAppointmentsCount = Appointment::whereDate('appointment_date', Carbon::today())->count();
         $totalAppointmentsCount = Appointment::count();
@@ -26,8 +28,12 @@ class DashboardController extends Controller
             ->take(5)
             ->get();
 
+        $pendingLabCount = LabTestBooking::whereIn('status', ['Pending', 'pending'])->count();
+
         return view('admin.dashboard', compact(
+            'pendingLabCount',
             'totalDoctors',
+            'totalNurses',
             'totalPatients',
             'todayAppointmentsCount',
             'totalAppointmentsCount',

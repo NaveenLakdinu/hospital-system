@@ -25,7 +25,8 @@ class DashboardController extends Controller
         $appointments = Appointment::with([
             'patient',
             'prescription',
-            'vitalSign'
+            'vitalSign',
+            'approvedBy',
         ])
             ->where('doctor_id', $doctor->id)
             ->whereDate(
@@ -107,13 +108,13 @@ class DashboardController extends Controller
             ],
 
             'qualification' => [
-                'nullable',
+                'required',
                 'string',
                 'max:255',
             ],
 
             'specialization' => [
-                'nullable',
+                'required',
                 'string',
                 'max:255',
             ],
@@ -125,9 +126,10 @@ class DashboardController extends Controller
             ],
 
             'consultation_fee' => [
-                'nullable',
+                'required',
                 'numeric',
                 'min:0',
+                'max:999999.99',
             ],
 
             'bio' => [

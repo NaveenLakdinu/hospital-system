@@ -30,14 +30,13 @@ class AuthenticatedSessionController extends Controller
 
         $user = $request->user();
 
-        // Role එක අනුව අදාළ Dashboard එකට Redirect කිරීම
-        return match ($user->role) {
-        'admin' => redirect()->route('admin.dashboard'),
-        'doctor' => redirect()->route('doctor.profile'),
-        'nurse' => redirect()->route('nurse.profile'),
-        'pharmacist' => redirect()->route('pharmacist.dashboard'),
-        default => redirect()->route('home'),
-    };
+        $user->forceFill([
+            'last_login_at' => now(),
+        ])->save();
+
+        return $user->isPatient()
+            ? redirect()->intended(route('home'))
+            : redirect()->route($user->portalRoute());
     }
 
     /**

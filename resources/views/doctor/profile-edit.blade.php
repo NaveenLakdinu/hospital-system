@@ -620,14 +620,14 @@
            RESPONSIVE
         ========================== */
 
-        @media(max-width: 900px) {
+        @container staff-dashboard (max-width: 900px) {
 
             .layout {
                 grid-template-columns: 1fr;
             }
         }
 
-        @media(max-width: 700px) {
+        @container staff-dashboard (max-width: 700px) {
 
             .page {
                 padding: 14px;
@@ -679,10 +679,12 @@
         }
     </style>
 
+    <link rel="stylesheet" href="{{ asset('css/staff-portal.css') }}">
 </head>
 
 
 <body>
+<x-staff-portal portal="doctor">
 
 <div class="page">
 
@@ -1281,5 +1283,6 @@
 </script>
 
 
+</x-staff-portal>
 </body>
 </html>

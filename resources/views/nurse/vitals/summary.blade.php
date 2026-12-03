@@ -287,14 +287,14 @@
             color: white;
         }
 
-        @media(max-width: 980px) {
+        @container staff-dashboard (max-width: 980px) {
             .patient-grid,
             .vitals-grid {
                 grid-template-columns: repeat(2, 1fr);
             }
         }
 
-        @media(max-width: 700px) {
+        @container staff-dashboard (max-width: 700px) {
             .page { padding: 14px; }
 
             .topbar {
@@ -348,8 +348,10 @@
 }
         }
     </style>
+    <link rel="stylesheet" href="{{ asset('css/staff-portal.css') }}">
 </head>
 <body>
+<x-staff-portal portal="nurse">
 
 @php
     $vital = $appointment->vitalSign;
@@ -512,5 +514,6 @@
     @endif
 
 </div>
+</x-staff-portal>
 </body>
 </html>

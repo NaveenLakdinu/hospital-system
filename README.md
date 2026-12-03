@@ -1,59 +1,154 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# 🏥 Hospital Management & Clinical Consultation System
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+A comprehensive clinic management platform built with **Laravel 12**, **Tailwind CSS**, and **MySQL**. The system connects hospital administration, triage nurses, consulting doctors, pharmacists, and patients into a real-time, audited clinical workflow.
 
-## About Laravel
+For the in-depth architectural and operational manual, please review [SYSTEM_DOCUMENTATION.md](SYSTEM_DOCUMENTATION.md).
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+---
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## 🌟 Key Highlights
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- **5 Distinct User Portals**:
+  - 🛡️ **Admin Portal**: Staff provisioning (Doctors, Nurses, Pharmacists), Clinic Settings, Specialties, Rooms, live appointment tracking, Lab Test Bookings management, and CSV reports.
+  - 🩺 **Nurse Triage Portal**: Patient check-in, walk-in registration, vital signs capture (BP, Pulse, Temp, SpO2, BMI), consultation approval, and Lab specimen collection station.
+  - 👨‍⚕️ **Doctor Portal**: Triage-guarded queue, live consultation manager, diagnosis logs, digital prescriptions, and historical records.
+  - 💊 **Pharmacist Portal**: Drug catalog & inventory tracking, batch expiry management, and direct digital prescription dispensing.
+  - 🧑‍🤝‍🧑 **Patient Portal**: Doctor search, automated token generation, lab test booking, interactive health guides, and AI assistant chatbot.
 
-## Learning Laravel
+- **Strict Role-Based Access Control (RBAC)**: Custom role middleware enforcing granular boundary isolation between all 5 roles.
+- **Automated Test Coverage**: 91 passing tests (325 assertions) validating triage workflows, onboarding, and security rules.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+---
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## 🛠️ Tech Stack
 
-## Laravel Sponsors
+- **Backend**: PHP 8.2+, Laravel 12, Eloquent ORM
+- **Frontend**: Laravel Blade, Tailwind CSS, Vite 6
+- **Database**: MySQL 8.x
+- **Auth**: Laravel Breeze & Laravel Socialite
+- **Testing**: PHPUnit 11
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+---
 
-### Premium Partners
+## 🚀 Quick Setup
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+```bash
+# 1. Install dependencies
+composer install
+npm install
 
-## Contributing
+# 2. Environment Setup
+cp .env.example .env
+php artisan key:generate
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+# 3. Configure your DB in .env then run migrations
+php artisan migrate --seed
 
-## Code of Conduct
+# 4. Build frontend assets
+npm run build
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+# 5. Start the server
+php artisan serve
+```
 
-## Security Vulnerabilities
+Run test suite:
+```bash
+php artisan test
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+---
 
-## License
+## 📧 Password Recovery & Local Mail Testing (FR-03)
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+The application implements branded password recovery (**FR-03**) for MediCare24 / Family Care Medical Center.
+
+### Local Mail Setup (`MAIL_MAILER=log`)
+By default in local development, emails are written directly to application logs instead of sending through an external SMTP server:
+```env
+MAIL_MAILER=log
+MAIL_FROM_ADDRESS="noreply@familycare.lk"
+MAIL_FROM_NAME="MediCare24 - Family Care Medical Center"
+```
+
+### Retrieving Reset Links Locally
+1. Navigate to `/forgot-password` (or click **"Forgot password?"** on the login page).
+2. Enter your account email address and click **"Send Reset Link"**.
+3. Open `storage/logs/laravel.log` to inspect the generated email payload:
+   ```bash
+   # On Windows PowerShell:
+   Get-Content storage/logs/laravel.log -Tail 50
+   ```
+4. Copy the password reset URL (e.g. `http://127.0.0.1:8000/reset-password/{token}?email=...`) into your browser.
+5. Enter a new strong password (minimum 8 characters, uppercase and lowercase letters, and at least one number).
+6. Submit the form to reset your credentials and redirect to `/login`.
+
+### Real Email Delivery with Gmail SMTP
+To deliver actual password reset emails to real user inboxes using Gmail SMTP:
+1. **Enable 2-Step Verification**:
+   Navigate to [Google Account Security](https://myaccount.google.com/security) and ensure 2-Step Verification is turned on.
+2. **Generate a 16-character App Password**:
+   Go to [Google App Passwords](https://myaccount.google.com/apppasswords), enter `MediCare24`, and generate a 16-character password (e.g. `abcd efgh ijkl mnop`).
+3. **Configure your local `.env`**:
+   ```env
+   MAIL_MAILER=smtp
+   MAIL_SCHEME=null
+   MAIL_HOST=smtp.gmail.com
+   MAIL_PORT=587
+   MAIL_USERNAME=your-account@gmail.com
+   MAIL_PASSWORD=abcdefghijklmnop
+   MAIL_ENCRYPTION=tls
+   MAIL_FROM_ADDRESS="your-account@gmail.com"
+   MAIL_FROM_NAME="MediCare24 - Family Care Medical Center"
+   ```
+   *(Note: Remove spaces from the 16-character App Password)*
+4. **Clear Configuration Cache & Test**:
+   ```bash
+   php artisan config:clear
+   php artisan auth:test-reset your-account@gmail.com
+   ```
+
+### Troubleshooting & Diagnostics for FR-03
+If password reset emails are not appearing in `storage/logs/laravel.log`:
+1. **Verify Environment Settings**:
+   Ensure `.env` contains:
+   ```env
+   QUEUE_CONNECTION=sync
+   MAIL_MAILER=log
+   ```
+   If `QUEUE_CONNECTION=database` was active, notifications might be pending in the `jobs` table instead of dispatching immediately.
+2. **Clear Configuration Cache**:
+   ```bash
+   php artisan config:clear
+   php artisan cache:clear
+   ```
+3. **Run Developer Diagnostic Command**:
+   Use the built-in diagnostic tool to test email dispatch and generate a reset link directly in your terminal:
+   ```bash
+   php artisan auth:test-reset doctor@familycare.lk
+   ```
+   This command inspects mail/queue configurations, validates user existence, triggers `sendPasswordResetNotification()`, and displays the exact reset link in the console.
+
+---
+
+## 🧪 Lab Test Bookings Management Workflow
+
+The system provides an audited, end-to-end clinical pathology workflow:
+
+1. **Patient Booking (`/lab-tests` & `/my-lab-bookings`)**:
+   - Patients explore clinical tests (Hematology, Biochemistry, Urinalysis, Renal), pick preferred dates, and generate an immediate reference code (e.g. `LAB-DEMO-001`).
+   - Patients view real-time status badges (`Pending`, `Confirmed`, `Sample Collected`, `Completed`, `Cancelled`) and clinical staff notes once processed.
+2. **Nurse Specimen Collection & Triage (`/nurse/lab-bookings`)**:
+   - Triage nurses monitor the daily collection queue with status filter tabs (`All`, `Pending`, `Sample Collected`, `Completed`) and search.
+   - Quick one-click status transitions to `Sample Collected` when specimens are drawn, and to `Completed` when laboratory analysis concludes.
+   - Clinical remarks and collection notes can be attached to any booking.
+3. **Admin Monitoring & Oversight (`/admin/lab-bookings`)**:
+   - Administrative oversight with high-level KPI cards (Total, Pending, Sample Collected, Completed).
+   - Search across patients and tests, date filtering, status overrides, and record archiving.
+
+---
+
+---
+
+## 📄 Documentation
+
+See [SYSTEM_DOCUMENTATION.md](SYSTEM_DOCUMENTATION.md) for full details on database schemas, workflows, route listings, and architecture diagrams.

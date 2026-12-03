@@ -660,9 +660,18 @@
             </div>
         </div>
 
-        <a href="{{ route('dashboard') }}" class="close-gallery">
-            <i class="bi bi-x-lg"></i>
-        </a>
+        <div class="d-flex align-items-center gap-3">
+            <a href="{{ route('doctors.index') }}"
+               class="btn text-white fw-semibold d-inline-flex align-items-center gap-2 px-3 py-2 rounded-pill shadow-sm"
+               style="background: #159b62; border: none; font-size: 0.875rem;">
+                <i class="bi bi-calendar-check"></i>
+                <span class="d-none d-sm-inline">Consult Dermatologist</span>
+            </a>
+
+            <a href="{{ route('home') }}" class="close-gallery" aria-label="Close gallery">
+                <i class="bi bi-x-lg"></i>
+            </a>
+        </div>
 
     </div>
 
@@ -1515,7 +1524,7 @@
 
     <!-- FOOTER -->
 
-    <div class="skin-footer">
+    <div class="skin-footer d-flex flex-column flex-sm-row align-items-center justify-content-between gap-3">
 
         <div class="d-flex align-items-center gap-3">
 
@@ -1527,13 +1536,19 @@
                     Healthy Skin Starts With Healthy Habits.
                 </h5>
 
-                <p>
+                <p class="mb-0">
                     Learn more, take care of your skin and feel confident.
                 </p>
 
             </div>
 
         </div>
+
+        <a href="{{ route('doctors.index') }}"
+           class="btn btn-light fw-bold text-success px-4 py-2 rounded-pill shadow-sm d-inline-flex align-items-center gap-2">
+            <i class="bi bi-calendar-plus"></i>
+            <span>Book Dermatology Consultation</span>
+        </a>
 
     </div>
 

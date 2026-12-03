@@ -38,100 +38,47 @@ class WalkInController extends Controller
             'reason_for_visit' => 'required|string|max:500',
         ]);
 
-        /*
-        |--------------------------------------------------------------------------
-        | Existing Patient
-        |--------------------------------------------------------------------------
-        */
-
-        if ($request->patient_type === 'existing') {
-
-            $request->validate([
-                'patient_id' => 'required|integer',
-            ]);
-
-            $patient = User::where('role', 'patient')
-                ->findOrFail($request->patient_id);
-
-            $temporaryPassword = null;
-        }
-
-        /*
-        |--------------------------------------------------------------------------
-        | New Patient
-        |--------------------------------------------------------------------------
-        */
-
-        else {
-
-            $request->validate([
-                'new_patient_name' => 'required|string|max:255',
-                'new_patient_email' => 'required|email|max:255|unique:users,email',
-            ]);
-
-            /*
-             * Temporary password for new patient account.
-             */
-            $temporaryPassword = 'Patient@' . random_int(1000, 9999);
-
-            $patient = User::create([
-                'name' => $request->new_patient_name,
-                'email' => $request->new_patient_email,
-                'password' => Hash::make($temporaryPassword),
-                'role' => 'patient',
-            ]);
-        }
-
-
-        /*
-        |--------------------------------------------------------------------------
-        | Get Next Token
-        |--------------------------------------------------------------------------
-        */
-
-        $lastToken = Appointment::where(
-                'doctor_id',
-                $request->doctor_id
-            )
-            ->whereDate(
-                'appointment_date',
-                now()->toDateString()
-            )
-            ->max('token_number');
-
-        $nextToken = ($lastToken ?? 0) + 1;
-
-
-        /*
-        |--------------------------------------------------------------------------
-        | Create Walk-in Appointment
-        |--------------------------------------------------------------------------
-        */
-
-        $appointment = Appointment::create([
-            'appointment_number' =>
-                'APT-WI-' .
-                now()->format('YmdHis') .
-                '-' .
-                strtoupper(Str::random(4)),
-
-            'patient_id' => $patient->id,
-
-            'doctor_id' => $request->doctor_id,
-
-            'appointment_date' => now()->toDateString(),
-
-            'appointment_time' => now()->format('H:i:s'),
-
-            'token_number' => $nextToken,
-
-            'reason_for_visit' => $request->reason_for_visit,
-
-            'status' => 'confirmed',
-
-            'is_walk_in' => true,
+        $request->validate([
+            'patient_id' => 'required_if:patient_type,existing|nullable|integer',
+            'new_patient_name' => 'required_if:patient_type,new|nullable|string|max:255',
+            'new_patient_email' => 'required_if:patient_type,new|nullable|email|max:255|unique:users,email',
         ]);
 
+        [$appointment, $patient, $temporaryPassword] = DB::transaction(function () use ($request) {
+            $doctor = Doctor::lockForUpdate()->findOrFail($request->doctor_id);
+            $temporaryPassword = null;
+
+            if ($request->patient_type === 'existing') {
+                $patient = User::where('role', 'patient')->findOrFail($request->patient_id);
+            } else {
+                $temporaryPassword = Str::password(16);
+                $patient = User::create([
+                    'name' => $request->new_patient_name,
+                    'email' => $request->new_patient_email,
+                    'password' => Hash::make($temporaryPassword),
+                    'role' => 'patient',
+                ]);
+            }
+
+            $now = now();
+            $lastToken = Appointment::where('doctor_id', $doctor->id)
+                ->whereDate('appointment_date', $now->toDateString())
+                ->max('token_number');
+
+            $appointment = Appointment::create([
+                'appointment_number' => 'APT-WI-'.$now->format('YmdHis').'-'.strtoupper(Str::random(12)),
+                'patient_id' => $patient->id,
+                'doctor_id' => $doctor->id,
+                'appointment_date' => $now->toDateString(),
+                'appointment_time' => $now->format('H:i:s'),
+                'token_number' => ((int) $lastToken) + 1,
+                'reason_for_visit' => $request->reason_for_visit,
+                'status' => 'Confirmed',
+                'is_walk_in' => true,
+            ]);
+
+            return [$appointment, $patient, $temporaryPassword];
+        }, 3);
 
         /*
         |--------------------------------------------------------------------------
