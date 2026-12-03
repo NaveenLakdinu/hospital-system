@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -36,6 +37,7 @@ class LabTestBooking extends Model
         'status',
         'staff_notes',
         'completed_at',
+        'result',
     ];
 
     protected $casts = [
@@ -48,13 +50,47 @@ class LabTestBooking extends Model
      */
     public static function normalizeStatus(?string $status): string
     {
-        return match (strtolower(str_replace(['_', '-'], ' ', (string) $status))) {
+        return static::parseStatus($status) ?? self::STATUS_PENDING;
+    }
+
+    public static function parseStatus(?string $status): ?string
+    {
+        return match (strtolower(str_replace(['_', '-'], ' ', trim((string) $status)))) {
             'pending' => self::STATUS_PENDING,
             'confirmed' => self::STATUS_CONFIRMED,
             'sample collected' => self::STATUS_SAMPLE_COLLECTED,
             'completed' => self::STATUS_COMPLETED,
             'cancelled', 'canceled' => self::STATUS_CANCELLED,
-            default => self::STATUS_PENDING,
+            default => null,
+        };
+    }
+
+    protected function status(): Attribute
+    {
+        return Attribute::get(fn (string $value) => static::parseStatus($value) ?? $value);
+    }
+
+    public function consultation(): BelongsTo
+    {
+        return $this->belongsTo(Consultation::class);
+    }
+
+    public function allowedStatuses(): array
+    {
+        $status = static::parseStatus($this->status);
+
+        return match ($status) {
+            self::STATUS_PENDING => [
+                $status, self::STATUS_CONFIRMED, self::STATUS_SAMPLE_COLLECTED, self::STATUS_CANCELLED,
+                ...($this->consultation_id ? [] : [self::STATUS_COMPLETED]),
+            ],
+            self::STATUS_CONFIRMED => [
+                $status, self::STATUS_SAMPLE_COLLECTED, self::STATUS_CANCELLED,
+                ...($this->consultation_id ? [] : [self::STATUS_COMPLETED]),
+            ],
+            self::STATUS_SAMPLE_COLLECTED => [$status, self::STATUS_COMPLETED],
+            self::STATUS_COMPLETED, self::STATUS_CANCELLED => [$status],
+            default => [],
         };
     }
 

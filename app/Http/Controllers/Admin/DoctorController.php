@@ -18,7 +18,7 @@ class DoctorController extends Controller
      */
     public function index(Request $request)
     {
-        $search = $request->query('search');
+        $search = $request->validate(['search' => ['nullable', 'string', 'max:255']])['search'] ?? null;
 
         $doctors = Doctor::has('user')
             ->with(['user', 'schedules'])

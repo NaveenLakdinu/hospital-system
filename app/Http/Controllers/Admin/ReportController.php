@@ -17,8 +17,7 @@ class ReportController extends Controller
     public function index(Request $request)
     {
         // Default to current month if no dates selected
-        $startDate = $request->input('start_date', Carbon::now()->startOfMonth()->toDateString());
-        $endDate = $request->input('end_date', Carbon::now()->endOfMonth()->toDateString());
+        [$startDate, $endDate] = $this->dateRange($request);
 
         $baseQuery = Appointment::whereBetween('appointment_date', [$startDate, $endDate]);
 
@@ -64,8 +63,7 @@ class ReportController extends Controller
      */
     public function exportCsv(Request $request)
     {
-        $startDate = $request->input('start_date', Carbon::now()->startOfMonth()->toDateString());
-        $endDate = $request->input('end_date', Carbon::now()->endOfMonth()->toDateString());
+        [$startDate, $endDate] = $this->dateRange($request);
 
         $appointments = Appointment::with(['patient', 'doctor.user'])
             ->whereBetween('appointment_date', [$startDate, $endDate])
@@ -86,13 +84,13 @@ class ReportController extends Controller
 
         $callback = function () use ($appointments, $columns) {
             $file = fopen('php://output', 'w');
-            fputcsv($file, $columns);
+            fputcsv($file, $columns, escape: '');
 
             foreach ($appointments as $apt) {
-                fputcsv($file, [
+                $row = [
                     $apt->token_number,
                     $apt->appointment_number,
-                    $apt->appointment_date,
+                    $apt->appointment_date->toDateString(),
                     $apt->appointment_time,
                     $apt->patient?->name ?? 'N/A',
                     $apt->patient?->email ?? 'N/A',
@@ -100,12 +98,36 @@ class ReportController extends Controller
                     $apt->doctor?->specialization ?? 'N/A',
                     $apt->status,
                     $apt->reason_for_visit ?? 'N/A',
-                ]);
+                ];
+
+                fputcsv($file, array_map($this->escapeSpreadsheetCell(...), $row), escape: '');
             }
 
             fclose($file);
         };
 
         return response()->stream($callback, 200, $headers);
+    }
+
+    private function dateRange(Request $request): array
+    {
+        $request->merge([
+            'start_date' => $request->input('start_date') ?? Carbon::now()->startOfMonth()->toDateString(),
+            'end_date' => $request->input('end_date') ?? Carbon::now()->endOfMonth()->toDateString(),
+        ]);
+
+        $dates = $request->validate([
+            'start_date' => ['required', 'date_format:Y-m-d'],
+            'end_date' => ['required', 'date_format:Y-m-d', 'after_or_equal:start_date'],
+        ]);
+
+        return [$dates['start_date'], $dates['end_date']];
+    }
+
+    private function escapeSpreadsheetCell(mixed $value): mixed
+    {
+        return is_string($value) && preg_match('/^(?:[\t\r\n]|\s*[=+@-])/', $value)
+            ? "'".$value
+            : $value;
     }
 }

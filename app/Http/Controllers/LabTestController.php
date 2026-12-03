@@ -56,9 +56,13 @@ class LabTestController extends Controller
         $booking = LabTestBooking::where('user_id', Auth::id())
             ->findOrFail($id);
 
-        $booking->update([
-            'status' => 'Cancelled'
-        ]);
+        $cancelled = LabTestBooking::whereKey($booking->id)
+            ->whereIn('status', ['Pending', 'pending', 'Confirmed', 'confirmed'])
+            ->update(['status' => LabTestBooking::STATUS_CANCELLED]);
+
+        if (! $cancelled) {
+            return back()->withErrors(['booking' => 'This lab booking can no longer be cancelled.']);
+        }
 
         return redirect()
             ->back()

@@ -263,7 +263,7 @@
 
 /* RESPONSIVE */
 
-@media(max-width: 850px) {
+@container staff-dashboard (max-width: 850px) {
 
     .profile-topbar {
         flex-direction: column;
@@ -280,7 +280,7 @@
 
 }
 
-@media(max-width: 600px) {
+@container staff-dashboard (max-width: 600px) {
 
     .brand-area {
         flex-direction: column;
@@ -744,7 +744,7 @@
 
         /* MOBILE */
 
-        @media(max-width: 900px) {
+        @container staff-dashboard (max-width: 900px) {
 
             .stats-grid {
                 grid-template-columns: repeat(2, 1fr);
@@ -759,7 +759,7 @@
             }
         }
 
-        @media(max-width: 650px) {
+        @container staff-dashboard (max-width: 650px) {
 
             .page {
                 padding: 14px;
@@ -791,9 +791,11 @@
         }
     </style>
 
+    <link rel="stylesheet" href="{{ asset('css/staff-portal.css') }}">
 </head>
 
 <body>
+<x-staff-portal portal="doctor">
 
 <div class="page">
 
@@ -1477,5 +1479,6 @@
 
 </div>
 
+</x-staff-portal>
 </body>
 </html>

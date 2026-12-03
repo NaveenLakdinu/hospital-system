@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Models\Appointment;
 use App\Models\Doctor;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class AppointmentController extends Controller
 {
@@ -14,7 +16,13 @@ class AppointmentController extends Controller
      */
     public function index(Request $request)
     {
-        $query = Appointment::with(['patient', 'doctor.user', 'approvedBy']);
+        $request->validate([
+            'date' => ['nullable', 'date_format:Y-m-d'],
+            'doctor_id' => ['nullable', 'integer'],
+            'status' => ['nullable', 'string', 'max:25'],
+        ]);
+
+        $query = Appointment::with(['patient', 'doctor.user', 'approvedBy', 'vitalSign']);
 
         // Filter by Specific Date
         if ($request->filled('date')) {
@@ -46,14 +54,17 @@ class AppointmentController extends Controller
      */
     public function updateStatus(Request $request, Appointment $appointment)
     {
-        $request->validate([
-            'status' => ['required', 'in:Pending,Confirmed,Completed,Cancelled'],
-        ]);
+        $status = $request->validate(['status' => ['required', 'in:Pending,Confirmed,waiting,Completed,Cancelled']])['status'];
 
-        $appointment->update([
-            'status' => $request->status,
-        ]);
+        DB::transaction(function () use ($appointment, $status) {
+            $locked = Appointment::lockForUpdate()->findOrFail($appointment->id);
+            if (! in_array($status, $locked->administrativeStatuses(), true)) {
+                throw ValidationException::withMessages(['status' => 'That appointment status change is not allowed.']);
+            }
 
-        return back()->with('success', "Appointment #{$appointment->appointment_number} status updated to {$request->status}.");
+            $locked->update(['status' => $status]);
+        }, 3);
+
+        return back()->with('success', "Appointment #{$appointment->appointment_number} status updated to {$status}.");
     }
 }

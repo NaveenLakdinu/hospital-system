@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Nurse;
 
+use App\Actions\UpdateLabBooking;
 use App\Http\Controllers\Controller;
 use App\Models\LabTestBooking;
 use Illuminate\Http\RedirectResponse;
@@ -15,6 +16,12 @@ class LabBookingController extends Controller
      */
     public function index(Request $request): View
     {
+        $request->validate([
+            'search' => ['nullable', 'string', 'max:255'],
+            'status' => ['nullable', 'string', 'max:50'],
+            'date' => ['nullable', 'date_format:Y-m-d'],
+        ]);
+
         $today = now()->toDateString();
 
         $totalCount = LabTestBooking::count();
@@ -69,28 +76,15 @@ class LabBookingController extends Controller
     /**
      * Update status and staff notes for a lab booking during triage/sample collection.
      */
-    public function updateStatus(Request $request, LabTestBooking $labBooking): RedirectResponse
+    public function updateStatus(Request $request, LabTestBooking $labBooking, UpdateLabBooking $update): RedirectResponse
     {
         $validated = $request->validate([
             'status' => ['required', 'string'],
             'staff_notes' => ['nullable', 'string', 'max:1000'],
+            'result' => ['nullable', 'string', 'max:10000'],
         ]);
 
-        $normalizedStatus = LabTestBooking::normalizeStatus($validated['status']);
-
-        $attributes = [
-            'status' => $normalizedStatus,
-        ];
-
-        if (array_key_exists('staff_notes', $validated)) {
-            $attributes['staff_notes'] = $validated['staff_notes'];
-        }
-
-        if ($normalizedStatus === LabTestBooking::STATUS_COMPLETED && ! $labBooking->completed_at) {
-            $attributes['completed_at'] = now();
-        }
-
-        $labBooking->update($attributes);
+        $normalizedStatus = $update($labBooking, $validated);
 
         return back()->with('success', "Lab booking #{$labBooking->reference_no} status updated to {$normalizedStatus}.");
     }

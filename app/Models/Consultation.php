@@ -41,6 +41,11 @@ class Consultation extends Model
         );
     }
 
+    public function labBookings(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(LabTestBooking::class);
+    }
+
     public function prescription()
     {
         return $this->hasOne(

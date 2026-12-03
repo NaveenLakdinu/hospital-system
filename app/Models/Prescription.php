@@ -17,7 +17,21 @@ class Prescription extends Model
         'doctor_id',
         'patient_id',
         'instructions',
+        'dispensed_at',
+        'dispensed_by',
     ];
+
+    protected $casts = ['dispensed_at' => 'datetime'];
+
+    public function dispenser(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'dispensed_by');
+    }
+
+    public function isDispensed(): bool
+    {
+        return $this->dispensed_at !== null;
+    }
 
     /**
      * Get the appointment associated with this prescription.

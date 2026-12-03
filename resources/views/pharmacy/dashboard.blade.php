@@ -16,7 +16,12 @@
                 </div>
             </div>
 
-            <form action="{{ route('pharmacy.profile.update') }}" method="POST" enctype="multipart/form-data">
+           <form
+    method="POST"
+    action="{{ route('pharmacist.profile.update') }}"
+>
+    @csrf
+    @method('PUT')
                 @csrf
                 <div class="row g-3 align-items-center">
                     <div class="col-md-3 text-center">
@@ -58,7 +63,7 @@
                                 <button type="submit" class="btn btn-teal rounded-3 px-4">
                                     <i class="bi bi-check2-square me-1"></i> Update Profile
                                 </button>
-                                <a href="{{ route('pharmacy.dashboard') }}" class="btn btn-light border rounded-3 px-4">
+                                <a href="{{ route('pharmacist.dashboard') }}" class="btn btn-light border rounded-3 px-4">
                                     <i class="bi bi-x-lg me-1"></i> Cancel
                                 </a>
                             </div>
@@ -121,7 +126,7 @@
                         <small class="text-muted">View medicines received from doctors</small>
                     </div>
                 </div>
-                <a href="{{ route('pharmacy.notes.index') }}" class="btn btn-sm btn-outline-secondary rounded-3">
+                <a href="{{ route('pharmacist.prescriptions.index') }}" class="btn btn-sm btn-outline-secondary rounded-3">
                     <i class="bi bi-calendar3 me-1"></i> View All
                 </a>
             </div>
@@ -179,7 +184,7 @@
                                     </div>
                                     <div class="modal-footer">
                                         @if($note->status === 'Received')
-                                            <form action="{{ route('pharmacy.notes.issue', $note->id) }}" method="POST">
+                                            <form action="{{ route('pharmacist.prescriptions.dispense', $note->id) }}" method="POST">
                                                 @csrf
                                                 @method('PATCH')
                                                 <button type="submit" class="btn btn-teal rounded-3">
@@ -247,7 +252,7 @@
                                 <button class="btn btn-sm btn-outline-primary rounded-2" data-bs-toggle="modal" data-bs-target="#editMedModal{{ $med->id }}">
                                     <i class="bi bi-pencil-fill"></i>
                                 </button>
-                                <form action="{{ route('pharmacy.inventory.destroy', $med->id) }}" method="POST" onsubmit="return confirm('Delete this medicine?')">
+                                <form action="{{ route('pharmacist.medicines.destroy', $med->id) }}" method="POST" onsubmit="return confirm('Delete this medicine?')">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="btn btn-sm btn-outline-danger rounded-2">
@@ -261,7 +266,7 @@
                         <div class="modal fade" id="editMedModal{{ $med->id }}" tabindex="-1">
                             <div class="modal-dialog modal-dialog-centered">
                                 <div class="modal-content rounded-4 border-0">
-                                    <form action="{{ route('pharmacy.inventory.update', $med->id) }}" method="POST">
+                                    <form action="{{ route('pharmacist.medicines.update', $med->id) }}" method="POST">
                                         @csrf
                                         @method('PUT')
                                         <div class="modal-header">
@@ -305,7 +310,7 @@
 <div class="modal fade" id="addMedicineModal" tabindex="-1">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content rounded-4 border-0">
-            <form action="{{ route('pharmacy.inventory.store') }}" method="POST">
+            <form action="{{ route('pharmacist.medicines.store') }}" method="POST">
                 @csrf
                 <div class="modal-header bg-success-subtle">
                     <h6 class="modal-title fw-bold text-success">+ Add New Medicine</h6>

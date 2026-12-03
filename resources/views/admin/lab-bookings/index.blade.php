@@ -36,6 +36,10 @@
 
     <main class="max-w-7xl mx-auto px-6 py-8">
         {{-- Flash Messages --}}
+        @if ($errors->any())
+            <p role="alert">{{ $errors->first() }}</p>
+        @endif
+
         @if (session('success'))
             <div class="mb-6 p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-medium flex items-center justify-between">
                 <span>{{ session('success') }}</span>
@@ -247,11 +251,9 @@
                                                     <div>
                                                         <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1">Status</label>
                                                         <select name="status" class="w-full text-xs rounded-xl border border-slate-200 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500">
-                                                            <option value="Pending" {{ $booking->status === 'Pending' ? 'selected' : '' }}>Pending</option>
-                                                            <option value="Confirmed" {{ $booking->status === 'Confirmed' ? 'selected' : '' }}>Confirmed</option>
-                                                            <option value="Sample Collected" {{ $booking->status === 'Sample Collected' ? 'selected' : '' }}>Sample Collected</option>
-                                                            <option value="Completed" {{ $booking->status === 'Completed' ? 'selected' : '' }}>Completed</option>
-                                                            <option value="Cancelled" {{ $booking->status === 'Cancelled' ? 'selected' : '' }}>Cancelled</option>
+                                                            @foreach ($booking->allowedStatuses() as $status)
+                                                                <option value="{{ $status }}" @selected($booking->status === $status)>{{ $status }}</option>
+                                                            @endforeach
                                                         </select>
                                                     </div>
 
@@ -259,6 +261,12 @@
                                                         <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1">Staff Notes / Lab Remarks</label>
                                                         <textarea name="staff_notes" rows="3" placeholder="Enter clinical notes, collection remarks, or result summary..." class="w-full text-xs rounded-xl border border-slate-200 p-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500">{{ old('staff_notes', $booking->staff_notes) }}</textarea>
                                                     </div>
+
+                                                    @if ($booking->status === 'Sample Collected')
+                                                        <label class="block text-xs font-semibold text-slate-600">Result for patient and doctor
+                                                            <textarea name="result" rows="3" maxlength="10000" class="w-full text-xs rounded-xl border border-slate-200 p-2.5"></textarea>
+                                                        </label>
+                                                    @endif
 
                                                     <div class="flex items-center justify-end gap-2 pt-2">
                                                         <button type="button" @click="openModal = false" class="px-3.5 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition-colors">

@@ -8,6 +8,7 @@ use App\Models\Consultation;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 
 
@@ -47,14 +48,16 @@ class ConsultationController extends Controller
     |
     */
 
-    if (
-        $appointment->status === 'waiting' &&
-        !$appointment->consultation_started_at
-    ) {
-        $appointment->update([
-            'consultation_started_at' => now(),
-        ]);
-    }
+    DB::transaction(function () use ($appointment) {
+        $locked = Appointment::lockForUpdate()->findOrFail($appointment->id);
+        abort_unless($locked->canStartConsultation(), 403);
+
+        if (! $locked->consultation_started_at) {
+            $locked->update(['consultation_started_at' => now()]);
+        }
+    });
+
+    $appointment->refresh();
 
 
     /*
@@ -83,18 +86,25 @@ class ConsultationController extends Controller
             abort(403, 'Doctor profile not found.');
         }
 
-        $appointment = Appointment::where(
-            'doctor_id',
-            $doctor->id
-        )->findOrFail($appointmentId);
+        $consultation = DB::transaction(function () use ($request, $doctor, $appointmentId) {
+            $appointment = Appointment::where('doctor_id', $doctor->id)
+                ->lockForUpdate()
+                ->findOrFail($appointmentId);
+            abort_unless($appointment->canStartConsultation(), 403);
 
-        $consultation = Consultation::create([
-            'appointment_id' => $appointment->id,
-            'doctor_id' => $doctor->id,
-            'patient_id' => $appointment->patient_id,
-            'diagnosis' => $request->diagnosis,
-            'consultation_notes' => $request->consultation_notes,
-        ]);
+            if (! $appointment->consultation_started_at) {
+                $appointment->update(['consultation_started_at' => now()]);
+            }
+
+            return Consultation::updateOrCreate(
+                ['appointment_id' => $appointment->id, 'doctor_id' => $doctor->id],
+                [
+                    'patient_id' => $appointment->patient_id,
+                    'diagnosis' => $request->diagnosis,
+                    'consultation_notes' => $request->consultation_notes,
+                ],
+            );
+        });
 
         return redirect()
             ->route(
@@ -125,7 +135,8 @@ class ConsultationController extends Controller
 
     $consultations = Consultation::with([
         'appointment',
-        'prescription.items'
+        'prescription.items',
+        'labBookings' => fn ($bookings) => $bookings->whereHas('consultation', fn ($consultation) => $consultation->where('doctor_id', $doctor->id))
     ])
         ->where('patient_id', $patientId)
         ->orderByDesc('created_at')

@@ -298,8 +298,10 @@
             background: #e2e8f0;
         }
     </style>
+    <link rel="stylesheet" href="{{ asset('css/staff-portal.css') }}">
 </head>
 <body>
+<x-staff-portal portal="nurse">
     <div class="page">
         {{-- Top Bar --}}
         <div class="topbar">
@@ -313,6 +315,10 @@
         </div>
 
         {{-- Flash Alert --}}
+        @if ($errors->any())
+            <p role="alert">{{ $errors->first() }}</p>
+        @endif
+
         @if (session('success'))
             <div class="alert-success">
                 {{ session('success') }}
@@ -441,6 +447,12 @@
                                                 @csrf
                                                 @method('PATCH')
                                                 <input type="hidden" name="status" value="Completed">
+                                                @if ($booking->consultation_id)
+                                                    <label style="display:block;font-size:12px;">
+                                                        Result for patient and doctor
+                                                        <textarea name="result" rows="2" maxlength="10000" required></textarea>
+                                                    </label>
+                                                @endif
                                                 <button type="submit" class="action-btn action-complete" title="Mark test completed">
                                                     ✅ Mark Completed
                                                 </button>
@@ -490,5 +502,6 @@
             @endif
         </div>
     </div>
+</x-staff-portal>
 </body>
 </html>

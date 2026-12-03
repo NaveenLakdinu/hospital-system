@@ -9,8 +9,12 @@
             <h3 class="fw-bold mb-1">My Lab Test Bookings</h3>
             <p class="text-muted small mb-0">Track specimen collection, diagnostic progress, and laboratory remarks.</p>
         </div>
-        <a href="{{ route('lab.index') }}" class="btn btn-primary rounded-pill px-4">+ Book New Test</a>
+        <a href="{{ route('lab-tests.index') }}" class="btn btn-primary rounded-pill px-4">+ Book New Test</a>
     </div>
+
+    @error('booking')
+        <div class="alert alert-danger" role="alert">{{ $message }}</div>
+    @enderror
 
     @if(session('success'))
         <div class="alert alert-success alert-dismissible fade show rounded-3" role="alert">
@@ -62,7 +66,9 @@
                                 @endif
                             </td>
                             <td>
-                                @if($booking->staff_notes)
+                                @if ($booking->completed_at && $booking->result !== null)
+                                    <div class="p-2 bg-light rounded-3 small border text-dark">{{ $booking->result }}</div>
+                                @elseif(!$booking->consultation_id && $booking->staff_notes)
                                     <div class="p-2 bg-light rounded-3 small border text-dark" style="max-width: 260px;">
                                         {{ $booking->staff_notes }}
                                     </div>

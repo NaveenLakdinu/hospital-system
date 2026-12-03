@@ -16,7 +16,7 @@ class ProfileController extends Controller
     public function index(Request $request)
     {
         $nurse = Auth::user();
-        $search = $request->query('search');
+        $search = $request->validate(['search' => ['nullable', 'string', 'max:255']])['search'] ?? null;
 
         // 1. Pending Nurse Check-in Queue (awaiting vitals)
         $pendingAppointments = Appointment::with(['patient', 'doctor.user', 'vitalSign', 'approvedBy'])

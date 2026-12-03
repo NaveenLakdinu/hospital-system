@@ -2,16 +2,16 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
 use App\Notifications\CustomResetPasswordNotification;
 use Database\Factories\UserFactory;
 use Illuminate\Auth\Passwords\CanResetPassword;
 use Illuminate\Contracts\Auth\CanResetPassword as CanResetPasswordContract;
+use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-class User extends Authenticatable implements CanResetPasswordContract
+class User extends Authenticatable implements CanResetPasswordContract, MustVerifyEmail
 {
     /** @use HasFactory<UserFactory> */
     use CanResetPassword, HasFactory, Notifiable;
@@ -59,6 +59,17 @@ class User extends Authenticatable implements CanResetPasswordContract
             'last_login_at' => 'datetime',
             'password' => 'hashed',
         ];
+    }
+
+    public function portalRoute(): string
+    {
+        return match ($this->role) {
+            'admin' => 'admin.dashboard',
+            'doctor' => 'doctor.dashboard',
+            'nurse' => 'nurse.profile',
+            'pharmacist' => 'pharmacist.dashboard',
+            default => 'home',
+        };
     }
 
     public function isAdmin(): bool
