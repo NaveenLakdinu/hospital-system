@@ -66,7 +66,9 @@
                                 @endif
                             </td>
                             <td>
-                                @if($booking->staff_notes)
+                                @if ($booking->completed_at && $booking->result !== null)
+                                    <div class="p-2 bg-light rounded-3 small border text-dark">{{ $booking->result }}</div>
+                                @elseif(!$booking->consultation_id && $booking->staff_notes)
                                     <div class="p-2 bg-light rounded-3 small border text-dark" style="max-width: 260px;">
                                         {{ $booking->staff_notes }}
                                     </div>
