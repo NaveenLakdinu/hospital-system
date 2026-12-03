@@ -10,6 +10,10 @@
         <!-- Scripts -->
         @vite(['resources/css/app.css', 'resources/js/app.js'])
 
+        @if ($staffPortal ?? null)
+            <link rel="stylesheet" href="{{ asset('css/staff-portal.css') }}">
+        @endif
+
         <!-- Fonts & Typography -->
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -33,24 +37,13 @@
         </style>
     </head>
     <body class="bg-white text-slate-900 antialiased" x-data="{ mobileOpen: false, showAuthModal: false }">
-        <div class="min-h-screen bg-gray-100">
-            @include('layout.navigation')
-
-            <!-- Page Heading -->
-            @isset($header)
-                <header class="bg-white shadow">
-                    <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
-                        {{ $header }}
-                    </div>
-                </header>
-            @endisset
-
-            <!-- Page Content -->
-            <main>
-                {{ $slot ?? '' }}
-                @yield('content')
-            </main>
-        </div>
+        @if ($staffPortal ?? null)
+            <x-staff-portal :portal="$staffPortal">
+                @include('layouts.partials.app-content')
+            </x-staff-portal>
+        @else
+            @include('layouts.partials.app-content')
+        @endif
 
 @include('components.chatbot')
 </body>
