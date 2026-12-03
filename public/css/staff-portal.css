@@ -138,3 +138,14 @@
         display: none;
     }
 }
+
+@media print {
+    .staff-portal {
+        display: block;
+        min-height: 0;
+    }
+
+    .staff-sidebar {
+        display: none;
+    }
+}
