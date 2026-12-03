@@ -36,6 +36,10 @@
 
     <main class="max-w-7xl mx-auto px-6 py-8">
         {{-- Success Banner --}}
+        @if ($errors->any())
+            <p role="alert">{{ $errors->first() }}</p>
+        @endif
+
         @if (session('success'))
             <div class="mb-6 p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-medium">
                 {{ session('success') }}
@@ -168,6 +172,10 @@
                                         <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
                                             <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Confirmed
                                         </span>
+                                    @elseif ($apt->status === 'waiting')
+                                        <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold bg-blue-50 text-blue-700">
+                                            {{ $apt->consultation_started_at ? 'In Consultation' : 'Waiting' }}
+                                        </span>
                                     @elseif ($apt->status === 'Completed')
                                         <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-blue-50 text-blue-700 border border-blue-200">
                                             <span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span> Completed
@@ -187,9 +195,9 @@
                                         @csrf
                                         @method('PATCH')
                                         <select name="status" onchange="this.form.submit()" class="text-xs py-1 px-2.5 rounded-lg border border-slate-200 bg-white text-slate-700 font-medium focus:outline-none focus:ring-1 focus:ring-emerald-500">
-                                            <option value="Confirmed" {{ $apt->status === 'Confirmed' ? 'selected' : '' }}>Confirmed</option>
-                                            <option value="Completed" {{ $apt->status === 'Completed' ? 'selected' : '' }}>Completed</option>
-                                            <option value="Cancelled" {{ $apt->status === 'Cancelled' ? 'selected' : '' }}>Cancelled</option>
+                                            @foreach ($apt->administrativeStatuses() as $status)
+                                                <option value="{{ $status }}" @selected($apt->status === $status)>{{ ucfirst($status) }}</option>
+                                            @endforeach
                                         </select>
                                     </form>
                                 </td>

@@ -46,7 +46,7 @@
                     </td>
                     <td class="text-end">
                         @if($note->status === 'Received')
-                            <form action="{{ route('pharmacy.notes.issue', $note->id) }}" method="POST" class="d-inline">
+                            <form action="{{ route('pharmacist.prescriptions.dispense', $note->id) }}" method="POST" class="d-inline">
                                 @csrf
                                 @method('PATCH')
                                 <button type="submit" class="btn btn-teal btn-sm rounded-3 px-3">

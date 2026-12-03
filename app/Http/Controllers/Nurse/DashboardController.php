@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Nurse;
 
 use App\Http\Controllers\Controller;
 use App\Models\Appointment;
+use App\Models\LabTestBooking;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -14,8 +15,12 @@ class DashboardController extends Controller
      */
    public function index(Request $request)
 {
-    $search = trim($request->get('search', ''));
-    $sort = $request->get('sort', 'token');
+    $filters = $request->validate([
+        'search' => ['nullable', 'string', 'max:255'],
+        'sort' => ['nullable', 'in:token,time'],
+    ]);
+    $search = trim($filters['search'] ?? '');
+    $sort = $filters['sort'] ?? 'token';
 
     /*
     |--------------------------------------------------------------------------
@@ -113,9 +118,12 @@ class DashboardController extends Controller
     $appointments = $query->get();
 
 
+    $pendingLabCount = LabTestBooking::whereIn('status', ['Pending', 'pending'])->count();
+
     return view(
         'nurse.dashboard',
         compact(
+            'pendingLabCount',
             'appointments',
             'search',
             'sort'

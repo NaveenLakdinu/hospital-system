@@ -38,13 +38,18 @@ class Medicine extends Model
         return $this->price > 0 ? $this->price : ($this->unit_price ?? 0);
     }
 
+    public function setInventoryStock(int $quantity): void
+    {
+        $this->update(['stock_qty' => $quantity, 'stock_quantity' => $quantity]);
+    }
+
     protected static function booted(): void
     {
         static::saving(function (Medicine $medicine) {
-            if (!is_null($medicine->stock_qty)) {
+            if ($medicine->isDirty('stock_qty') && $medicine->stock_qty !== null) {
                 $medicine->stock_quantity = $medicine->stock_qty;
             }
-            if (!is_null($medicine->price)) {
+            if ($medicine->isDirty('price') && $medicine->price !== null) {
                 $medicine->unit_price = $medicine->price;
             }
             if (empty($medicine->expiry_date)) {

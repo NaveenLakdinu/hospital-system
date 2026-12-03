@@ -13,6 +13,7 @@ class DoctorMedicineNote extends Model
         'doctor_name',
         'patient_name',
         'medicine_details',
+        'medicine_id',
         'quantity',
         'instructions',
         'received_at',

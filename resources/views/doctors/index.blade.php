@@ -47,11 +47,11 @@
         {{-- Main links (desktop) --}}
         <ul class="hidden md:flex items-center gap-8 flex-1">
             <li><a href="{{ route('doctors.index') }}" class="text-sm font-semibold text-emerald-600 transition-colors">Find Doctors</a></li>
-            <li><a href="#" class="text-sm font-medium text-slate-700 hover:text-emerald-600 transition-colors">Video Consult</a></li>
-            <li><a href="#" class="text-sm font-medium text-slate-700 hover:text-emerald-600 transition-colors">Lab Tests</a></li>
-            <li><a href="#" class="text-sm font-medium text-slate-700 hover:text-emerald-600 transition-colors">Surgeries</a></li>
+            <li><a href="{{ route('services.video-consult') }}" class="text-sm font-medium text-slate-700 hover:text-emerald-600 transition-colors">Video Consult</a></li>
+            <li><a href="{{ route('lab-tests.index') }}" class="text-sm font-medium text-slate-700 hover:text-emerald-600 transition-colors">Lab Tests</a></li>
+            <li><a href="{{ route('services.surgeries') }}" class="text-sm font-medium text-slate-700 hover:text-emerald-600 transition-colors">Surgeries</a></li>
             <li>
-                <a href="#" class="inline-flex items-center gap-1.5 text-sm font-medium text-slate-700 hover:text-emerald-600 transition-colors">
+                <a href="{{ route('chatbot.index') }}" class="inline-flex items-center gap-1.5 text-sm font-medium text-slate-700 hover:text-emerald-600 transition-colors">
                     AI Chat Bot
                     <span class="relative inline-flex items-center">
                         <span class="absolute inline-flex h-full w-full rounded-full bg-sky-300 opacity-60 animate-ping"></span>
@@ -63,8 +63,8 @@
 
         {{-- Right utilities (desktop) --}}
         <div class="hidden md:flex items-center gap-6 shrink-0">
-            <a href="#" class="hidden lg:inline text-xs font-medium text-slate-400 hover:text-slate-600 transition-colors">For Providers</a>
-            <a href="#" class="hidden lg:inline text-xs font-medium text-slate-400 hover:text-slate-600 transition-colors">Security &amp; Help</a>
+            <a href="{{ route('pages.providers') }}" class="hidden lg:inline text-xs font-medium text-slate-400 hover:text-slate-600 transition-colors">For Providers</a>
+            <a href="{{ route('pages.security-help') }}" class="hidden lg:inline text-xs font-medium text-slate-400 hover:text-slate-600 transition-colors">Security &amp; Help</a>
 
             @guest
                 <div class="flex items-center gap-2">
@@ -108,13 +108,13 @@
     {{-- Mobile menu panel --}}
     <div x-show="mobileOpen" x-cloak x-transition class="md:hidden border-t border-slate-100 bg-white px-6 py-5 space-y-4">
         <a href="{{ route('doctors.index') }}" class="block text-sm font-semibold text-emerald-600">Find Doctors</a>
-        <a href="#" class="block text-sm font-medium text-slate-700">Video Consult</a>
-        <a href="#" class="block text-sm font-medium text-slate-700">Lab Tests</a>
-        <a href="#" class="block text-sm font-medium text-slate-700">Surgeries</a>
-        <a href="#" class="block text-sm font-medium text-slate-700">AI Chat Bot</a>
+        <a href="{{ route('services.video-consult') }}" class="block text-sm font-medium text-slate-700">Video Consult</a>
+        <a href="{{ route('lab-tests.index') }}" class="block text-sm font-medium text-slate-700">Lab Tests</a>
+        <a href="{{ route('services.surgeries') }}" class="block text-sm font-medium text-slate-700">Surgeries</a>
+        <a href="{{ route('chatbot.index') }}" class="block text-sm font-medium text-slate-700">AI Chat Bot</a>
         <div class="pt-3 border-t border-slate-100 flex items-center justify-between">
-            <a href="#" class="text-xs font-medium text-slate-400">For Providers</a>
-            <a href="#" class="text-xs font-medium text-slate-400">Security &amp; Help</a>
+            <a href="{{ route('pages.providers') }}" class="text-xs font-medium text-slate-400">For Providers</a>
+            <a href="{{ route('pages.security-help') }}" class="text-xs font-medium text-slate-400">Security &amp; Help</a>
         </div>
 
         @guest

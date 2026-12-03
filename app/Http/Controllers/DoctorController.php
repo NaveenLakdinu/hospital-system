@@ -14,6 +14,12 @@ class DoctorController extends Controller
      */
     public function index(Request $request)
     {
+        $request->validate([
+            'query' => ['nullable', 'string', 'max:255'],
+            'specialty' => ['nullable', 'string', 'max:255'],
+            'day' => ['nullable', 'in:Monday,Tuesday,Wednesday,Thursday,Friday,Saturday,Sunday'],
+        ]);
+
         $query = Doctor::has('user')->with(['user', 'schedules' => function ($q) {
             $q->where('is_active', true);
         }]);

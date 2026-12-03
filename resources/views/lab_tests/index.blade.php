@@ -924,6 +924,18 @@
 
 <!-- BOOKING MODAL -->
 
+@if ($errors->any())
+    <div class="container">
+        <div class="alert alert-danger" role="alert">
+            <ul class="mb-0">
+                @foreach ($errors->all() as $validationError)
+                    <li>{{ $validationError }}</li>
+                @endforeach
+            </ul>
+        </div>
+    </div>
+@endif
+
 <div class="modal fade" id="bookingModal" tabindex="-1" aria-labelledby="bookingModalLabel" aria-hidden="true">
 
     <div class="modal-dialog modal-dialog-centered">
@@ -965,6 +977,7 @@
                             type="text"
                             id="modal-category"
                             name="category"
+                            value="{{ old('category') }}"
                             class="form-control"
                             readonly
                             required
@@ -982,6 +995,7 @@
                             type="text"
                             id="modal-test-name"
                             name="test_name"
+                            value="{{ old('test_name') }}"
                             class="form-control"
                             placeholder="Enter your test name"
                             required
@@ -999,6 +1013,7 @@
                             type="date"
                             id="booking-date"
                             name="booking_date"
+                            value="{{ old('booking_date') }}"
                             class="form-control"
                             min="{{ date('Y-m-d') }}"
                             required
@@ -1043,6 +1058,10 @@ document.addEventListener('DOMContentLoaded', function () {
 
     const modalElement = document.getElementById('bookingModal');
     const bookingModal = new bootstrap.Modal(modalElement);
+
+    if (@json($errors->any() && old('test_name') !== null)) {
+        bookingModal.show();
+    }
 
     const testInput = document.getElementById('modal-test-name');
     const categoryInput = document.getElementById('modal-category');

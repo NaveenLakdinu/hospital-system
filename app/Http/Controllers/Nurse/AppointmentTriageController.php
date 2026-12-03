@@ -21,7 +21,11 @@ class AppointmentTriageController extends Controller
             'nurse_notes'    => ['nullable', 'string', 'max:1000'],
         ]);
 
-        $appointment->update([
+        $updated = Appointment::whereKey($appointment->id)
+            ->whereIn('status', ['Pending', 'Confirmed'])
+            ->whereNull('nurse_approved_at')
+            ->whereNull('consultation_started_at')
+            ->update([
             'blood_pressure'    => $validated['blood_pressure'],
             'temperature'       => $validated['temperature'],
             'weight'            => $validated['weight'] ?? null,
@@ -31,6 +35,10 @@ class AppointmentTriageController extends Controller
             'nurse_approved_at' => now(),
             'approved_by'       => auth()->id(),
         ]);
+
+        if (! $updated) {
+            return back()->withErrors(['appointment' => 'This appointment is no longer awaiting check-in.']);
+        }
 
         $patientName = $appointment->patient?->name ?? 'Patient';
 
@@ -50,13 +58,21 @@ class AppointmentTriageController extends Controller
             'nurse_notes'    => ['nullable', 'string', 'max:1000'],
         ]);
 
-        $appointment->update([
+        $updated = Appointment::whereKey($appointment->id)
+            ->where('status', 'Confirmed')
+            ->whereNotNull('nurse_approved_at')
+            ->whereNull('consultation_started_at')
+            ->update([
             'blood_pressure' => $validated['blood_pressure'],
             'temperature'    => $validated['temperature'],
             'weight'         => $validated['weight'] ?? null,
             'pulse_rate'     => $validated['pulse_rate'] ?? null,
             'nurse_notes'    => $validated['nurse_notes'] ?? null,
         ]);
+
+        if (! $updated) {
+            return back()->withErrors(['appointment' => 'These vital signs can no longer be edited.']);
+        }
 
         $patientName = $appointment->patient?->name ?? 'Patient';
 

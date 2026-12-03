@@ -7,6 +7,7 @@ use App\Models\Appointment;
 use App\Models\VitalSign;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 class VitalSignController extends Controller
 {
@@ -131,43 +132,34 @@ class VitalSignController extends Controller
         |--------------------------------------------------------------------------
         */
 
-        VitalSign::updateOrCreate(
+        $saved = DB::transaction(function () use ($appointment, $validated) {
+            $locked = Appointment::lockForUpdate()->findOrFail($appointment->id);
 
-            [
-                'appointment_id' => $appointment->id
-            ],
+            if ($locked->consultation_started_at || ! in_array($locked->status, ['Pending', 'Confirmed', 'waiting'], true)) {
+                return false;
+            }
 
-            [
-                'nurse_id' => Auth::id(),
+            VitalSign::updateOrCreate(
+                ['appointment_id' => $locked->id],
+                ['nurse_id' => Auth::id()] + $validated,
+            );
 
-                'temperature' =>
-                    $validated['temperature'],
+            $locked->update([
+                'status' => 'waiting',
+                'blood_pressure' => $validated['systolic_bp'].'/'.$validated['diastolic_bp'],
+                'temperature' => (string) $validated['temperature'],
+                'weight' => (string) $validated['weight'],
+                'pulse_rate' => (string) $validated['pulse'],
+                'nurse_approved_at' => now(),
+                'approved_by' => Auth::id(),
+            ]);
 
-                'systolic_bp' =>
-                    $validated['systolic_bp'],
+            return true;
+        });
 
-                'diastolic_bp' =>
-                    $validated['diastolic_bp'],
-
-                'pulse' =>
-                    $validated['pulse'],
-
-                'weight' =>
-                    $validated['weight'],
-            ]
-        );
-
-
-        /*
-        |--------------------------------------------------------------------------
-        | Patient Ready For Doctor
-        |--------------------------------------------------------------------------
-        */
-
-        $appointment->update([
-            'status' => 'waiting',
-        ]);
-
+        if (! $saved) {
+            return redirect()->route('nurse.dashboard')->with('error', 'This appointment can no longer be checked in.');
+        }
 
         /*
         |--------------------------------------------------------------------------
@@ -224,41 +216,30 @@ class VitalSignController extends Controller
         |--------------------------------------------------------------------------
         */
 
-        if ($appointment->consultation_started_at) {
+        $removed = DB::transaction(function () use ($appointment) {
+            $locked = Appointment::lockForUpdate()->findOrFail($appointment->id);
 
-            return redirect()
-                ->route('nurse.dashboard')
-                ->with(
-                    'error',
-                    'Vital signs cannot be deleted because the doctor has already started the consultation.'
-                );
+            if ($locked->consultation_started_at || $locked->status !== 'waiting') {
+                return false;
+            }
+
+            $locked->vitalSign()->delete();
+            $locked->update([
+                'status' => 'Confirmed',
+                'blood_pressure' => null,
+                'temperature' => null,
+                'weight' => null,
+                'pulse_rate' => null,
+                'nurse_approved_at' => null,
+                'approved_by' => null,
+            ]);
+
+            return true;
+        });
+
+        if (! $removed) {
+            return redirect()->route('nurse.dashboard')->with('error', 'Vital signs can no longer be removed from this appointment.');
         }
-
-
-        /*
-        |--------------------------------------------------------------------------
-        | Delete Vital Record
-        |--------------------------------------------------------------------------
-        */
-
-        if ($appointment->vitalSign) {
-
-            $appointment
-                ->vitalSign
-                ->delete();
-        }
-
-
-        /*
-        |--------------------------------------------------------------------------
-        | Return Appointment To Confirmed
-        |--------------------------------------------------------------------------
-        */
-
-        $appointment->update([
-            'status' => 'confirmed',
-        ]);
-
 
         return redirect()
             ->route('nurse.dashboard')

@@ -49,7 +49,7 @@
                         <button class="btn btn-sm btn-outline-primary rounded-2 me-1" data-bs-toggle="modal" data-bs-target="#editInvModal{{ $med->id }}">
                             <i class="bi bi-pencil-fill"></i> Edit
                         </button>
-                        <form action="{{ route('pharmacy.inventory.destroy', $med->id) }}" method="POST" class="d-inline" onsubmit="return confirm('Remove this medicine?')">
+                        <form action="{{ route('pharmacist.medicines.destroy', $med->id) }}" method="POST" class="d-inline" onsubmit="return confirm('Remove this medicine?')">
                             @csrf
                             @method('DELETE')
                             <button type="submit" class="btn btn-sm btn-outline-danger rounded-2">
@@ -63,7 +63,7 @@
                 <div class="modal fade" id="editInvModal{{ $med->id }}" tabindex="-1">
                     <div class="modal-dialog modal-dialog-centered">
                         <div class="modal-content rounded-4 border-0">
-                            <form action="{{ route('pharmacy.inventory.update', $med->id) }}" method="POST">
+                            <form action="{{ route('pharmacist.medicines.update', $med->id) }}" method="POST">
                                 @csrf
                                 @method('PUT')
                                 <div class="modal-header">
@@ -105,7 +105,7 @@
 <div class="modal fade" id="addInventoryModal" tabindex="-1">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content rounded-4 border-0">
-            <form action="{{ route('pharmacy.inventory.store') }}" method="POST">
+            <form action="{{ route('pharmacist.medicines.store') }}" method="POST">
                 @csrf
                 <div class="modal-header bg-success-subtle">
                     <h6 class="modal-title fw-bold text-success">+ Add New Medicine</h6>

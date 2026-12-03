@@ -368,7 +368,7 @@
             background: var(--primary-dark);
         }
 
-        @media(max-width: 900px) {
+        @container staff-dashboard (max-width: 900px) {
 
             .layout {
                 grid-template-columns: 1fr;
@@ -381,7 +381,7 @@
 
         }
 
-        @media(max-width: 600px) {
+        @container staff-dashboard (max-width: 600px) {
 
             .page {
                 padding: 14px;
@@ -401,9 +401,11 @@
         }
     </style>
 
+    <link rel="stylesheet" href="{{ asset('css/staff-portal.css') }}">
 </head>
 
 <body>
+<x-staff-portal portal="doctor">
 
 <div class="page">
 
@@ -617,10 +619,17 @@
                         id="medicine_name"
                         type="text"
                         name="medicine_name"
-                        value="{{ old('medicine_name') }}"
+                        list="inventory-medicines"
+                        value="{{ is_scalar(old('medicine_name')) ? old('medicine_name') : '' }}"
                         placeholder="e.g. Paracetamol 500 mg"
                         required
                     >
+
+                    <datalist id="inventory-medicines">
+                        @foreach ($inventoryNames as $inventoryName)
+                            <option value="{{ $inventoryName }}"></option>
+                        @endforeach
+                    </datalist>
 
                     @error('medicine_name')
                         <div class="error">
@@ -630,6 +639,16 @@
 
                 </div>
 
+
+                <div class="form-group">
+                    <label for="quantity">Quantity to dispense (optional)</label>
+                    <input id="quantity" type="number" name="quantity" min="1" max="2147483647"
+                           value="{{ is_scalar(old('quantity')) ? old('quantity') : '' }}">
+                    <small>Enter the total number of units for the pharmacy.</small>
+                    @error('quantity')
+                        <div class="error">{{ $message }}</div>
+                    @enderror
+                </div>
 
                 <div class="two-column">
 
@@ -643,7 +662,7 @@
                             id="dosage"
                             type="text"
                             name="dosage"
-                            value="{{ old('dosage') }}"
+                            value="{{ is_scalar(old('dosage')) ? old('dosage') : '' }}"
                             placeholder="e.g. 500 mg"
                             required
                         >
@@ -667,7 +686,7 @@
                             id="frequency"
                             type="text"
                             name="frequency"
-                            value="{{ old('frequency') }}"
+                            value="{{ is_scalar(old('frequency')) ? old('frequency') : '' }}"
                             placeholder="e.g. 3 times daily"
                             required
                         >
@@ -693,7 +712,7 @@
                         id="duration"
                         type="text"
                         name="duration"
-                        value="{{ old('duration') }}"
+                        value="{{ is_scalar(old('duration')) ? old('duration') : '' }}"
                         placeholder="e.g. 5 days"
                         required
                     >
@@ -717,7 +736,7 @@
                         id="instructions"
                         name="instructions"
                         placeholder="e.g. Take after meals..."
-                    >{{ old('instructions') }}</textarea>
+                    >{{ is_scalar(old('instructions')) ? old('instructions') : '' }}</textarea>
 
                     @error('instructions')
                         <div class="error">
@@ -745,12 +764,43 @@
 
             </form>
 
+            <div class="form-group" style="margin-top: 24px;">
+                <h2>Lab Request</h2>
+                @if (session('success'))
+                    <p role="status">{{ session('success') }}</p>
+                @endif
+                @foreach ($consultation->labBookings as $labBooking)
+                    <p>{{ $labBooking->test_name }} · {{ $labBooking->status }} ({{ $labBooking->reference_no }})</p>
+                @endforeach
+                <form method="POST" action="{{ route('doctor.lab-requests.store', $consultation) }}">
+                    @csrf
+                    <label for="lab-test-name">Test name</label>
+                    <input id="lab-test-name" type="text" name="test_name" maxlength="255"
+                           value="{{ is_string(old('test_name')) ? old('test_name') : '' }}">
+                    @error('test_name')
+                        <div class="error" role="alert">{{ $message }}</div>
+                    @enderror
+                    <p>
+                        <label>
+                            <input type="checkbox" name="complete_consultation" value="1" style="width: auto;">
+                            Complete consultation without a prescription
+                        </label>
+                    </p>
+                    <button type="submit" class="submit-btn">Save Lab Request</button>
+                    @if ($consultation->labBookings->isNotEmpty())
+                        <small>Leave the test name blank to complete the consultation using an existing lab request.</small>
+                    @endif
+                </form>
+            </div>
+
+
         </div>
 
     </div>
 
 </div>
 
+</x-staff-portal>
 </body>
 
 </html>

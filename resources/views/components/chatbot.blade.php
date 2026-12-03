@@ -31,6 +31,17 @@ function toggleChat() {
     box.style.display = box.style.display === 'none' ? 'block' : 'none';
 }
 
+function appendChatMessage(messagesBox, message, rowClass, badgeClass) {
+    const row = document.createElement('div');
+    row.className = rowClass;
+    const badge = document.createElement('span');
+    badge.className = badgeClass;
+    badge.textContent = message;
+    row.appendChild(badge);
+    messagesBox.appendChild(row);
+    messagesBox.scrollTop = messagesBox.scrollHeight;
+}
+
 function sendMessage() {
     const input = document.getElementById('chat-input');
     const message = input.value.trim();
@@ -39,9 +50,8 @@ function sendMessage() {
     const messagesBox = document.getElementById('chat-messages');
 
     // Add User Message
-    messagesBox.innerHTML += `<div class="text-end mb-2"><span class="badge bg-primary text-wrap text-start">${message}</span></div>`;
+    appendChatMessage(messagesBox, message, "text-end mb-2", "badge bg-primary text-wrap text-start");
     input.value = '';
-    messagesBox.scrollTop = messagesBox.scrollHeight;
 
     // Fetch API
     fetch('{{ route("chatbot.ask") }}', {
@@ -54,11 +64,10 @@ function sendMessage() {
     })
     .then(res => res.json())
     .then(data => {
-        messagesBox.innerHTML += `<div class="text-start mb-2"><span class="badge bg-light text-dark border text-wrap text-start">${data.reply}</span></div>`;
-        messagesBox.scrollTop = messagesBox.scrollHeight;
+        appendChatMessage(messagesBox, data.reply, "text-start mb-2", "badge bg-light text-dark border text-wrap text-start");
     })
     .catch(() => {
-        messagesBox.innerHTML += `<div class="text-start mb-2"><span class="badge bg-danger">Error: පිළිතුරු ලබා ගැනීමට නොහැකි විය.</span></div>`;
+        appendChatMessage(messagesBox, "පිළිතුරු ලබා ගැනීමට නොහැකි විය.", "text-start mb-2", "badge bg-danger");
     });
 }
 </script>

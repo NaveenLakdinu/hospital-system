@@ -8,6 +8,8 @@ use App\Models\Doctor;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use Illuminate\Support\Str;
 
 class AppointmentController extends Controller
@@ -21,7 +23,9 @@ class AppointmentController extends Controller
             $q->where('is_active', true);
         }]);
 
-        return view('appointments.book', compact('doctor'));
+        $maxBookingDate = $this->maxBookingDate();
+
+        return view('appointments.book', compact('doctor', 'maxBookingDate'));
     }
 
     /**
@@ -35,53 +39,62 @@ class AppointmentController extends Controller
             ]);
         }
 
-        $request->validate([
-            'appointment_date' => ['required', 'date', 'after_or_equal:today'],
+        $validated = $request->validate([
+            'appointment_date' => ['required', 'date_format:Y-m-d', 'after_or_equal:today'],
             'reason_for_visit' => ['nullable', 'string', 'max:500'],
         ]);
 
         $bookingDate = Carbon::parse($request->appointment_date);
-        $dayOfWeek = $bookingDate->format('l'); // e.g. "Monday"
+        $maxBookingDate = $this->maxBookingDate();
 
-        // 1. Check if the doctor has an active schedule on this day
-        $schedule = $doctor->schedules()
-            ->where('day_of_week', $dayOfWeek)
-            ->where('is_active', true)
-            ->first();
-
-        if (! $schedule) {
-            return back()->withInput()->withErrors([
-                'appointment_date' => "Dr. {$doctor->user?->name} is not available on {$dayOfWeek}s. Please choose an available clinic day.",
-            ]);
+        if ($maxBookingDate && $bookingDate->toDateString() > $maxBookingDate) {
+            throw ValidationException::withMessages(['appointment_date' => "Select a date on or before {$maxBookingDate}."]);
         }
 
-        // 2. Check maximum patient capacity for the selected session
-        $activeAppointmentsCount = Appointment::where('doctor_id', $doctor->id)
-            ->where('appointment_date', $request->appointment_date)
-            ->where('status', '!=', 'Cancelled')
-            ->count();
+        $dayOfWeek = $bookingDate->format('l');
 
-        if ($activeAppointmentsCount >= $schedule->max_patients) {
-            return back()->withInput()->withErrors([
-                'appointment_date' => "All appointment tokens for this date are fully booked ({$schedule->max_patients}/{$schedule->max_patients}). Please pick another date.",
+        $configuredCap = (int) ClinicSetting::getValue('max_tokens_per_session', '0');
+
+        $tokenNumber = DB::transaction(function () use ($doctor, $dayOfWeek, $validated, $bookingDate, $configuredCap) {
+            $lockedDoctor = Doctor::lockForUpdate()->findOrFail($doctor->id);
+            $schedule = $lockedDoctor->schedules()
+                ->where('day_of_week', $dayOfWeek)
+                ->where('is_active', true)
+                ->orderBy('id')
+                ->first();
+
+            if (! $schedule) {
+                throw ValidationException::withMessages([
+                    'appointment_date' => "Dr. {$doctor->user?->name} is not available on {$dayOfWeek}s. Please choose an available clinic day.",
+                ]);
+            }
+
+            $capacity = $configuredCap > 0 ? min($configuredCap, $schedule->max_patients) : $schedule->max_patients;
+            $appointments = Appointment::where('doctor_id', $doctor->id)
+                ->whereDate('appointment_date', $bookingDate->toDateString());
+
+            $activeCount = (clone $appointments)->where('status', '!=', 'Cancelled')->count();
+            if ($activeCount >= $capacity) {
+                throw ValidationException::withMessages([
+                    'appointment_date' => "All appointment tokens for this date are fully booked ({$capacity}/{$capacity}). Please pick another date.",
+                ]);
+            }
+
+            $tokenNumber = ((int) $appointments->max('token_number')) + 1;
+
+            Appointment::create([
+                'appointment_number' => 'APP-'.now()->format('Ymd').'-'.strtoupper(Str::random(12)),
+                'patient_id' => Auth::id(),
+                'doctor_id' => $doctor->id,
+                'appointment_date' => $bookingDate->toDateString(),
+                'appointment_time' => $schedule->start_time,
+                'token_number' => $tokenNumber,
+                'reason_for_visit' => $validated['reason_for_visit'] ?? null,
+                'status' => 'Pending',
             ]);
-        }
 
-        // 3. Issue Next Token Number and Unique Reference
-        $tokenNumber = $activeAppointmentsCount + 1;
-        $appointmentNumber = 'APP-' . date('Ymd') . '-' . strtoupper(Str::random(4));
-
-        // 4. Save Appointment
-        Appointment::create([
-            'appointment_number' => $appointmentNumber,
-            'patient_id' => Auth::id(), 
-            'doctor_id' => $doctor->id,
-            'appointment_date' => $request->appointment_date,
-            'appointment_time' => $schedule->start_time,
-            'token_number' => $tokenNumber,
-            'reason_for_visit' => $request->reason_for_visit,
-            'status' => 'Pending',
-        ]);
+            return $tokenNumber;
+        }, 3);
 
         return redirect()->route('appointments.index')->with(
             'success',
@@ -111,8 +124,22 @@ class AppointmentController extends Controller
             abort(403);
         }
 
-        $appointment->update(['status' => 'Cancelled']);
+        $cancelled = Appointment::whereKey($appointment->id)
+            ->whereIn('status', ['Pending', 'Confirmed'])
+            ->whereNull('nurse_approved_at')
+            ->whereNull('consultation_started_at')
+            ->update(['status' => 'Cancelled']);
+
+        if (! $cancelled) {
+            return back()->withErrors(['appointment' => 'This appointment can no longer be cancelled.']);
+        }
 
         return back()->with('success', 'Appointment cancelled successfully.');
+    }
+    private function maxBookingDate(): ?string
+    {
+        $days = (int) ClinicSetting::getValue('advance_booking_days', '0');
+
+        return $days > 0 ? now()->addDays($days)->toDateString() : null;
     }
 }

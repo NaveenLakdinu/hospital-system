@@ -13,7 +13,7 @@ class PatientController extends Controller
      */
     public function index(Request $request)
     {
-        $search = $request->query('search');
+        $search = $request->validate(['search' => ['nullable', 'string', 'max:255']])['search'] ?? null;
 
         $patients = User::where('role', 'patient')
             ->withCount('appointments')
