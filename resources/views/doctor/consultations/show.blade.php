@@ -679,7 +679,7 @@
 
         /* RESPONSIVE */
 
-        @media(max-width: 1050px) {
+        @container staff-dashboard (max-width: 1050px) {
 
             .layout-grid {
                 grid-template-columns: 1fr;
@@ -687,7 +687,7 @@
 
         }
 
-        @media(max-width: 850px) {
+        @container staff-dashboard (max-width: 850px) {
 
             .page {
                 padding: 14px;
@@ -717,7 +717,7 @@
 
         }
 
-        @media(max-width: 560px) {
+        @container staff-dashboard (max-width: 560px) {
 
             .topbar-actions {
                 width: 100%;
@@ -732,9 +732,11 @@
         }
     </style>
 
+    <link rel="stylesheet" href="{{ asset('css/staff-portal.css') }}">
 </head>
 
 <body>
+<x-staff-portal portal="doctor">
 
 @php
 
@@ -1309,6 +1311,7 @@
 
 </div>
 
+</x-staff-portal>
 </body>
 
 </html>
