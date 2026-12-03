@@ -21,31 +21,6 @@ class ChatbotController extends Controller
                 'reply' => $msg,
                 'response' => $msg,
                 'answer' => $msg,
-                'message' => $msg,
-            ], 422);
-        }
-
-        $apiKey = trim((string) (env('GEMINI_API_KEY') ?: config('services.gemini.key')));
-
-        if (empty($apiKey)) {
-            $msg = '.env ගොනුවේ GEMINI_API_KEY ඇතුළත් කර නොමැත.';
-            return response()->json([
-                'reply' => $msg,
-                'response' => $msg,
-                'answer' => $msg,
-                'message' => $msg,
-            ], 500);
-        }
-
-        try {
-            $model = trim((string) env('GEMINI_MODEL', 'gemini-2.5-flash'));
-
-            // AQ. වලින් පටන් ගන්නා Vertex AI Keys සහ AIza වලින් පටන් ගන්නා AI Studio Keys දෙකම සඳහා
-            if (str_starts_with($apiKey, 'AQ.')) {
-                $url = "https://aiplatform.googleapis.com/v1/publishers/google/models/{$model}:generateContent?key={$apiKey}";
-            } else {
-                $url = "https://generativelanguage.googleapis.com/v1beta/models/{$model}:generateContent?key={$apiKey}";
-            }
 
             $systemPrompt = "You are MediCare24 AI Health Assistant, a helpful and polite medical support assistant for MediCare24 Hospital. Answer clearly in the same language the user asks (Sinhala or English). Provide general health guidance and remind patients to consult a qualified MediCare24 doctor for an official diagnosis.";
 
