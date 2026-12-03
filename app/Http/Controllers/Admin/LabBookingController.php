@@ -2,10 +2,12 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Actions\UpdateLabBooking;
 use App\Http\Controllers\Controller;
 use App\Models\LabTestBooking;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
@@ -76,31 +78,15 @@ class LabBookingController extends Controller
     /**
      * Update the status and staff notes of a lab test booking.
      */
-    public function updateStatus(Request $request, LabTestBooking $labBooking): RedirectResponse
+    public function updateStatus(Request $request, LabTestBooking $labBooking, UpdateLabBooking $update): RedirectResponse
     {
         $validated = $request->validate([
             'status' => ['required', 'string'],
             'staff_notes' => ['nullable', 'string', 'max:1000'],
+            'result' => ['nullable', 'string', 'max:10000'],
         ]);
 
-        $normalizedStatus = LabTestBooking::parseStatus($validated['status']);
-        if ($normalizedStatus === null) {
-            throw ValidationException::withMessages(['status' => 'Select a valid lab booking status.']);
-        }
-
-        $attributes = [
-            'status' => $normalizedStatus,
-        ];
-
-        if (array_key_exists('staff_notes', $validated)) {
-            $attributes['staff_notes'] = $validated['staff_notes'];
-        }
-
-        if ($normalizedStatus === LabTestBooking::STATUS_COMPLETED && ! $labBooking->completed_at) {
-            $attributes['completed_at'] = now();
-        }
-
-        $labBooking->update($attributes);
+        $normalizedStatus = $update($labBooking, $validated);
 
         return back()->with('success', "Lab test booking #{$labBooking->reference_no} updated to {$normalizedStatus}.");
     }
@@ -111,7 +97,14 @@ class LabBookingController extends Controller
     public function destroy(LabTestBooking $labBooking): RedirectResponse
     {
         $ref = $labBooking->reference_no;
-        $labBooking->delete();
+        DB::transaction(function () use ($labBooking) {
+            $locked = LabTestBooking::lockForUpdate()->findOrFail($labBooking->id);
+            if ($locked->consultation_id || ! in_array(LabTestBooking::parseStatus($locked->status), ['Pending', 'Confirmed', 'Cancelled'], true)) {
+                throw ValidationException::withMessages(['status' => 'Doctor-ordered and processed lab bookings must remain in the record.']);
+            }
+
+            $locked->delete();
+        }, 3);
 
         return back()->with('success', "Lab test booking #{$ref} has been removed successfully.");
     }
