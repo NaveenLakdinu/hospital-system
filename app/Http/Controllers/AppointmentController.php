@@ -126,6 +126,7 @@ class AppointmentController extends Controller
 
         $cancelled = Appointment::whereKey($appointment->id)
             ->whereIn('status', ['Pending', 'Confirmed'])
+            ->whereNull('nurse_approved_at')
             ->whereNull('consultation_started_at')
             ->update(['status' => 'Cancelled']);
 
