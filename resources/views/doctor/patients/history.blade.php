@@ -456,7 +456,7 @@
             margin-bottom: 6px;
         }
 
-        @media(max-width: 750px) {
+        @container staff-dashboard (max-width: 750px) {
 
             .page {
                 padding: 14px;
@@ -488,11 +488,17 @@
         }
     </style>
 
+    <link rel="stylesheet" href="{{ asset('css/staff-portal.css') }}">
 </head>
 
 <body>
+<x-staff-portal portal="doctor">
 
 <div class="page">
+    @if (session('success'))
+        <p role="status">{{ session('success') }}</p>
+    @endif
+
 
     <!-- TOP BAR -->
 
@@ -700,6 +706,16 @@
 
                     <!-- PRESCRIPTION -->
 
+                    @if ($consultation->labBookings->isNotEmpty())
+                        <div class="prescription-title">Lab Requests</div>
+                        @foreach ($consultation->labBookings as $labBooking)
+                            <p><strong>{{ $labBooking->test_name }}</strong> · {{ $labBooking->status }}</p>
+                            @if ($labBooking->completed_at && $labBooking->result !== null)
+                                <p>{{ $labBooking->result }}</p>
+                            @endif
+                        @endforeach
+                    @endif
+
                     <div class="prescription-title">
                         Prescription
                     </div>
@@ -856,6 +872,7 @@
 
 </div>
 
+</x-staff-portal>
 </body>
 
 </html>
