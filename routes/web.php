@@ -456,6 +456,9 @@ Route::middleware(['auth', 'role:nurse'])
             [NurseProfileController::class, 'index']
         )->name('nurse.profile');
 
+        Route::patch('/nurse/profile', [NurseProfileController::class, 'update'])
+            ->name('nurse.profile.update');
+
 
         /*
         |--------------------------------------------------------------------------
