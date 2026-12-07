@@ -161,9 +161,9 @@ class HospitalWorkflowRegressionTest extends TestCase
 
     public function test_chatbot_handles_invalid_input_and_keeps_provider_errors_private(): void
     {
-        config(['services.gemini.key' => 'test-key']);
+        config(['services.openai.key' => 'test-key', 'services.openai.model' => 'test-model']);
         Http::preventStrayRequests();
-        Http::fake(['generativelanguage.googleapis.com/*' => Http::response(['error' => ['message' => 'private upstream error']], 403)]);
+        Http::fake(['https://api.openai.com/v1/responses' => Http::response(['error' => ['message' => 'private upstream error']], 403)]);
 
         $this->actingAs(User::factory()->create())
             ->postJson(route('chatbot.ask'), ['message' => ['bad input']])->assertUnprocessable();
