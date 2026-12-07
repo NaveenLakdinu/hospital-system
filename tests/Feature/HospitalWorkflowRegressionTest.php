@@ -9,6 +9,7 @@ use App\Models\Doctor;
 use App\Models\DoctorMedicineNote;
 use App\Models\LabTestBooking;
 use App\Models\Medicine;
+use App\Models\Specialty;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
@@ -169,11 +170,166 @@ class HospitalWorkflowRegressionTest extends TestCase
             ->postJson(route('chatbot.ask'), ['message' => ['bad input']])->assertUnprocessable();
         Http::assertNothingSent();
 
-        $this->postJson(route('chatbot.ask'), ['message' => 'Test message'])
-            ->assertServerError()
+        $response = $this->postJson(route('chatbot.ask'), ['message' => 'Test message'])
+            ->assertOk()
+            ->assertJsonStructure(['reply', 'response', 'answer', 'message'])
             ->assertJsonMissing(['reply' => 'private upstream error'])
             ->assertDontSee('private upstream error');
+        $this->assertNotSame('', trim((string) $response->json('reply')));
         Http::assertSentCount(1);
+    }
+
+    public function test_chatbot_uses_vertex_express_header_auth_for_aq_api_keys(): void
+    {
+        config(['services.gemini.key' => 'AQ.test-express-key']);
+        Http::preventStrayRequests();
+        Http::fake([
+            'aiplatform.googleapis.com/*' => Http::response([
+                'candidates' => [
+                    ['content' => ['parts' => [['text' => 'Vertex response']]]],
+                ],
+            ]),
+        ]);
+
+        $this->actingAs(User::factory()->create())
+            ->postJson(route('chatbot.ask'), ['message' => 'Hello'])
+            ->assertOk()
+            ->assertJsonPath('reply', 'Vertex response');
+
+        Http::assertSent(function ($request) {
+            return str_contains($request->url(), 'aiplatform.googleapis.com/v1/publishers/google/models/')
+                && str_contains($request->url(), ':generateContent')
+                && ! str_contains($request->url(), 'key=')
+                && $request->hasHeader('x-goog-api-key', 'AQ.test-express-key');
+        });
+        Http::assertSentCount(1);
+    }
+
+    public function test_chatbot_retries_aq_key_on_gemini_endpoint_when_vertex_is_disabled(): void
+    {
+        config(['services.gemini.key' => 'AQ.test-express-key']);
+        Http::preventStrayRequests();
+        Http::fake([
+            'aiplatform.googleapis.com/*' => Http::response([
+                'error' => [
+                    'status' => 'PERMISSION_DENIED',
+                    'details' => [['reason' => 'SERVICE_DISABLED']],
+                ],
+            ], 403),
+            'generativelanguage.googleapis.com/*' => Http::response([
+                'candidates' => [
+                    ['content' => ['parts' => [['text' => 'Gemini fallback response']]]],
+                ],
+            ]),
+        ]);
+
+        $this->actingAs(User::factory()->create())
+            ->postJson(route('chatbot.ask'), ['message' => 'Hello'])
+            ->assertOk()
+            ->assertJsonPath('reply', 'Gemini fallback response');
+
+        Http::assertSentCount(2);
+        Http::assertSent(function ($request) {
+            return str_contains($request->url(), 'generativelanguage.googleapis.com/v1beta/models/')
+                && $request->hasHeader('x-goog-api-key', 'AQ.test-express-key');
+        });
+    }
+
+    public function test_chatbot_injects_live_clinic_directory_into_gemini_system_instruction(): void
+    {
+        config(['services.gemini.key' => 'test-key']);
+        Http::preventStrayRequests();
+        Http::fake([
+            'generativelanguage.googleapis.com/*' => Http::response([
+                'candidates' => [
+                    ['content' => ['parts' => [['text' => 'Directory-aware response']]]],
+                ],
+            ]),
+        ]);
+
+        ClinicSetting::setValue('clinic_name', 'Test Family Clinic');
+        ClinicSetting::setValue('clinic_address', '123 Test Road');
+        ClinicSetting::setValue('clinic_phone', '+94 11 123 4567');
+        ClinicSetting::setValue('opening_time', '08:00');
+        ClinicSetting::setValue('closing_time', '18:00');
+
+        Specialty::create([
+            'name' => 'Cardiology',
+            'slug' => 'cardiology',
+            'is_active' => true,
+        ]);
+
+        $doctor = $this->createDoctor();
+        $doctor->user->update(['name' => 'Siripala']);
+        $doctor->update([
+            'qualification' => 'MBBS, MD',
+            'consultation_fee' => 2500,
+            'room_number' => 'Room 03',
+        ]);
+        $doctor->schedules()->create([
+            'day_of_week' => 'Monday',
+            'start_time' => '09:00',
+            'end_time' => '13:00',
+            'max_patients' => 5,
+        ]);
+
+        $message = 'When is Dr. Siripala available and what is the fee?';
+
+        $this->actingAs(User::factory()->create())
+            ->postJson(route('chatbot.ask'), ['message' => $message])
+            ->assertOk()
+            ->assertJsonPath('reply', 'Directory-aware response');
+
+        Http::assertSent(function ($request) use ($message) {
+            $data = $request->data();
+            $system = (string) data_get($data, 'systemInstruction.parts.0.text', '');
+            $userText = (string) data_get($data, 'contents.0.parts.0.text', '');
+
+            return str_contains($system, 'Test Family Clinic')
+                && str_contains($system, '123 Test Road')
+                && str_contains($system, '+94 11 123 4567')
+                && str_contains($system, '08:00 - 18:00')
+                && str_contains($system, 'Cardiology')
+                && str_contains($system, 'Dr. Siripala')
+                && str_contains($system, 'MBBS, MD')
+                && str_contains($system, 'LKR 2,500.00')
+                && str_contains($system, 'Monday 09:00-13:00')
+                && ! str_contains($system, 'MediCare24')
+                && $userText === $message;
+        });
+    }
+
+    public function test_chatbot_falls_back_to_real_clinic_data_when_gemini_is_not_configured(): void
+    {
+        config(['services.gemini.key' => '']);
+        Http::preventStrayRequests();
+
+        ClinicSetting::setValue('clinic_name', 'Test Family Clinic');
+        Specialty::create([
+            'name' => 'Cardiology',
+            'slug' => 'cardiology',
+            'is_active' => true,
+        ]);
+
+        $doctor = $this->createDoctor();
+        $doctor->user->update(['name' => 'Nimal Perera']);
+        $doctor->schedules()->create([
+            'day_of_week' => 'Monday',
+            'start_time' => '08:00',
+            'end_time' => '12:00',
+            'max_patients' => 5,
+        ]);
+
+        $this->actingAs(User::factory()->create())
+            ->postJson(route('chatbot.ask'), ['message' => 'Which doctors are available?'])
+            ->assertOk()
+            ->assertSee('Test Family Clinic')
+            ->assertSee('Dr. Nimal Perera')
+            ->assertSee('General Medicine')
+            ->assertSee('Cardiology')
+            ->assertSee('Monday 08:00-12:00');
+
+        Http::assertNothingSent();
     }
 
     public function test_admin_can_view_and_export_appointment_reports(): void
