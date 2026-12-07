@@ -602,6 +602,17 @@
                 grid-template-columns: 1fr;
             }
         }
+        .profile-edit { margin-top: 16px; }
+        .profile-edit-trigger {
+            display: inline-block; padding: 9px 14px; border: 0; border-radius: 9px;
+            background: #047857; color: #fff; font: inherit; font-weight: 600; cursor: pointer;
+        }
+        .profile-edit form { display: grid; gap: 8px; margin-top: 12px; }
+        .profile-edit input, .profile-edit textarea {
+            box-sizing: border-box; width: 100%; min-width: 0; padding: 8px;
+            border: 1px solid #cbd5e1; border-radius: 8px; font: inherit;
+        }
+        .profile-edit button { justify-self: start; margin-top: 6px; }
     </style>
     <link rel="stylesheet" href="{{ asset('css/staff-portal.css') }}">
 </head>
@@ -733,12 +744,41 @@
                     Active Nurse Officer
                 </div>
 
+                @if ($avatarUrl)
+                    <img src="{{ $avatarUrl }}" x-on:error="$el.hidden = true" alt="Profile photo" width="72" height="72"
+                         style="border-radius: 50%; object-fit: cover;">
+                @endif
                 <h1 class="name">{{ $nurse->name }}</h1>
                 <div class="role">Staff Nurse • Patient Preparation &amp; Clinical Support</div>
 
                 <div class="intro">
                     Authorized clinical healthcare provider responsible for vital sign assessments, patient triage, pre-consultation documentation, and smooth clinic care workflows.
                 </div>
+
+                <details class="profile-edit" @if ($errors->hasAny(['name', 'email', 'phone', 'bio', 'avatar'])) open @endif>
+                    <summary class="profile-edit-trigger">Edit Profile</summary>
+                    <form method="POST" action="{{ route('nurse.profile.update') }}" enctype="multipart/form-data">
+                        @csrf
+                        @method('PATCH')
+
+                        @foreach (['name' => 'Name', 'email' => 'Email address', 'phone' => 'Phone', 'bio' => 'Professional bio'] as $field => $label)
+                            <label for="nurse-profile-{{ $field }}">{{ $label }}</label>
+                            @if ($field === 'bio')
+                                <textarea id="nurse-profile-bio" name="bio" maxlength="1000" rows="3">{{ is_string(old('bio', $nurse->bio)) ? old('bio', $nurse->bio) : '' }}</textarea>
+                            @else
+                                <input id="nurse-profile-{{ $field }}" name="{{ $field }}"
+                                       type="{{ ['email' => 'email', 'phone' => 'tel'][$field] ?? 'text' }}"
+                                       maxlength="{{ $field === 'phone' ? 30 : 255 }}"
+                                       value="{{ is_string(old($field, $nurse->{$field})) ? old($field, $nurse->{$field}) : '' }}"
+                                       @required($field !== 'phone')>
+                            @endif
+                        @endforeach
+
+                        <label for="nurse-profile-avatar">Profile photo</label>
+                        <input id="nurse-profile-avatar" name="avatar" type="file" accept="image/jpeg,image/png,image/webp">
+                        <button type="submit" class="profile-edit-trigger">Save Profile</button>
+                    </form>
+                </details>
             </div>
 
             <div class="card" style="margin-top: 22px;">
@@ -809,9 +849,7 @@
                 </div>
 
                 <div class="bio-box">
-                    Dedicated nursing staff member supporting smooth clinic operations through
-                    accurate vital sign documentation, patient handling, and efficient
-                    coordination before doctor consultations.
+                    {{ $nurse->bio ?? 'Dedicated nursing staff member supporting smooth clinic operations through accurate vital sign documentation, patient handling, and efficient coordination before doctor consultations.' }}
                 </div>
             </div>
         </div>
